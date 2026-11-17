@@ -41,24 +41,22 @@ import '@dingdong/ui/styles.css'
 
 ```vue
 <script setup lang="ts">
-import { GButton, GSearchInput } from '@dingdong/ui/basic'
-import { GTable, GEmpty } from '@dingdong/ui/display'
-import { GModal, GToast } from '@dingdong/ui/feedback'
+import { GButton, GSearchInput } from '@dingdong/ui/components/basic'
+import { GTable, GEmpty } from '@dingdong/ui/components/display'
+import { GModal, GToast } from '@dingdong/ui/components/feedback'
 </script>
 ```
 
-建议按子包/深路径导入；避免根 barrel 引入不需要的重型组件。消费方 Vite 建议：
+建议按目录深路径导入；避免根 barrel 引入不需要的重型组件。消费方 Vite 建议：
 
 ```ts
 resolve: {
-  dedupe: ['vue'],
-  alias: {
-    // 让共享组件内部的 `@/...` 引用解析到本包源码
-    '@': fileURLToPath(new URL('./node_modules/@dingdong/ui/src', import.meta.url))
-  }
+  dedupe: ['vue', 'vue-i18n']
 },
 optimizeDeps: { exclude: ['@dingdong/ui'] }
 ```
+
+本包内部导入统一使用相对路径，消费方**不需要**为 `@` 配置别名。
 
 ## 词条（i18n）
 
