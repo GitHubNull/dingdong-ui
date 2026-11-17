@@ -21,6 +21,7 @@
     "./components/*": "./src/components/ui/*",
     "./styles.css": "./styles.css",
     "./tailwind.preset.js": "./tailwind.preset.js",
+    "./composables/useToast": "./src/composables/useToast.ts",
     "./i18n": "./src/i18n/index.ts",
     "./i18n/*": "./src/i18n/messages/*"
   },
