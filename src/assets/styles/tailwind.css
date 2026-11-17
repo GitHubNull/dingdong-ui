@@ -1,0 +1,13 @@
+/*
+ * Tailwind 入口
+ *
+ * 自定义组件类拆分到两个 partial，由 Vite 的 postcss-import 在 Tailwind 处理前内联。
+ * 两个 partial 都使用 @layer components，合并后仍输出在 @tailwind components 位置，
+ * 保持与原单文件版本一致的层叠顺序与视觉结果。
+ */
+@import './tailwind-controls.css';
+@import './tailwind-overrides.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

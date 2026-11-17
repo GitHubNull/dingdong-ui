@@ -1,0 +1,58 @@
+{
+  "name": "@dingdong/ui",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Dingdong shared Vue 3 + Tailwind UI component library",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GitHubNull/dingdong-ui.git"
+  },
+  "files": [
+    "src",
+    "styles.css",
+    "tailwind.preset.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": "./src/components/ui/index.ts",
+    "./src/*": "./src/*",
+    "./components/*": "./src/components/ui/*",
+    "./styles.css": "./styles.css",
+    "./tailwind.preset.js": "./tailwind.preset.js",
+    "./i18n": "./src/i18n/index.ts",
+    "./i18n/*": "./src/i18n/messages/*"
+  },
+  "scripts": {
+    "type-check": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "pack": "pnpm pack"
+  },
+  "peerDependencies": {
+    "@remixicon/vue": "^4.6.0",
+    "vue": "^3.3.4",
+    "vue-i18n": "^11.0.0"
+  },
+  "devDependencies": {
+    "@remixicon/vue": "^4.6.0",
+    "@vitejs/plugin-vue": "^4.3.4",
+    "@vue/test-utils": "2.4.6",
+    "happy-dom": "12.10.3",
+    "tailwindcss": "3.4.17",
+    "typescript": "~5.1.6",
+    "vite": "^4.5.14",
+    "vitest": "^0.34.6",
+    "vue": "3.5.44",
+    "vue-i18n": "11.4.16",
+    "vue-tsc": "~1.8.27"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
