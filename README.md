@@ -89,7 +89,7 @@ pnpm pack
 推送 `v*` tag 触发 CI 发布 npm（需在仓库 Secrets 配置 `NPM_TOKEN`，且 npm 账号拥有 `@dingdong` scope）：
 
 ```bash
-git tag v0.1.0
+git tag v0.1.1
 git push origin main --tags
 ```
 
