@@ -1,6 +1,6 @@
 {
-  "name": "@dingdong/ui",
-  "version": "0.2.0",
+  "name": "dingdong-ui",
+  "version": "0.3.0",
   "type": "module",
   "description": "Dingdong shared Vue 3 + Tailwind UI component library",
   "license": "MIT",

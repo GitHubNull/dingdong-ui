@@ -1,4 +1,4 @@
-# @dingdong/ui
+# dingdong-ui
 
 叮咚（Dingdong）公共 Vue 3 + Tailwind 组件库。主应用、`sqlmapWebUIDDClient` 插件与后续项目统一复用同一套组件与主题。
 
@@ -9,22 +9,22 @@
 ## 安装
 
 ```bash
-pnpm add @dingdong/ui vue vue-i18n @remixicon/vue
+pnpm add dingdong-ui vue vue-i18n @remixicon/vue
 ```
 
-> 本仓库当前为本地联调阶段；npm 发布后即可直接安装固定版本。
+> 安装时请使用与仓库 tag 对应的固定版本。
 
 ## Tailwind 配置
 
 ```js
-import uiPreset from '@dingdong/ui/tailwind.preset.js'
+import uiPreset from 'dingdong-ui/tailwind.preset.js'
 
 export default {
   presets: [uiPreset],
   content: [
     './index.html',
     './src/**/*.{vue,ts}',
-    './node_modules/@dingdong/ui/src/components/ui/**/*.{vue,ts}'
+    './node_modules/dingdong-ui/src/components/ui/**/*.{vue,ts}'
   ]
 }
 ```
@@ -32,18 +32,18 @@ export default {
 ## 样式入口
 
 ```ts
-import '@dingdong/ui/styles.css'
+import 'dingdong-ui/styles.css'
 ```
 
-或从已有 Tailwind 入口中 `@import '@dingdong/ui/styles.css';`（PostCSS/Vite 会内联 `src/assets/styles/` 下的组件层样式）。
+或从已有 Tailwind 入口中 `@import 'dingdong-ui/styles.css';`（PostCSS/Vite 会内联 `src/assets/styles/` 下的组件层样式）。
 
 ## 使用组件
 
 ```vue
 <script setup lang="ts">
-import { GButton, GSearchInput } from '@dingdong/ui/components/basic'
-import { GTable, GEmpty } from '@dingdong/ui/components/display'
-import { GModal, GToast, GRadialMenu } from '@dingdong/ui/components/feedback'
+import { GButton, GSearchInput } from 'dingdong-ui/components/basic'
+import { GTable, GEmpty } from 'dingdong-ui/components/display'
+import { GModal, GToast, GRadialMenu } from 'dingdong-ui/components/feedback'
 </script>
 ```
 
@@ -66,7 +66,7 @@ import { GModal, GToast, GRadialMenu } from '@dingdong/ui/components/feedback'
 resolve: {
   dedupe: ['vue', 'vue-i18n']
 },
-optimizeDeps: { exclude: ['@dingdong/ui'] }
+optimizeDeps: { exclude: ['dingdong-ui'] }
 ```
 
 本包内部导入统一使用相对路径，消费方**不需要**为 `@` 配置别名。
@@ -77,12 +77,12 @@ optimizeDeps: { exclude: ['@dingdong/ui'] }
 
 ```ts
 import { createI18n } from 'vue-i18n'
-import { messages } from '@dingdong/ui/i18n'
+import { messages } from 'dingdong-ui/i18n'
 
 const i18n = createI18n({ legacy: false, locale: 'zh-CN', fallbackLocale: 'en-US', messages })
 ```
 
-消费方可在自己的词条中覆盖/扩展同名键；也可以只导入 `@dingdong/ui/i18n/zh-CN/ui.json` 等单个文件。
+消费方可在自己的词条中覆盖/扩展同名键；也可以只导入 `dingdong-ui/i18n/zh-CN/ui.json` 等单个文件。
 
 ## 图标
 
@@ -99,10 +99,10 @@ pnpm pack
 
 ## 发布
 
-推送 `v*` tag 触发 CI 发布 npm（需在仓库 Secrets 配置 `NPM_TOKEN`，且 npm 账号拥有 `@dingdong` scope）：
+推送 `v*` tag 触发 CI 发布 npm（需在仓库 Secrets 配置 `NPM_TOKEN`）：
 
 ```bash
-git tag v0.2.0
+git tag v0.3.0
 git push origin main --tags
 ```
 
