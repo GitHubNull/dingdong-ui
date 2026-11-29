@@ -2,7 +2,7 @@
 
 叮咚（Dingdong）公共 Vue 3 + Tailwind 组件库。主应用、`sqlmapWebUIDDClient` 插件与后续项目统一复用同一套组件与主题。
 
-- 组件源：`basic/`（按钮、输入、下拉、开关等）、`form/`（表单、搜索、验证、列配置）、`display/`（表格、面板、卡片、空态、虚拟列表等）、`feedback/`（弹窗、Toast、加载、提示）、`navigation/`（标签页、分页、面包屑、抽屉）、`layout/`（分割器）、`icon/`（DdIcon 体系，含线性与实心 SVG）。
+- 组件源：`basic/`（按钮、输入、下拉、开关等）、`form/`（表单、搜索、验证、列配置）、`display/`（表格、面板、卡片、空态、虚拟列表等）、`feedback/`（弹窗、Toast、加载、提示、环形右键菜单）、`navigation/`（标签页、分页、面包屑、抽屉）、`layout/`（分割器）、`icon/`（DdIcon 体系，含线性与实心 SVG）。
 - 依赖：`vue`、`vue-i18n`、`@remixicon/vue`（peerDependencies）。
 - 本包以**源码**形式发布，由消费方 Vite/`@vitejs/plugin-vue` 编译 `.vue`，因此使用方需要 Vue 3 + Vite 环境。
 
@@ -43,8 +43,21 @@ import '@dingdong/ui/styles.css'
 <script setup lang="ts">
 import { GButton, GSearchInput } from '@dingdong/ui/components/basic'
 import { GTable, GEmpty } from '@dingdong/ui/components/display'
-import { GModal, GToast } from '@dingdong/ui/components/feedback'
+import { GModal, GToast, GRadialMenu } from '@dingdong/ui/components/feedback'
 </script>
+```
+
+环形右键菜单（多级同心环，中心可配置高频操作入口）：
+
+```vue
+<GRadialMenu
+  :items="menuItems"
+  :hub-item="mostUsedAction"
+  @select="onSelect"
+  @hub-select="onHubSelect"
+>
+  <div class="p-6 border border-dashed">在此区域右键</div>
+</GRadialMenu>
 ```
 
 建议按目录深路径导入；避免根 barrel 引入不需要的重型组件。消费方 Vite 建议：
@@ -89,7 +102,7 @@ pnpm pack
 推送 `v*` tag 触发 CI 发布 npm（需在仓库 Secrets 配置 `NPM_TOKEN`，且 npm 账号拥有 `@dingdong` scope）：
 
 ```bash
-git tag v0.1.1
+git tag v0.2.0
 git push origin main --tags
 ```
 

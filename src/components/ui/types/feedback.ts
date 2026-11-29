@@ -1,6 +1,7 @@
 /**
  * DingdongUI 用户反馈组件类型
  */
+import type { Component } from 'vue'
 
 export interface AlertProps {
   type?: 'success' | 'info' | 'warning' | 'error'
@@ -80,4 +81,21 @@ export interface ConfirmProps {
   closeOnClickOverlay?: boolean
   beforeConfirm?: () => Promise<boolean> | boolean
   beforeCancel?: () => Promise<boolean> | boolean
+}
+
+export type RadialMenuIcon = string | Component
+
+export interface RadialMenuItem {
+  id?: string
+  label: string
+  /** 图标名（fas fa-x / 短名 / dd-x）或组件 */
+  icon?: RadialMenuIcon
+  disabled?: boolean
+  children?: RadialMenuItem[]
+  command?: () => void
+}
+
+export interface RadialMenuPoint {
+  x: number
+  y: number
 }

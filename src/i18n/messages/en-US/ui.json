@@ -67,6 +67,12 @@
     "toast": {
       "close": "Close notification"
     },
+    "radialMenu": {
+      "menu": "Radial menu",
+      "back": "Back one level",
+      "close": "Close menu",
+      "empty": "No actions available"
+    },
     "colorPicker": {
       "clear": "Clear color",
       "selectTitle": "Select color mark",

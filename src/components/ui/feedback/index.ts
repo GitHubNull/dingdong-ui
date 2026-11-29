@@ -16,6 +16,9 @@ export { default as GTooltip } from './GTooltip.vue'
 export { default as GDropdown } from './GDropdown.vue'
 export { default as GDropdownItem } from './GDropdownItem.vue'
 
+// 环形（饼状）右键菜单
+export { default as GRadialMenu } from './GRadialMenu.vue'
+
 // 反馈提示组件
 export { default as GAlert } from './GAlert.vue'
 export { default as GMessage } from './GMessage.vue'
@@ -33,7 +36,10 @@ export type {
   NotificationAction,
   LoadingProps, 
   SpinnerProps,
-  ConfirmProps 
+  ConfirmProps,
+  RadialMenuIcon,
+  RadialMenuItem,
+  RadialMenuPoint
 } from '../types'
 
 // 这个包专注于：

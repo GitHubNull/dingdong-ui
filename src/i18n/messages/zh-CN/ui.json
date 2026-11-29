@@ -67,6 +67,12 @@
     "toast": {
       "close": "关闭通知"
     },
+    "radialMenu": {
+      "menu": "环形菜单",
+      "back": "返回上一层",
+      "close": "关闭菜单",
+      "empty": "暂无可用操作"
+    },
     "colorPicker": {
       "clear": "清除颜色",
       "selectTitle": "选择颜色标记",

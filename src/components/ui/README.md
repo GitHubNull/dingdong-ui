@@ -66,6 +66,7 @@
 - `GSpinner` - 加载圈
 - `GTooltip` - 提示气泡
 - `GDropdown` / `GDropdownItem` - 下拉菜单
+- `GRadialMenu` - 环形右键菜单（多级同心环）
 
 ### 🗂️ types/ - 类型定义
 按组件域拆分的类型（`basic/form/display/navigation/feedback/layout/common`），
