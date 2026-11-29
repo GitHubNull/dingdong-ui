@@ -11,6 +11,35 @@
 // 分割布局组件
 export { default as GSplitter } from './GSplitter.vue'
 
+// 流式、网格与页面骨架布局
+export { default as GStack } from './GStack.vue'
+export { default as GGrid } from './GGrid.vue'
+export { default as GPageLayout } from './GPageLayout.vue'
+
+// 多视图叠放与占位
+export { default as GViewStack } from './GViewStack.vue'
+export { default as GViewStackItem } from './GViewStackItem.vue'
+export { default as GSpacer } from './GSpacer.vue'
+
+// 导出相关类型
+export type {
+  LayoutGap,
+  StackDirection,
+  StackAlign,
+  StackJustify,
+  StackProps,
+  BreakpointCols,
+  GridBreakpoint,
+  GridAlign,
+  GridProps,
+  PageAsidePosition,
+  PageStackBelow,
+  PageLayoutProps,
+  ViewStackProps,
+  ViewStackItemProps,
+  SpacerProps
+} from '../types'
+
 // 这个包专注于：
 // ✅ 空间分割和调整
 // ✅ 响应式布局支持

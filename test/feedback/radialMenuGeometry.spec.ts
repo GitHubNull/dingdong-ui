@@ -11,7 +11,7 @@ import {
   sectorAngles,
   sectorIconPoint,
   sectorPath
-} from './radialMenuGeometry'
+} from '@/components/ui/feedback/radialMenuGeometry'
 
 vi.mock('vue', async () => {
   const { createRequire } = await import('node:module')

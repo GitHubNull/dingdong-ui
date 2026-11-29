@@ -1,6 +1,6 @@
 {
   "name": "dingdong-ui",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "type": "module",
   "description": "Dingdong shared Vue 3 + Tailwind UI component library",
   "license": "MIT",
@@ -13,7 +13,8 @@
     "styles.css",
     "tailwind.preset.js",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "DISCLAIMER.md"
   ],
   "exports": {
     ".": "./src/components/ui/index.ts",

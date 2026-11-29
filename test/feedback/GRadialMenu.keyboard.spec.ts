@@ -6,8 +6,8 @@ import { nextTick } from 'vue'
 import type { VueWrapper } from '@vue/test-utils'
 
 import { i18n } from '@/i18n'
-import GRadialMenu from './GRadialMenu.vue'
-import type { RadialMenuItem } from '../types'
+import GRadialMenu from '@/components/ui/feedback/GRadialMenu.vue'
+import type { RadialMenuItem } from '@/components/ui/types'
 
 vi.mock('vue', async () => {
   const { createRequire } = await import('node:module')

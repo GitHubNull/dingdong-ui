@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 import { i18n } from '@/i18n'
-import GButton from './GButton.vue'
+import GButton from '@/components/ui/basic/GButton.vue'
 
 vi.mock('vue', async () => {
   const { createRequire } = await import('node:module')

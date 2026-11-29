@@ -2,7 +2,7 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import GPanelHeader from './GPanelHeader.vue'
+import GPanelHeader from '@/components/ui/display/GPanelHeader.vue'
 
 // 兼容旧版 Vitest 在 Node 24 + happy-dom 下对 Vue CJS 命名导出的加载。
 vi.mock('vue', async () => {

@@ -2,19 +2,19 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
-import DdIcon from './DdIcon.vue'
-import { ddIconComponent } from './ddIconComponent'
+import DdIcon from '@/components/ui/icon/DdIcon.vue'
+import { ddIconComponent } from '@/components/ui/icon/ddIconComponent'
 import {
   DD_ICON_INNER,
   DD_ICON_NAMES,
   DD_ICON_NAME_SET,
   DD_ICON_SOLID_INNER,
   isDdIconName
-} from './ddIconRegistry'
-import { DD_ICON_NAMES_NAV } from './ddIconNamesNav'
-import { DD_ICON_NAMES_PLUGIN } from './ddIconNamesPlugin'
-import { DD_ICON_NAMES_DOMAIN } from './ddIconNamesDomain'
-import { DD_ICON_NAMES_STATE } from './ddIconNamesState'
+} from '@/components/ui/icon/ddIconRegistry'
+import { DD_ICON_NAMES_NAV } from '@/components/ui/icon/ddIconNamesNav'
+import { DD_ICON_NAMES_PLUGIN } from '@/components/ui/icon/ddIconNamesPlugin'
+import { DD_ICON_NAMES_DOMAIN } from '@/components/ui/icon/ddIconNamesDomain'
+import { DD_ICON_NAMES_STATE } from '@/components/ui/icon/ddIconNamesState'
 
 // 兼容旧版 Vitest 在 Node 24 + happy-dom 下对 Vue CJS 命名导出的加载。
 vi.mock('vue', async () => {

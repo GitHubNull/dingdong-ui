@@ -1,98 +1,83 @@
 # DingdongUI 组件库
 
-一个基于 Vue 3 + TypeScript + TailwindCSS 的组件库，专为 Dingdong 项目设计。
-本文件所列组件以各包 `index.ts` 实际导出为准。
+叮咚生态共享的 Vue 3 + TypeScript + Tailwind CSS **源码发布**组件库（npm 包名 `dingdong-ui`）。
+消费方通过 Vite 编译本包 `.vue` 源码；本包无运行时依赖。
 
-## 📦 组件分包架构
+本文件只做分包索引，组件 API 以各分包 `index.ts` 与源码为准；完整参考见仓库 `doc/参考/`。
 
-### 🔧 basic/ - 基础组件包
-**基础表单控件和交互元素**
-- `GButton` - 按钮组件
-- `GButtonGroup` - 按钮组
-- `GInput` - 文本输入框
-- `GTextarea` - 多行文本输入框
-- `GSelect` - 下拉选择框
-- `GNumberInput` - 数字输入框（样式在 `GNumberInput.styles.css`）
-- `GCheckbox` - 复选框
-- `GRadio` - 单选框
-- `GSwitch` - 开关切换
+## 分包
 
-### 📝 form/ - 表单组件包
-**复杂表单组件和表单容器**
-- `GForm` - 表单容器
-- `GFormItem` - 表单项包装器
-- `GFieldset` - 字段分组
-- `GValidation` - 校验提示
-- `GSearchInput` - 搜索输入框
-- `GCodeEditor` - 代码编辑器
-- `GColumnConfigEditor` - 列配置编辑器
-- `GSimpleColorPicker` - 简易颜色选择器
+### basic/ 基础控件
 
-### 📊 display/ - 数据展示包
-**数据展示和可视化组件**
-- `GCard` - 卡片容器
-- `GPanel` / `GPanelHeader` - 面板容器与面板头
-- `GTable` - 数据表格（样式在 `GTable.styles.css`）
-- `GBadge` - 徽章标记
-- `GProgress` - 进度条
-- `GAvatar` - 头像组件
-- `GAccordion` - 手风琴折叠
-- `GEmpty` - 空态占位
-- `GSkeleton` - 骨架屏
-- `GStatusBar` - 状态条
-- `GToolbar` - 工具条
-- `GVirtualList` - 虚拟滚动列表
+`GButton`、`GInput`、`GNumberInput`、`GTextarea`、`GSelect`、`GCheckbox`、`GRadio`、`GSwitch`。
 
-### 🧭 navigation/ - 导航组件包
-**导航和页面定位组件**
-- `GTabs` - 选项卡导航
-- `GTabPanel` - 选项卡面板
-- `GBreadcrumb` - 面包屑导航
-- `GPagination` - 分页器（样式在 `GPagination.styles.css`）
-- `GDrawer` - 抽屉
+### form/ 表单
 
-### 📐 layout/ - 布局组件包
-**布局和空间分割组件**
-- `GSplitter` - 分割器布局（样式在 `GSplitter.styles.css`）
+`GForm`、`GFormItem`、`GFieldset`、`GValidation`、`GSearchInput`、`GCodeEditor`、`GColumnConfigEditor`。
+`GNumberInput` 同时从本包重复导出（实现位于 `basic/`）。
+`GSimpleColorPicker` 存在于源码目录，但**未从 `index.ts` 导出**。
 
-### 💬 feedback/ - 反馈组件包
-**用户反馈和交互组件**
-- `GModal` - 模态弹窗
-- `GConfirm` - 确认对话框
-- `GAlert` - 警告条
-- `GMessage` - 消息提示
-- `GToast` - 轻提示
-- `GLoading` - 加载态
-- `GSpinner` - 加载圈
-- `GTooltip` - 提示气泡
-- `GDropdown` / `GDropdownItem` - 下拉菜单
-- `GRadialMenu` - 环形右键菜单（多级同心环）
+### display/ 展示
 
-### 🗂️ types/ - 类型定义
-按组件域拆分的类型（`basic/form/display/navigation/feedback/layout/common`），
-统一从 `@/components/ui/types` 导出。
+`GCard`、`GPanel`、`GPanelHeader`、`GAccordion`、`GToolbar`、`GStatusBar`、`GTable`、`GBadge`、`GProgress`、`GAvatar`、`GEmpty`、`GSkeleton`、`GVirtualList`。
 
-## 🚀 使用方式
+### navigation/ 导航
 
-```typescript
-import { GButton, GInput, GTable } from '@/components/ui'
-// 或按包导入
-import { GButton, GInput } from '@/components/ui/basic'
-import { GForm, GFormItem } from '@/components/ui/form'
-import { GTable, GCard } from '@/components/ui/display'
+`GTabs`、`GTabPanel`、`GBreadcrumb`、`GPagination`、`GDrawer`。
+
+### layout/ 布局
+
+`GStack`、`GGrid`、`GPageLayout`、`GViewStack`、`GViewStackItem`、`GSpacer`、`GSplitter`。
+`GSplitter` 是旧的两栏拖拽分割器，不是通用布局管理器。
+
+### feedback/ 反馈
+
+`GModal`、`GTooltip`、`GDropdown`、`GDropdownItem`、`GRadialMenu`、`GAlert`、`GMessage`、`GLoading`、`GSpinner`、`GConfirm`。
+`GToast` 位于源码目录，但**未从 `index.ts` 导出**，需深路径导入 `components/feedback/GToast.vue`。
+
+### icon/ 图标
+
+`DdIcon` 与图标注册表（`DD_ICON_NAMES`、`isDdIconName` 等）。
+`DdIcon` **不在根 barrel**，从 `dingdong-ui/components/icon/index.ts` 导入。
+
+### types/ 类型
+
+按域拆分（`basic/form/display/navigation/feedback/layout/common`），由 `types/index.ts` 聚合，分包再导出本域类型。
+`SplitterProps` 与 `GSplitter.vue` 实际 props 不完全一致，以组件源码为准。
+
+## 使用方式
+
+```ts
+import { GButton, GInput } from 'dingdong-ui/components/basic/index.ts'
+import { GForm, GFormItem } from 'dingdong-ui/components/form/index.ts'
+import { GTable, GCard } from 'dingdong-ui/components/display/index.ts'
+import {
+  GStack, GGrid, GPageLayout, GViewStack, GViewStackItem, GSpacer
+} from 'dingdong-ui/components/layout/index.ts'
 ```
 
-## 💡 设计约定
+- 目录导入必须带 `/index.ts`：`dingdong-ui/components/layout` 不会自动补全。
+- 根 barrel `dingdong-ui` 可用，但会把全部组件拉入依赖；按需从分包导入。
+- 消费方 Vite 需配置 `resolve.dedupe: ['vue', 'vue-i18n']` 与 `optimizeDeps.exclude: ['dingdong-ui']`。
 
-- 样式全部 Tailwind 原子类；同名工具类的选择器不要 `@apply` 同名工具类
-  （如 `.truncate { @apply truncate }` 生产构建报循环依赖），手写等效 CSS。
-- 组件内文案走 vue-i18n（`useI18n()` 的 `t`），键加到
-  `src/frontend/src/i18n/messages/{zh-CN,en-US}/` 对应域文件，两侧同步；
-  不翻译原始报文等内容性文本。
-- `defineProps`/`defineEmits` 是编译器宏，不要从 `vue` 导入；
-  `withDefaults(defineProps())` 默认值不能引用局部变量（如 `t(...)`），在模板里回退。
-- 组件不直接 `invoke`，通信经 `ipcApiService`；跨组件状态只经 store。
+## 设计约定
 
-## 🏗️ 技术栈
+- 组件样式以 scoped CSS 为主，类名 BEM：`g-<name>`、`g-<name>__part`、`g-<name>--modifier`。
+- 不运行时拼接 Tailwind 类名；枚举到 class 使用静态映射。
+- 布局间距固定：`none/xs/sm/md/lg/xl = 0/4/8/16/24/32px`。
+- 组件文案走 vue-i18n（`useI18n()` 的 `t`），默认词条在 `src/i18n/messages/{zh-CN,en-US}/`。
+- `defineProps`/`defineEmits` 是编译器宏，不要从 `vue` 导入。
+- 本库只提供通用 UI；不包含业务逻辑、IPC、store 或路由。
+- 单文件 ≤500 行；组件根节点保留 class/style 透传。
 
-Vue 3（Composition API）+ TypeScript + TailwindCSS + vue-i18n 11。
+## 相关文档
+
+- 仓库根 [README](../../../README.md)：安装、配置、布局组件示例、许可与免责。
+- `doc/参考/`：逐组件 props/emits/slots（仓库内）。
+- `doc/使用教程/`：人类与 AI 接入教程（仓库内）。
+- [DISCLAIMER.md](../../../DISCLAIMER.md)：免责声明。
+
+## 技术栈
+
+Vue 3（Composition API）+ TypeScript + Tailwind CSS 3 + vue-i18n 11。
+peerDependencies：`vue ^3.3.4`、`vue-i18n ^11.0.0`、`@remixicon/vue ^4.6.0`。

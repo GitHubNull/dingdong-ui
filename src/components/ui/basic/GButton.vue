@@ -196,6 +196,8 @@ const handleClick = (event: MouseEvent) => {
 
 <style scoped>
 .loading-spinner {
+  display: inline-block;
+  box-sizing: border-box;
   width: 1rem;
   height: 1rem;
   border: 2px solid transparent;

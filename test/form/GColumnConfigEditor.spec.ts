@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 import { i18n } from '@/i18n'
-import GColumnConfigEditor from './GColumnConfigEditor.vue'
+import GColumnConfigEditor from '@/components/ui/form/GColumnConfigEditor.vue'
 
 // 兼容旧版 Vitest 在 Node 24 + happy-dom 下对 Vue CJS 命名导出的加载。
 vi.mock('vue', async () => {

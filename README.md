@@ -2,9 +2,11 @@
 
 叮咚（Dingdong）公共 Vue 3 + Tailwind 组件库。主应用、`sqlmapWebUIDDClient` 插件与后续项目统一复用同一套组件与主题。
 
-- 组件源：`basic/`（按钮、输入、下拉、开关等）、`form/`（表单、搜索、验证、列配置）、`display/`（表格、面板、卡片、空态、虚拟列表等）、`feedback/`（弹窗、Toast、加载、提示、环形右键菜单）、`navigation/`（标签页、分页、面包屑、抽屉）、`layout/`（分割器）、`icon/`（DdIcon 体系，含线性与实心 SVG）。
+> 本仓库是 [GitHubNull/dingdong](https://github.com/GitHubNull/dingdong) 的共享 UI 依赖，只提供通用界面能力，不包含抓包、拦截或攻击功能，也不得反向依赖主项目代码。边界与防漂移规则见 [愿景与边界](doc/项目定位/愿景与边界.md) 与 [与主项目的关系](doc/项目定位/与主项目的关系.md)。
+
+- 组件源：`basic/`（按钮、输入、下拉、开关等）、`form/`（表单、搜索、验证、列配置）、`display/`（表格、面板、卡片、空态、虚拟列表等）、`feedback/`（弹窗、Toast、加载、提示、环形右键菜单）、`navigation/`（标签页、分页、面包屑、抽屉）、`layout/`（Stack、Grid、PageLayout、ViewStack、Spacer 与 Splitter）、`icon/`（DdIcon 体系，含线性与实心 SVG）。
 - 依赖：`vue`、`vue-i18n`、`@remixicon/vue`（peerDependencies）。
-- 本包以**源码**形式发布，由消费方 Vite/`@vitejs/plugin-vue` 编译 `.vue`，因此使用方需要 Vue 3 + Vite 环境。
+- 本包以**源码**形式发布，由消费方 Vite/`@vitejs/plugin-vue` 编译 `.vue`，因此使用方需要 Vue 3 + Vite 环境，并需自备 TypeScript（源文件包含 TS 类型）。
 
 ## 安装
 
@@ -12,7 +14,7 @@
 pnpm add dingdong-ui vue vue-i18n @remixicon/vue
 ```
 
-> 安装时请使用与仓库 tag 对应的固定版本。
+> 请使用与仓库 tag 对应的固定版本，不要在未验证的情况下跨 minor 漂移。
 
 ## Tailwind 配置
 
@@ -41,11 +43,22 @@ import 'dingdong-ui/styles.css'
 
 ```vue
 <script setup lang="ts">
-import { GButton, GSearchInput } from 'dingdong-ui/components/basic'
-import { GTable, GEmpty } from 'dingdong-ui/components/display'
-import { GModal, GToast, GRadialMenu } from 'dingdong-ui/components/feedback'
+import { GButton, GSearchInput } from 'dingdong-ui/components/basic/index.ts'
+import { GTable, GEmpty } from 'dingdong-ui/components/display/index.ts'
+import { GModal, GRadialMenu } from 'dingdong-ui/components/feedback/index.ts'
+import {
+  GPageLayout,
+  GGrid,
+  GStack,
+  GSpacer,
+  GViewStack,
+  GViewStackItem,
+  GSplitter
+} from 'dingdong-ui/components/layout/index.ts'
 </script>
 ```
+
+> 当前 `exports` 映射不支持省略 `index.ts` 的目录导入（`dingdong-ui/components/layout` 会解析失败），请使用上面的完整路径，或直接导入具体文件（如 `dingdong-ui/components/basic/GButton.vue`）。建议按目录深路径导入，避免根 barrel 引入不需要的重型组件。
 
 环形右键菜单（多级同心环，中心可配置高频操作入口）：
 
@@ -60,7 +73,7 @@ import { GModal, GToast, GRadialMenu } from 'dingdong-ui/components/feedback'
 </GRadialMenu>
 ```
 
-建议按目录深路径导入；避免根 barrel 引入不需要的重型组件。消费方 Vite 建议：
+消费方 Vite 建议：
 
 ```ts
 resolve: {
@@ -70,6 +83,58 @@ optimizeDeps: { exclude: ['dingdong-ui'] }
 ```
 
 本包内部导入统一使用相对路径，消费方**不需要**为 `@` 配置别名。
+
+## 布局组件
+
+> 以下布局组件已随 `0.4.0` 发布到 npm；`0.3.1` 及更早版本不包含它们。
+
+| 组件 | 对应 Swing 布局 | 用途 |
+| --- | --- | --- |
+| `GStack` | `BoxLayout` / `FlowLayout` | 一维排列、对齐、换行 |
+| `GGrid` | `GridLayout` / `GridBagLayout` 常用部分 | 等宽网格、响应式列数、自动换行 |
+| `GPageLayout` | `BorderLayout` | Header / Aside / Main / Footer 页面骨架 |
+| `GViewStack` + `GViewStackItem` | `CardLayout` | 有状态的多视图切换 |
+| `GSpacer` | `BoxLayout` 的 glue、`SpringLayout` 的简单弹性占位 | 把剩余空间撑开 |
+| `GSplitter` | `JSplitPane` | 两栏拖拽分割（固定分割器，不是通用布局管理器） |
+
+间距 `gap` 固定映射：`none / xs / sm / md / lg / xl = 0 / 4 / 8 / 16 / 24 / 32px`，默认 `md`。
+
+页面骨架示例：
+
+```vue
+<GPageLayout aside-width="240px" aside-position="left" stack-below="md">
+  <template #header>
+    <header class="p-3">标题栏</header>
+  </template>
+  <template #aside>
+    <nav class="p-3">导航 / 过滤器</nav>
+  </template>
+  <GGrid :cols="{ base: 1, md: 2, xl: 3 }" gap="md">
+    <div v-for="item in items" :key="item.id" class="p-4">...</div>
+  </GGrid>
+  <template #footer>
+    <footer class="p-2">状态栏</footer>
+  </template>
+</GPageLayout>
+```
+
+多视图示例（切换保留内部状态，`lazy` 首次进入才挂载）：
+
+```vue
+<GViewStack v-model="view" lazy>
+  <GViewStackItem name="list">列表内容</GViewStackItem>
+  <GViewStackItem name="detail">详情内容</GViewStackItem>
+</GViewStack>
+```
+
+> 以上布局示例省略了业务状态定义（`items`、`view` 等），实际使用时在 `<script setup>` 中提供。
+
+断点语义：
+
+- `GPageLayout` 的 `stackBelow="sm | md | lg"` 表示**断点及以下**堆叠（`sm ≤ 640px`、`md ≤ 768px`、`lg ≤ 1024px`），`never` 不堆叠。
+- `GGrid` 的响应式列数是 mobile-first：`sm ≥ 640px`、`md ≥ 768px`、`lg ≥ 1024px`、`xl ≥ 1280px`、`2xl ≥ 1536px`。
+
+可选的 `GScrollArea`、`GGridItem` 本轮未实现；`GGridBagLayout`、`GSpringLayout`、`GAbsoluteLayout` 不在规划内。完整 props / 回退规则 / 可访问性见 [布局参考](doc/参考/布局.md)。
 
 ## 词条（i18n）
 
@@ -88,6 +153,15 @@ const i18n = createI18n({ legacy: false, locale: 'zh-CN', fallbackLocale: 'en-US
 
 `DdIcon` 的 SVG 源随包提供（`src/assets/icons/dd-*.svg` 与 `solid/`）。图标注册表使用 Vite `import.meta.glob`；消费方需确保本包不被预打包（`optimizeDeps.exclude`）。
 
+## 文档
+
+- [文档中心](doc/README.md)：阅读路径、分级说明与单一事实源
+- [项目定位](doc/项目定位/README.md)：愿景、边界、与主项目的关系
+- [开发维护](doc/开发维护/README.md)：人类版与 AI 版 L1–L3
+- [使用教程](doc/使用教程/README.md)：人类版与 AI 版 L1–L3
+- [组件 API 参考](doc/参考/README.md)：props / emits / slots 唯一事实源
+- [AI 代理入口](AGENTS.md)：硬约束、门禁与回报格式
+
 ## 本地开发
 
 ```bash
@@ -102,11 +176,11 @@ pnpm pack
 推送 `v*` tag 触发 CI，通过 npm Trusted Publishing（OIDC）直接发布，无需 `NPM_TOKEN`：
 
 ```bash
-git tag v0.3.1
+git tag v0.4.0
 git push origin main --tags
 ```
 
-前提：npm 包设置已绑定 GitHub Actions trusted publisher（`GitHubNull/dingdong-ui`，workflow `ci.yml`，允许 `npm publish`）。发布后消费方使用固定版本依赖；升级组件需在本仓库改代码、跑门禁、升版本。
+前提：npm 包设置已绑定 GitHub Actions trusted publisher（`GitHubNull/dingdong-ui`，workflow `ci.yml`，允许 `npm publish`）。发布后消费方使用固定版本依赖；升级组件需在本仓库改代码、跑门禁、升版本。发布必须获得维护者的明确指令。
 
 ## 目录
 
@@ -116,11 +190,25 @@ src/assets/icons/         DdIcon SVG（线性 + 实心）
 src/assets/styles/        Tailwind 组件层样式
 src/composables/          useVirtualRows
 src/i18n/messages/        默认词条（zh-CN / en-US 的 ui、common）
+doc/                      分级文档（定位、开发维护、使用教程、参考、交接）
+test/                     测试源码；组件示例/演示在 test/examples/<域>/
+script/                   测试、编译、打包等辅助脚本
+tmp/                      临时文件与截图（已 gitignore，不提交）
 tailwind.preset.js        主题与工具类预设
 styles.css                Tailwind 入口
+AGENTS.md                 AI 代理唯一入口
+LICENSE                   MIT 许可
+DISCLAIMER.md             中英双语免责声明
 ```
+
+## 许可与免责
+
+- 开源许可：[MIT](LICENSE)，`Copyright (c) 2026 GitHubNull`。
+- 法律免责声明：[DISCLAIMER.md](DISCLAIMER.md)（中文为便利译文，英文文本为准；不构成法律意见）。
+- 摘要：本软件按“现状”提供、不附带任何担保；在最大合法范围内不承担使用导致的损失；请确保测试目标已获合法授权；Vue、Vite、Tailwind CSS、Remix Icon 等商标归各自所有者。
 
 ## 约束
 
 - 本库只包含**通用** UI 组件与主题；业务组件、store、IPC 不应进入本库。
 - 改动组件（尤其 props/事件/样式）视为公共 API 变更，需同步主应用与插件并升版本。
+- 新增依赖、全局 CSS、发布链路变更必须获得维护者明确同意。
