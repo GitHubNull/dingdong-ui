@@ -99,14 +99,14 @@ pnpm pack
 
 ## 发布
 
-推送 `v*` tag 触发 CI 发布 npm（需在仓库 Secrets 配置 `NPM_TOKEN`）：
+推送 `v*` tag 触发 CI，通过 npm Trusted Publishing（OIDC）直接发布，无需 `NPM_TOKEN`：
 
 ```bash
-git tag v0.3.0
+git tag v0.3.1
 git push origin main --tags
 ```
 
-发布后消费方使用固定版本依赖；升级组件需在本仓库改代码、跑门禁、升版本。
+前提：npm 包设置已绑定 GitHub Actions trusted publisher（`GitHubNull/dingdong-ui`，workflow `ci.yml`，允许 `npm publish`）。发布后消费方使用固定版本依赖；升级组件需在本仓库改代码、跑门禁、升版本。
 
 ## 目录
 
