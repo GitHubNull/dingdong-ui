@@ -1,0 +1,226 @@
+<template>
+  <thead class="g-datatable__thead">
+    <!-- ColumnGroup 多级表头 -->
+    <template v-if="ctx.headerGroupRows.value.length > 0">
+      <tr v-for="row in ctx.headerGroupRows.value" :key="row.uid" class="g-datatable__header-row">
+        <th
+          v-for="cell in row.cells"
+          :key="cell.uid"
+          :rowspan="cell.props.rowspan"
+          :colspan="cell.props.colspan"
+          :scope="(cell.props.colspan ?? 1) > 1 ? 'colgroup' : 'col'"
+          :class="headerCellClasses(cell)"
+          :style="cell.props.headerStyle as any"
+          :aria-sort="ariaSort(cell)"
+          @click="onHeaderClick($event, cell)"
+        >
+          <div class="g-datatable__header-content" :class="{ 'g-datatable__header-content--sortable': cell.props.sortable }">
+            <ColumnSlot v-if="cell.slots.header" :slot="cell.slots.header" :scope="headerScope(cell)" />
+            <span v-else>{{ cell.props.header }}</span>
+            <span v-if="cell.props.sortable" class="g-datatable__sort-icon">
+              <RiArrowUpLine v-if="sortOrderOf(cell) === 1" size="14" />
+              <RiArrowDownLine v-else-if="sortOrderOf(cell) === -1" size="14" />
+              <RiArrowUpDownLine v-else size="14" class="g-datatable__sort-icon--inactive" />
+            </span>
+          </div>
+        </th>
+      </tr>
+    </template>
+    <!-- 平铺表头 -->
+    <tr v-else class="g-datatable__header-row">
+      <th
+        v-for="column in ctx.bodyColumns.value"
+        :key="column.uid"
+        scope="col"
+        :class="headerCellClasses(column)"
+        :style="[column.props.style as any, column.props.headerStyle as any, ctx.resize.columnWidthStyle(column, ctx.columnKey(column.props, column.uid)), headerFrozenStyle(column)]"
+        :aria-sort="ariaSort(column)"
+        :draggable="ctx.reorder.columnDraggable(column) || undefined"
+        @click="onHeaderClick($event, column)"
+        @dragstart="ctx.reorder.onColumnDragStart($event, column)"
+        @dragover="ctx.reorder.onColumnDragOver($event, column)"
+        @drop="ctx.reorder.onColumnDrop($event, column)"
+        @dragend="ctx.reorder.onColumnDragEnd()"
+      >
+        <!-- 特殊列：sr-only 列名让数据单元格有可识别表头（axe td-has-header） -->
+        <span v-if="column.props.selectionMode" class="g-datatable__selection-cell">
+          <input
+            v-if="column.props.selectionMode === 'multiple'"
+            type="checkbox"
+            class="g-datatable__checkbox"
+            :checked="allVisibleSelected"
+            :aria-label="t('ui.dataTable.selectAll')"
+            @click.stop
+            @change="ctx.selectionApi.onSelectAllToggle($event, ctx.pagedRows.value)"
+          />
+          <span class="sr-only">{{ t('ui.dataTable.selectionColumn') }}</span>
+        </span>
+        <span v-else-if="column.props.expander" class="sr-only">{{ t('ui.dataTable.expanderColumn') }}</span>
+        <span v-else-if="column.props.rowReorder" class="sr-only">{{ t('ui.dataTable.reorderColumn') }}</span>
+        <span v-else-if="column.props.rowEditor" class="sr-only">{{ t('ui.dataTable.editorColumn') }}</span>
+        <div v-else class="g-datatable__header-content" :class="{ 'g-datatable__header-content--sortable': column.props.sortable }">
+          <ColumnSlot v-if="column.slots.header" :slot="column.slots.header" :scope="headerScope(column)" />
+          <span v-else>{{ column.props.header }}</span>
+          <span v-if="column.props.sortable" class="g-datatable__sort-icon">
+            <RiArrowUpLine v-if="sortOrderOf(column) === 1" size="14" />
+            <RiArrowDownLine v-else-if="sortOrderOf(column) === -1" size="14" />
+            <RiArrowUpDownLine v-else size="14" class="g-datatable__sort-icon--inactive" />
+          </span>
+          <DataTableFilterMenu
+            v-if="ctx.props.filterDisplay === 'menu' && column.props.showFilterMenu !== false && filterFieldKey(column)"
+            :column="column"
+          />
+        </div>
+        <span
+          v-if="ctx.resize.enabled.value && !column.props.selectionMode && !column.props.expander && !column.props.rowReorder && !column.props.rowEditor"
+          class="g-datatable__resize-handle"
+          :aria-label="t('ui.dataTable.resizeColumn')"
+          @mousedown.stop="ctx.resize.onResizeStart($event, column, ctx.columnKey(column.props, column.uid))"
+          @click.stop
+        />
+      </th>
+    </tr>
+    <!-- 行式筛选 -->
+    <tr v-if="ctx.props.filterDisplay === 'row'" class="g-datatable__filter-row">
+      <th v-for="cell in filterCells" :key="cell.uid" class="g-datatable__filter-cell">
+        <template v-if="filterFieldKey(cell)">
+          <ColumnSlot
+            v-if="cell.slots.filter"
+            :slot="cell.slots.filter"
+            :scope="{ filterModel: filterModelFor(cell), filterCallback: () => commitFilter(cell) }"
+          />
+          <input
+            v-else
+            type="text"
+            class="g-datatable__filter-input"
+            :value="filterModelFor(cell).value"
+            :placeholder="t('ui.dataTable.filter')"
+            :aria-label="t('ui.dataTable.filterBy', { field: filterFieldKey(cell) })"
+            v-bind="ctx.props.filterInputProps"
+            @input="onFilterInput(cell, $event)"
+          />
+        </template>
+      </th>
+    </tr>
+  </thead>
+</template>
+
+<script setup lang="ts">
+import { computed, inject, reactive } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RiArrowDownLine, RiArrowUpDownLine, RiArrowUpLine } from '@remixicon/vue'
+import ColumnSlot from './ColumnSlot'
+import DataTableFilterMenu from './DataTableFilterMenu.vue'
+import { G_DATA_TABLE_CONTEXT } from './dataTableContext'
+import type { GColumnInstance } from './columnRegistry'
+import { cloneFilters, defaultMatchMode, isFilterMeta } from './dataTableFilter'
+
+const { t } = useI18n()
+const ctx = inject(G_DATA_TABLE_CONTEXT)!
+
+// 每个列的筛选编辑模型（filterModel 语义：先改模型，filterCallback 提交）
+const filterModels = reactive<Record<number, { value: any; matchMode: string }>>({})
+
+// 筛选行与表头列一一对应：特殊列（选择/展开/重排/行编辑）无 field，模板里渲染为空单元格
+const filterCells = computed<GColumnInstance[]>(() => {
+  if (ctx.headerGroupRows.value.length > 0) {
+    const lastRow = ctx.headerGroupRows.value[ctx.headerGroupRows.value.length - 1]
+    return lastRow.cells
+  }
+  return ctx.bodyColumns.value
+})
+
+const allVisibleSelected = computed(() => ctx.selectionApi.allSelected(ctx.pagedRows.value))
+
+function sortFieldOf(column: GColumnInstance): string | ((data: any) => any) | undefined {
+  return column.props.sortField ?? column.props.field
+}
+
+function sortOrderOf(column: GColumnInstance): number | null {
+  const field = sortFieldOf(column)
+  if (field === undefined) return null
+  const state = ctx.state.sortState.value
+  if (ctx.props.sortMode === 'multiple' && state.multiSortMeta) {
+    const meta = state.multiSortMeta.find(m => m.field === field)
+    return meta?.order ?? null
+  }
+  return state.sortField === field ? state.sortOrder : null
+}
+
+function ariaSort(column: GColumnInstance): 'ascending' | 'descending' | undefined {
+  if (!column.props.sortable) return undefined
+  const order = sortOrderOf(column)
+  if (order === 1) return 'ascending'
+  if (order === -1) return 'descending'
+  return undefined
+}
+
+function headerCellClasses(column: GColumnInstance) {
+  return [
+    'g-datatable__header-cell',
+    column.props.class as any,
+    column.props.headerClass as any,
+    {
+      'g-datatable__header-cell--sortable': column.props.sortable,
+      'g-datatable__header-cell--sorted': sortOrderOf(column) != null,
+      'g-datatable__header-cell--drop-target': ctx.reorder.columnDropUid.value === column.uid,
+      'g-datatable__header-cell--frozen': !!column.props.frozen,
+      'g-datatable__header-cell--frozen-right': column.props.frozen && column.props.alignFrozen === 'right'
+    }
+  ]
+}
+
+function headerFrozenStyle(column: GColumnInstance): Record<string, string> | undefined {
+  if (!column.props.frozen) return undefined
+  const offset = ctx.frozenOffsets.value.get(column.props) ?? 0
+  return column.props.alignFrozen === 'right' ? { right: `${offset}px` } : { left: `${offset}px` }
+}
+
+function headerScope(column: GColumnInstance) {
+  return { header: column.props.header, field: column.props.field, sortOrder: sortOrderOf(column) }
+}
+
+function onHeaderClick(event: MouseEvent, column: GColumnInstance): void {
+  if (!column.props.sortable) return
+  const field = sortFieldOf(column)
+  if (field === undefined) return
+  ctx.state.onSort(event, field)
+}
+
+function filterFieldKey(column: GColumnInstance): string | null {
+  const field = column.props.filterField ?? column.props.field
+  if (typeof field === 'string') return column.props.columnKey ?? field
+  return column.props.columnKey ?? null
+}
+
+function filterModelFor(column: GColumnInstance): { value: any; matchMode: string } {
+  if (!filterModels[column.uid]) {
+    const key = filterFieldKey(column)
+    const existing = key ? ctx.state.filters.value[key] : undefined
+    const constraint = isFilterMeta(existing) ? existing.constraints?.[0] : existing
+    filterModels[column.uid] = {
+      value: constraint?.value ?? '',
+      matchMode: constraint?.matchMode ?? column.props.filterMatchMode ?? defaultMatchMode(column.props.dataType)
+    }
+  }
+  return filterModels[column.uid]
+}
+
+function onFilterInput(column: GColumnInstance, event: Event): void {
+  filterModelFor(column).value = (event.target as HTMLInputElement).value
+  commitFilter(column)
+}
+
+function commitFilter(column: GColumnInstance): void {
+  const key = filterFieldKey(column)
+  if (!key) return
+  const model = filterModelFor(column)
+  const next = cloneFilters(ctx.state.filters.value)
+  if (model.value === '' || model.value === null || model.value === undefined) {
+    delete next[key]
+  } else {
+    next[key] = { value: model.value, matchMode: model.matchMode }
+  }
+  ctx.state.updateFilters(next)
+}
+</script>

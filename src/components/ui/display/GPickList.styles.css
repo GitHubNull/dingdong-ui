@@ -1,0 +1,83 @@
+.g-picklist {
+  @apply flex items-stretch gap-3 text-sm text-gray-700;
+}
+
+/* 面板 */
+:deep(.g-picklist__pane) {
+  @apply flex flex-col flex-1 min-w-0 border border-gray-200 rounded-md bg-white overflow-hidden;
+}
+
+:deep(.g-picklist__pane-header) {
+  @apply px-3 py-2 font-medium text-gray-700 bg-gray-50 border-b border-gray-200;
+}
+
+:deep(.g-picklist__pane-filter) {
+  @apply px-2 py-2 border-b border-gray-100;
+}
+
+:deep(.g-picklist__filter-input) {
+  @apply w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500;
+}
+
+:deep(.g-picklist__pane-body) {
+  @apply flex flex-1 min-h-0;
+}
+
+:deep(.g-picklist__list) {
+  @apply flex-1 min-w-0 m-0 p-1 list-none overflow-y-auto focus:outline-none;
+}
+
+:deep(.g-picklist__option) {
+  @apply flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer select-none;
+}
+
+:deep(.g-picklist__option:hover) {
+  @apply bg-gray-50;
+}
+
+:deep(.g-picklist__option:focus) {
+  @apply outline-none ring-1 ring-blue-300;
+}
+
+:deep(.g-picklist__option--striped) {
+  @apply bg-gray-50/60;
+}
+
+:deep(.g-picklist__option--selected) {
+  @apply bg-blue-100 text-blue-900;
+}
+
+:deep(.g-picklist__option--selected:hover) {
+  @apply bg-blue-100;
+}
+
+:deep(.g-picklist__option-label) {
+  @apply truncate;
+}
+
+:deep(.g-picklist__empty) {
+  @apply px-3 py-6 text-center text-gray-400;
+}
+
+/* 控制按钮列 */
+:deep(.g-picklist__transfer),
+:deep(.g-picklist__pane-controls) {
+  @apply flex flex-col items-center justify-center gap-2 px-2;
+}
+
+:deep(.g-picklist__pane-controls) {
+  @apply border-l border-gray-100;
+}
+
+:deep(.g-picklist__control-button) {
+  @apply inline-flex items-center justify-center w-8 h-8 rounded-full border border-gray-300 text-gray-500 bg-white hover:bg-gray-50 hover:text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white;
+}
+
+/* 响应式：窄屏纵向堆叠；断点由组件 matchMedia（responsive/breakpoint props）切换 --stacked */
+.g-picklist--stacked {
+  @apply flex-col;
+}
+
+.g-picklist--stacked :deep(.g-picklist__transfer) {
+  @apply flex-row py-2;
+}

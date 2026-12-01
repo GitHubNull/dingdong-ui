@@ -14,7 +14,7 @@
 ## 目录约定
 
 - `src/`：组件库源码（组件、类型、样式、i18n）；唯一随 npm 发布的内容。
-- `test/`：测试源码，按分包语义化目录存放（`basic/`、`display/`、`feedback/`、`form/`、`icon/`、`layout/`）；组件示例、用法讲解、功能演示源码放 `test/examples/<域>/`。
+- `test/`：测试源码，按分包语义化目录存放（`basic/`、`display/`、`feedback/`、`form/`、`icon/`、`layout/`、`navigation/`、`i18n/`）；组件示例、用法讲解、功能演示源码放 `test/examples/<域>/`。
 - `script/`：测试、编译、打包等辅助脚本。
 - `tmp/`：临时文件、临时截图、临时 demo、日志；已被 `.gitignore` 忽略，禁止提交。
 
@@ -51,7 +51,7 @@ pnpm test
 pnpm pack --pack-destination tmp
 ```
 
-基线（2026-11-29，`0.4.0`）：`type-check` 零错误；13 个 spec 文件（位于 `test/`）、111 个用例全绿；pack 成功；`pnpm-lock.yaml` 无变化。happy-dom 不计算真实布局，响应式结论必须用真实浏览器验收（Chrome DevTools MCP 隔离实例；375px 用 viewport emulate）。
+基线（2026-12-01，`0.4.0` + PrimeVue 复刻批次未发布）：`type-check` 零错误；40 个 spec 文件（位于 `test/`）、365 个用例全绿；pack 成功；`pnpm-lock.yaml` 无变化。happy-dom 不计算真实布局，响应式结论必须用真实浏览器验收（Chrome DevTools MCP 隔离实例；375px 用 viewport emulate）。
 
 ## 完成定义
 

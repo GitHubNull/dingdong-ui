@@ -33,7 +33,19 @@
 | 表格/卡片/面板/空态/虚拟列表 | `GTable`/`GCard`/`GPanel`/`GEmpty`/`GVirtualList` | [展示](../参考/展示.md) |
 | 弹窗/提示/Toast/环形菜单 | `GModal`/`GMessage`/`useToast`/`GRadialMenu` | [反馈](../参考/反馈.md) |
 | 标签页/分页/面包屑/抽屉 | `GTabs`/`GPagination`/`GBreadcrumb`/`GDrawer` | [导航](../参考/导航.md) |
+| 数据表格（排序/过滤/编辑/冻结/虚拟滚动） | `GDataTable` + `GColumn` | [数据表格](../参考/数据表格.md) |
+| 树形数据 | `GTree`/`GTreeTable` | [树与列表](../参考/树与列表.md)、[数据表格](../参考/数据表格.md) |
+| 穿梭/排序列表 | `GPickList`/`GOrderList` | [树与列表](../参考/树与列表.md) |
+| 组织架构 | `GOrganizationChart` | [树与列表](../参考/树与列表.md) |
+| 列表/网格视图 | `GDataView` | [树与列表](../参考/树与列表.md) |
+| 大列表虚拟滚动 | `GVirtualScroller`（与 `GVirtualList` 并存，新代码用前者） | [树与列表](../参考/树与列表.md) |
+| 时间线 | `GTimeline` | [树与列表](../参考/树与列表.md) |
+| 分页（模板化） | `GPaginator`（`GPagination` 为简版） | [导航](../参考/导航.md) |
+| 标签输入 | `GInputTags` | [表单](../参考/表单.md) |
+| 快捷操作按钮 | `GSpeedDial` | [反馈](../参考/反馈.md) |
 | 图标 | `DdIcon` | [图标](../参考/图标.md) |
+
+> 上表中 `GDataTable`/`GColumn`/`GColumnGroup`/`GRow`/`GTree`/`GTreeTable`/`GPickList`/`GOrderList`/`GOrganizationChart`/`GDataView`/`GVirtualScroller`/`GTimeline`/`GPaginator`/`GInputTags`/`GSpeedDial` 为 PrimeVue 复刻批次组件：已合并 main 并随分包 barrel 导出，但**尚未发布 npm**（`0.4.0` 不含），接入前需确认已发布版本。
 
 ## 说明
 

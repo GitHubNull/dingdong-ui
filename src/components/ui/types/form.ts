@@ -79,3 +79,62 @@ export interface UploadFile {
   response?: any
   error?: any
 }
+
+/** PrimeVue 风格 InputTags（GInputTags）类型 */
+export interface InputTagsProps {
+  modelValue?: string[]
+  defaultValue?: string[]
+  name?: string
+  typeahead?: boolean
+  suggestions?: any[]
+  optionLabel?: string | ((option: any) => string)
+  optionDisabled?: string | ((option: any) => boolean)
+  optionGroupLabel?: string | ((group: any) => string)
+  optionGroupChildren?: string | ((group: any) => any[])
+  scrollHeight?: string
+  placeholder?: string
+  size?: 'small' | 'large'
+  invalid?: boolean
+  disabled?: boolean
+  variant?: 'outlined' | 'filled'
+  dataKey?: string | ((option: any) => any)
+  max?: number
+  delimiter?: string | RegExp
+  allowDuplicate?: boolean
+  addOnBlur?: boolean
+  addOnPaste?: boolean
+  addOnTab?: boolean
+  minLength?: number
+  delay?: number
+  appendTo?: string | HTMLElement
+  inputId?: string
+  inputStyle?: string | Record<string, any>
+  inputClass?: string | string[] | Record<string, boolean>
+  inputProps?: Record<string, any>
+  overlayStyle?: string | Record<string, any>
+  overlayClass?: string | string[] | Record<string, boolean>
+  autoOptionFocus?: boolean
+  focusOnHover?: boolean
+  searchMessage?: string
+  emptySearchMessage?: string
+  emptyMessage?: string
+  showEmptyMessage?: boolean
+  fluid?: boolean
+  ariaLabel?: string
+  ariaLabelledby?: string
+  formControl?: Record<string, any>
+}
+
+export interface InputTagsAddEvent {
+  value: string
+}
+
+export interface InputTagsRemoveEvent {
+  value: string
+  index: number
+}
+
+export interface InputTagsCompleteEvent {
+  query: string
+  originalEvent?: Event
+}

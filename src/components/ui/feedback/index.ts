@@ -11,6 +11,7 @@
 // 弹出层组件
 export { default as GModal } from './GModal.vue'
 export { default as GTooltip } from './GTooltip.vue'
+export { default as GSpeedDial } from './GSpeedDial.vue'
 
 // 下拉菜单组件
 export { default as GDropdown } from './GDropdown.vue'
@@ -29,17 +30,22 @@ export { default as GSpinner } from './GSpinner.vue'
 export { default as GConfirm } from './GConfirm.vue'
 
 // 导出相关类型
-export type { 
+export type {
   AlertProps,
-  MessageItem, 
-  NotificationItem, 
+  MessageItem,
+  NotificationItem,
   NotificationAction,
-  LoadingProps, 
+  LoadingProps,
   SpinnerProps,
   ConfirmProps,
   RadialMenuIcon,
   RadialMenuItem,
-  RadialMenuPoint
+  RadialMenuPoint,
+  SpeedDialDirection,
+  SpeedDialType,
+  SpeedDialItem,
+  SpeedDialTooltipOptions,
+  SpeedDialProps
 } from '../types'
 
 // 这个包专注于：

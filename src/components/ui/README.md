@@ -13,17 +13,18 @@
 
 ### form/ 表单
 
-`GForm`、`GFormItem`、`GFieldset`、`GValidation`、`GSearchInput`、`GCodeEditor`、`GColumnConfigEditor`。
+`GForm`、`GFormItem`、`GFieldset`、`GValidation`、`GSearchInput`、`GCodeEditor`、`GColumnConfigEditor`、`GInputTags`。
 `GNumberInput` 同时从本包重复导出（实现位于 `basic/`）。
 `GSimpleColorPicker` 存在于源码目录，但**未从 `index.ts` 导出**。
 
 ### display/ 展示
 
 `GCard`、`GPanel`、`GPanelHeader`、`GAccordion`、`GToolbar`、`GStatusBar`、`GTable`、`GBadge`、`GProgress`、`GAvatar`、`GEmpty`、`GSkeleton`、`GVirtualList`。
+PrimeVue 复刻批次（未发布）：`GDataTable`、`GColumn`、`GColumnGroup`、`GRow`、`GTreeTable`、`GTree`、`GPickList`、`GOrderList`、`GOrganizationChart`、`GDataView`、`GVirtualScroller`、`GTimeline`。
 
 ### navigation/ 导航
 
-`GTabs`、`GTabPanel`、`GBreadcrumb`、`GPagination`、`GDrawer`。
+`GTabs`、`GTabPanel`、`GBreadcrumb`、`GPagination`、`GPaginator`、`GDrawer`。
 
 ### layout/ 布局
 
@@ -32,7 +33,7 @@
 
 ### feedback/ 反馈
 
-`GModal`、`GTooltip`、`GDropdown`、`GDropdownItem`、`GRadialMenu`、`GAlert`、`GMessage`、`GLoading`、`GSpinner`、`GConfirm`。
+`GModal`、`GTooltip`、`GDropdown`、`GDropdownItem`、`GRadialMenu`、`GAlert`、`GMessage`、`GLoading`、`GSpinner`、`GConfirm`、`GSpeedDial`。
 `GToast` 位于源码目录，但**未从 `index.ts` 导出**，需深路径导入 `components/feedback/GToast.vue`。
 
 ### icon/ 图标

@@ -99,3 +99,57 @@ export interface RadialMenuPoint {
   x: number
   y: number
 }
+
+/** PrimeVue 风格 SpeedDial（GSpeedDial）类型 */
+export type SpeedDialDirection =
+  | 'up'
+  | 'down'
+  | 'left'
+  | 'right'
+  | 'up-left'
+  | 'up-right'
+  | 'down-left'
+  | 'down-right'
+
+export type SpeedDialType = 'linear' | 'circle' | 'semi-circle' | 'quarter-circle'
+
+export interface SpeedDialItem {
+  label?: string
+  icon?: string
+  command?: () => void
+  disabled?: boolean
+  separator?: boolean
+  url?: string
+  target?: '_blank' | '_self'
+  [key: string]: any
+}
+
+export interface SpeedDialTooltipOptions {
+  event?: 'hover' | 'focus' | 'both'
+  position?: 'top' | 'bottom' | 'left' | 'right'
+  showDelay?: number
+  hideDelay?: number
+}
+
+export interface SpeedDialProps {
+  model?: SpeedDialItem[]
+  visible?: boolean
+  direction?: SpeedDialDirection
+  transitionDelay?: number
+  type?: SpeedDialType
+  radius?: number
+  mask?: boolean
+  disabled?: boolean
+  hideOnClickOutside?: boolean
+  buttonClass?: string | string[] | Record<string, boolean>
+  maskStyle?: string | Record<string, any>
+  maskClass?: string | string[] | Record<string, boolean>
+  showIcon?: string
+  hideIcon?: string
+  rotateAnimation?: boolean
+  tooltipOptions?: SpeedDialTooltipOptions
+  buttonProps?: Record<string, any>
+  actionButtonProps?: Record<string, any>
+  ariaLabel?: string
+  ariaLabelledby?: string
+}

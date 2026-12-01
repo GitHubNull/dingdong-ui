@@ -1,0 +1,35 @@
+.g-inputtags-overlay {
+  @apply fixed z-[2500] rounded-md border border-gray-200 bg-white shadow-lg text-sm;
+}
+
+.g-inputtags-overlay__search {
+  @apply px-3 py-1.5 text-xs text-gray-400 border-b border-gray-100;
+}
+
+.g-inputtags-overlay__list {
+  @apply m-0 p-1 list-none;
+}
+
+.g-inputtags-overlay__group {
+  @apply px-2 py-1 text-xs font-medium text-gray-400 uppercase;
+}
+
+.g-inputtags-overlay__option {
+  @apply px-2 py-1.5 rounded cursor-pointer text-gray-700;
+}
+
+.g-inputtags-overlay__option--focused {
+  @apply bg-blue-50 text-blue-900;
+}
+
+.g-inputtags-overlay__option--disabled {
+  @apply opacity-40 cursor-not-allowed;
+}
+
+.g-inputtags-overlay__highlight {
+  @apply bg-transparent text-blue-600 font-semibold;
+}
+
+.g-inputtags-overlay__empty {
+  @apply px-3 py-4 text-center text-gray-400;
+}

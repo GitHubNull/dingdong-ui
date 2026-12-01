@@ -18,6 +18,7 @@
         ]"
         :value="modelValue"
         :disabled="disabled"
+        :aria-label="ariaLabel"
         @change="handleChange"
         @focus="handleFocus"
         @blur="handleBlur"
@@ -58,11 +59,13 @@ interface Props {
   disabled?: boolean
   error?: string
   size?: 'small' | 'medium' | 'large'
+  ariaLabel?: string
 }
 
 withDefaults(defineProps<Props>(), {
   disabled: false,
-  size: 'medium'
+  size: 'medium',
+  ariaLabel: undefined
 })
 
 const emit = defineEmits<{

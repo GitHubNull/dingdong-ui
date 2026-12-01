@@ -120,6 +120,132 @@
       "status": "状态:",
       "selectColor": "选择颜色:",
       "preview": "预览效果:"
+    },
+    "paginator": {
+      "label": "分页",
+      "first": "第一页",
+      "previous": "上一页",
+      "next": "下一页",
+      "last": "最后一页",
+      "page": "第 {page} 页",
+      "rowsPerPage": "每页行数",
+      "jumpToPage": "跳转页码",
+      "pageReport": "第 {first} - {last} 条，共 {totalRecords} 条"
+    },
+    "dataTable": {
+      "empty": "暂无数据",
+      "loading": "加载中...",
+      "total": "共 {count} 条记录",
+      "selected": "已选择 {count} 项",
+      "selectAll": "全选",
+      "selectRow": "选择行",
+      "unselectRow": "取消选择行",
+      "expandRow": "展开行",
+      "collapseRow": "折叠行",
+      "sortAscending": "升序",
+      "sortDescending": "降序",
+      "resizeColumn": "拖拽调整列宽",
+      "reorderRow": "拖拽调整行顺序",
+      "rowEditor": "行编辑器",
+      "editRow": "编辑行",
+      "saveRow": "保存行",
+      "cancelEdit": "取消编辑",
+      "filter": "筛选",
+      "filterBy": "按 {field} 筛选",
+      "clear": "清除",
+      "apply": "应用",
+      "addRule": "添加规则",
+      "removeRule": "删除规则",
+      "matchAll": "匹配全部",
+      "matchAny": "匹配任一",
+      "operator": "操作符",
+      "value": "值",
+      "select": "请选择",
+      "noFilter": "无筛选",
+      "matchModes": {
+        "startsWith": "开头是",
+        "contains": "包含",
+        "notContains": "不包含",
+        "endsWith": "结尾是",
+        "equals": "等于",
+        "notEquals": "不等于",
+        "lt": "小于",
+        "lte": "小于等于",
+        "gt": "大于",
+        "gte": "大于等于",
+        "in": "属于",
+        "between": "介于",
+        "dateIs": "日期等于",
+        "dateIsNot": "日期不等于",
+        "dateBefore": "日期早于",
+        "dateAfter": "日期晚于"
+      },
+      "selectionColumn": "选择",
+      "expanderColumn": "展开",
+      "reorderColumn": "调整顺序",
+      "editorColumn": "编辑"
+    },
+    "dataView": {
+      "list": "列表视图",
+      "grid": "网格视图",
+      "empty": "暂无数据",
+      "loading": "加载中..."
+    },
+    "tree": {
+      "expand": "展开节点",
+      "collapse": "折叠节点",
+      "loading": "加载中...",
+      "empty": "暂无数据",
+      "select": "选择节点",
+      "deselect": "取消选择节点"
+    },
+    "treeTable": {
+      "empty": "暂无数据",
+      "loading": "加载中...",
+      "expand": "展开节点",
+      "collapse": "折叠节点",
+      "filter": "筛选",
+      "filterBy": "按 {field} 筛选",
+      "selectRow": "选择行",
+      "resizeColumn": "调整列宽"
+    },
+    "orderList": {
+      "moveUp": "上移",
+      "moveTop": "置顶",
+      "moveDown": "下移",
+      "moveBottom": "置底",
+      "filter": "筛选列表",
+      "empty": "暂无数据",
+      "listLabel": "排序列表"
+    },
+    "pickList": {
+      "moveToTarget": "移到目标",
+      "moveAllToTarget": "全部移到目标",
+      "moveToSource": "移到来源",
+      "moveAllToSource": "全部移到来源",
+      "sourceTitle": "来源",
+      "targetTitle": "目标",
+      "filterSource": "筛选来源列表",
+      "filterTarget": "筛选目标列表",
+      "empty": "暂无数据",
+      "listLabel": "选项列表"
+    },
+    "orgChart": {
+      "expand": "展开",
+      "collapse": "折叠"
+    },
+    "virtualScroller": {
+      "loading": "加载中..."
+    },
+    "speedDial": {
+      "label": "快捷操作"
+    },
+    "inputTags": {
+      "removeTag": "移除 {tag}",
+      "suggestionsEmpty": "无匹配项"
+    },
+    "list": {
+      "filterMessage": "{count} 条匹配结果"
     }
   }
 }

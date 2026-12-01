@@ -1,0 +1,174 @@
+<template>
+  <li class="g-tree__node" role="treeitem" :aria-expanded="hasChildren ? expanded : undefined" :aria-selected="selected">
+    <div v-if="prevDropActive" class="g-tree__drop-point" aria-hidden="true" />
+    <div
+      class="g-tree__node-content"
+      :class="{
+        'g-tree__node-content--selected': selected,
+        'g-tree__node-content--drop-inside': insideDropActive,
+        'g-tree__node-content--draggable': draggable
+      }"
+      :style="{ paddingLeft: `${level * 1.25}rem` }"
+      :draggable="draggable"
+      @click="ctx.onNodeClick($event, node, key)"
+      @dragstart="onDragStart"
+      @dragover="onDragOver"
+      @dragleave="onDragLeave"
+      @drop="onDrop"
+      @dragend="onDragEnd"
+    >
+      <button
+        v-if="hasChildren"
+        type="button"
+        class="g-tree__toggler"
+        :aria-label="expanded ? t('ui.tree.collapse') : t('ui.tree.expand')"
+        tabindex="-1"
+        @click.stop="ctx.toggleNode($event, node, key)"
+      >
+        <RiLoader4Line v-if="node.loading && ctx.props.loadingMode === 'icon'" class="g-tree__toggler-spinner" size="14" />
+        <RiArrowDownSLine v-else-if="expanded" size="14" />
+        <RiArrowRightSLine v-else size="14" />
+      </button>
+      <span v-else class="g-tree__toggler g-tree__toggler--leaf" />
+      <input
+        v-if="checkboxMode"
+        ref="checkboxRef"
+        type="checkbox"
+        class="g-tree__checkbox"
+        :checked="checked"
+        :disabled="node.selectable === false"
+        :aria-label="checked ? t('ui.tree.deselect') : t('ui.tree.select')"
+        @click.stop
+        @change="ctx.onCheckboxChange($event, node, key)"
+      />
+      <span class="g-tree__node-body">
+        <ColumnSlot v-if="nodeSlot" :slot="nodeSlot" :scope="slotScope" />
+        <template v-else>
+          <component :is="iconComponent" v-if="iconComponent" class="g-tree__node-icon" size="14" />
+          <span class="g-tree__node-label">{{ node.label }}</span>
+        </template>
+      </span>
+    </div>
+    <div v-if="nextDropActive" class="g-tree__drop-point" aria-hidden="true" />
+    <ul v-if="hasChildren && expanded" class="g-tree__children" role="group">
+      <GTreeNode
+        v-for="(child, childIndex) in node.children"
+        :key="nodeKey(child, [...indexPath, childIndex])"
+        :node="child"
+        :index-path="[...indexPath, childIndex]"
+        :level="level + 1"
+        :index="childIndex"
+      />
+    </ul>
+  </li>
+</template>
+
+<script setup lang="ts">
+import { computed, inject, ref, watchEffect } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RiArrowDownSLine, RiArrowRightSLine, RiLoader4Line } from '@remixicon/vue'
+import ColumnSlot from './ColumnSlot'
+import { G_TREE_CONTEXT, treeDragState } from './treeContext'
+import { nodeKey } from './treeUtils'
+import { resolveFasIcon } from '../../../utils/fasIconMap'
+import type { TreeNode } from '../types'
+
+defineOptions({ name: 'GTreeNode' })
+
+const props = defineProps<{
+  node: TreeNode
+  indexPath: number[]
+  level: number
+  index: number
+}>()
+
+const { t } = useI18n()
+const ctx = inject(G_TREE_CONTEXT)!
+
+const key = computed(() => nodeKey(props.node, props.indexPath))
+const hasChildren = computed(() => (props.node.children?.length ?? 0) > 0)
+const expanded = computed(() => ctx.isExpanded(key.value))
+const checked = computed(() => ctx.isChecked(key.value))
+const partialChecked = computed(() => ctx.isPartialChecked(key.value))
+const selected = computed(() => ctx.isSelected(key.value))
+const checkboxMode = computed(() => ctx.props.selectionMode === 'checkbox')
+const draggable = computed(() => ctx.isNodeDraggable(props.node))
+
+const checkboxRef = ref<HTMLInputElement | null>(null)
+watchEffect(() => {
+  if (checkboxRef.value) checkboxRef.value.indeterminate = partialChecked.value && !checked.value
+})
+
+const nodeSlot = computed(() => {
+  const type = props.node.type
+  if (type && ctx.slots[type]) return ctx.slots[type]
+  return ctx.slots.default ?? null
+})
+
+const slotScope = computed(() => ({
+  node: props.node,
+  expanded: expanded.value,
+  selected: selected.value,
+  checked: checked.value,
+  partialChecked: partialChecked.value,
+  level: props.level
+}))
+
+const iconComponent = computed(() => resolveFasIcon(props.node.icon))
+
+// ---------- 拖拽落点 ----------
+const prevHovered = ref(false)
+const nextHovered = ref(false)
+const insideHovered = ref(false)
+
+const droppableHere = computed(() => ctx.allowDropOn(props.node))
+const prevDropActive = computed(() => prevHovered.value && droppableHere.value)
+const nextDropActive = computed(() => nextHovered.value && droppableHere.value)
+const insideDropActive = computed(() => insideHovered.value && ctx.isNodeDroppable(props.node))
+
+function clearHover(): void {
+  prevHovered.value = false
+  nextHovered.value = false
+  insideHovered.value = false
+}
+
+function onDragStart(event: DragEvent): void {
+  ctx.onDragStart(event, props.node)
+}
+
+function onDragOver(event: DragEvent): void {
+  if (!droppableHere.value) return
+  event.preventDefault()
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy'
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const y = event.clientY - rect.top
+  clearHover()
+  if (y < rect.height * 0.25) prevHovered.value = true
+  else if (y > rect.height * 0.75) nextHovered.value = true
+  else if (ctx.isNodeDroppable(props.node)) insideHovered.value = true
+  ctx.onNodeDragEnter(props.node)
+}
+
+function onDragLeave(): void {
+  clearHover()
+  ctx.onNodeDragLeave(props.node)
+}
+
+function onDrop(event: DragEvent): void {
+  if (!droppableHere.value) return
+  event.preventDefault()
+  event.stopPropagation()
+  const position: -1 | 0 | 1 = prevDropActive.value ? -1 : nextDropActive.value ? 1 : 0
+  if (position === 0 && !ctx.isNodeDroppable(props.node)) {
+    clearHover()
+    return
+  }
+  ctx.commitDrop(event, props.node, position, props.index)
+  clearHover()
+}
+
+function onDragEnd(): void {
+  clearHover()
+  ctx.onDragEnd()
+}
+</script>

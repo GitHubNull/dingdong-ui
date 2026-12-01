@@ -13,6 +13,11 @@
 - L2：新增组件/修改 API 的完整工作流、测试与文档同步。
 - L3：发布链路、布局实现细节、兼容矩阵、已知坑。
 
+## 进行中任务
+
+- [handover/primevue-parity](../handover/primevue-parity/HANDOVER.md)：PrimeVue v5 复刻批次（GDataTable/GTree/GPaginator/GSpeedDial/GInputTags 等）；规格已就绪，结果文档 `RESULT-2026-12-01.md` 待补；新组件**尚未发布 npm**（`0.4.0` 不含）。
+- 新参考页（编写中）：[数据表格](../参考/数据表格.md)、[树与列表](../参考/树与列表.md)。
+
 ## 常用命令
 
 ```bash
@@ -23,7 +28,7 @@ pnpm pack --pack-destination tmp
 ```
 
 - `type-check`：`vue-tsc --noEmit`，必须零错误。
-- `test`：Vitest + happy-dom；当前基线 13 个 spec 文件（位于 `test/`）、111 个用例。
+- `test`：Vitest + happy-dom；当前基线 40 个 spec 文件（位于 `test/`，含 `navigation/`、`i18n/`）、359 个用例（2026-12-01）。
 - `pack`：生成源码发布包；检查 `files` 清单与 tarball 内容。
 - 目录约定：`src/` 组件源码；`test/` 测试与示例/演示源码；`script/` 辅助脚本；`tmp/` 临时产物（已 gitignore）。
 

@@ -5,6 +5,8 @@
 | 日期 | 任务 | 状态 | 文档 |
 | --- | --- | --- | --- |
 | 2026-11-29 | 布局组件建设：`GStack`、`GGrid`、`GPageLayout`、`GViewStack`、`GSpacer` 及可选组件 | 已完成（随 `v0.4.0` 发布） | [HANDOVER.md](layout-components/HANDOVER.md) / [实现结果](layout-components/RESULT-2026-11-29.md) |
+| 2026-12-01 | PrimeVue v5 组件复刻：12 个 `G` 前缀组件并列新增（DataTable/Tree/TreeTable/PickList 等） | 已完成（门禁+浏览器验收通过，未提交未发布） | [HANDOVER.md](primevue-parity/HANDOVER.md) / [实现结果](primevue-parity/RESULT-2026-12-01.md) |
+| 2026-12-01 | PrimeVue 体验对齐：官方效果比对进化、showcase 展示站、AI 组件文档（doc/组件 + llms.txt） | 方案待实现 | [HANDOVER.md](primevue-experience-parity/HANDOVER.md) |
 
 ## 命名约定
 

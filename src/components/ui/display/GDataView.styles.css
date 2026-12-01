@@ -1,0 +1,29 @@
+.g-dataview {
+  @apply w-full text-sm text-gray-700;
+}
+
+.g-dataview__header,
+.g-dataview__footer {
+  @apply flex items-center px-3 py-2;
+}
+
+.g-dataview__header {
+  @apply border-b border-gray-200;
+}
+
+.g-dataview__footer {
+  @apply border-t border-gray-200;
+}
+
+.g-dataview__items--list {
+  @apply flex flex-col;
+}
+
+/* 网格布局的轨道由 grid 插槽内容决定（对齐 PrimeVue：容器不强制列模板） */
+.g-dataview__items--grid {
+  @apply grid gap-3 p-3;
+}
+
+.g-dataview__empty {
+  @apply px-3 py-8 text-center text-gray-400;
+}

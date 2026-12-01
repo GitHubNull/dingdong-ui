@@ -1,0 +1,305 @@
+.g-datatable {
+  @apply relative flex flex-col gap-2 text-sm text-gray-700;
+}
+
+:deep(.g-datatable__column-defs) {
+  @apply hidden;
+}
+
+/* 表格 */
+:deep(.g-datatable__table) {
+  @apply w-full border-collapse bg-white;
+}
+
+:deep(.g-datatable__scroll) {
+  @apply relative;
+}
+
+/* 可滚动表格：固定布局让列宽（th style）生效，与 PrimeVue scrollable 行为一致 */
+.g-datatable--scrollable :deep(.g-datatable__table) {
+  table-layout: fixed;
+}
+
+/* 表头 */
+:deep(.g-datatable__header-cell) {
+  @apply px-3 py-2 text-left font-medium text-gray-600 bg-gray-50 border-b border-gray-200 select-none;
+}
+
+.g-datatable--gridlines :deep(.g-datatable__header-cell),
+.g-datatable--gridlines :deep(.g-datatable__cell),
+.g-datatable--gridlines :deep(.g-datatable__footer-cell) {
+  @apply border border-gray-200;
+}
+
+:deep(.g-datatable__header-cell--sortable) {
+  @apply cursor-pointer hover:bg-gray-100;
+}
+
+:deep(.g-datatable__header-cell--sorted) {
+  @apply text-blue-600;
+}
+
+:deep(.g-datatable__header-content) {
+  @apply flex items-center gap-1;
+}
+
+:deep(.g-datatable__sort-icon) {
+  @apply inline-flex items-center text-gray-400;
+}
+
+:deep(.g-datatable__header-cell--sorted .g-datatable__sort-icon) {
+  @apply text-blue-600;
+}
+
+/* 筛选行 */
+:deep(.g-datatable__filter-cell) {
+  @apply px-2 py-1 bg-gray-50 border-b border-gray-200;
+}
+
+:deep(.g-datatable__filter-input) {
+  @apply w-full px-2 py-1 text-sm border border-gray-300 rounded bg-white;
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+}
+
+/* 表体 */
+:deep(.g-datatable__cell) {
+  @apply px-3 py-2 border-b border-gray-100 align-middle;
+}
+
+:deep(.g-datatable__row--hoverable) {
+  @apply hover:bg-gray-50;
+}
+
+:deep(.g-datatable__row--selected) {
+  @apply bg-blue-50;
+}
+
+:deep(.g-datatable__row--selected.g-datatable__row--hoverable) {
+  @apply hover:bg-blue-100;
+}
+
+:deep(.g-datatable__row--striped:not(.g-datatable__row--selected)) {
+  @apply bg-gray-50/60;
+}
+
+/* 选择 / 展开 / 拖拽 */
+:deep(.g-datatable__selection-cell) {
+  @apply inline-flex items-center justify-center;
+}
+
+:deep(.g-datatable__checkbox) {
+  /* 原生复选框忽略 padding，无法扩命中区；加宽与相邻展开钮的间距，
+   * 走 WCAG 2.5.8 间距豁免（24px 圆不相交） */
+  @apply w-4 h-4 accent-blue-600 cursor-pointer;
+  margin-right: 4px;
+}
+
+/* 末行复选框与分页器首钮的纵向间距补足 24px 豁免（实测 23px 差 1px） */
+:deep(.g-paginator) {
+  margin: 4px 0;
+}
+
+:deep(.g-datatable__row-toggler) {
+  @apply inline-flex items-center justify-center w-6 h-6 rounded text-gray-500;
+  @apply hover:bg-gray-100 cursor-pointer;
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500;
+}
+
+:deep(.g-datatable__reorder-handle) {
+  @apply inline-flex items-center text-gray-400 cursor-grab;
+}
+
+/* 展开行 / 分组行 */
+:deep(.g-datatable__expansion-row > td) {
+  @apply px-3 py-2 bg-gray-50 border-b border-gray-100;
+}
+
+:deep(.g-datatable__group-header-row > td) {
+  @apply px-3 py-2 bg-gray-100 border-b border-gray-200 font-medium;
+}
+
+:deep(.g-datatable__group-footer-row > td) {
+  @apply px-3 py-2 bg-gray-50 border-b border-gray-200 text-gray-500;
+}
+
+:deep(.g-datatable__group-toggler) {
+  @apply inline-flex items-center justify-center w-5 h-5 mr-1 rounded text-gray-500 align-middle;
+  @apply hover:bg-gray-200 cursor-pointer;
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500;
+}
+
+/* 空态 */
+:deep(.g-datatable__empty-row > td) {
+  @apply px-3 py-8 text-center text-gray-400;
+}
+
+/* 表尾 */
+:deep(.g-datatable__footer-cell) {
+  @apply px-3 py-2 font-medium text-gray-600 bg-gray-50 border-t border-gray-200;
+}
+
+/* 加载遮罩 */
+:deep(.g-datatable__loading-overlay) {
+  @apply absolute inset-0 z-10 flex items-center justify-center bg-white/70;
+}
+
+:deep(.g-datatable__loading-icon) {
+  @apply animate-spin text-blue-600;
+}
+
+/* 尺寸 */
+.g-datatable--small :deep(.g-datatable__header-cell),
+.g-datatable--small :deep(.g-datatable__cell) {
+  @apply px-2 py-1 text-xs;
+}
+
+.g-datatable--large :deep(.g-datatable__header-cell),
+.g-datatable--large :deep(.g-datatable__cell) {
+  @apply px-4 py-3 text-base;
+}
+
+/* 头部/底部插槽区 */
+:deep(.g-datatable__header),
+:deep(.g-datatable__footer) {
+  @apply flex items-center;
+}
+
+/* 列宽拖拽 */
+:deep(.g-datatable__table--resizable) {
+  table-layout: fixed;
+}
+
+:deep(.g-datatable__resize-handle) {
+  @apply absolute top-0 right-0 h-full w-2 cursor-col-resize select-none;
+}
+
+:deep(.g-datatable__resize-handle:hover) {
+  @apply bg-blue-200/60;
+}
+
+:deep(.g-datatable__header-cell) {
+  position: relative;
+}
+
+/* 列重排 */
+:deep(.g-datatable__header-cell--drop-target) {
+  box-shadow: inset 2px 0 0 0 rgb(59 130 246);
+}
+
+/* 行重排 */
+:deep(.g-datatable__reorder-handle) {
+  @apply inline-flex items-center cursor-grab text-gray-400;
+}
+
+:deep(.g-datatable__reorder-handle:active) {
+  @apply cursor-grabbing;
+}
+
+:deep(.g-datatable__row--drop-target .g-datatable__cell) {
+  box-shadow: inset 0 2px 0 0 rgb(59 130 246);
+}
+
+:deep(.g-datatable__row--dragging) {
+  @apply opacity-50;
+}
+
+/* 行式筛选输入 */
+:deep(.g-datatable__filter-input) {
+  @apply w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500;
+}
+
+/* 菜单筛选 */
+:deep(.g-datatable__filter-menu-wrap) {
+  @apply relative inline-flex ml-1;
+}
+
+:deep(.g-datatable__filter-menu-button) {
+  @apply inline-flex items-center justify-center p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100;
+}
+
+:deep(.g-datatable__filter-menu-button--active) {
+  @apply text-blue-600;
+}
+
+:deep(.g-datatable__filter-menu) {
+  @apply absolute right-0 top-full z-30 mt-1 w-64 p-3 space-y-2 bg-white border border-gray-200 rounded-md shadow-lg font-normal text-left;
+}
+
+:deep(.g-datatable__filter-menu-row) {
+  @apply flex items-center gap-2;
+}
+
+:deep(.g-datatable__filter-menu-label) {
+  @apply text-xs text-gray-500;
+}
+
+:deep(.g-datatable__filter-select) {
+  @apply w-full px-2 py-1 text-sm border border-gray-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-blue-500;
+}
+
+:deep(.g-datatable__filter-menu-rule) {
+  @apply flex items-center gap-2;
+}
+
+:deep(.g-datatable__filter-remove) {
+  @apply inline-flex items-center justify-center p-1 rounded text-gray-400 hover:text-red-500 hover:bg-gray-100;
+}
+
+:deep(.g-datatable__filter-add) {
+  @apply inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700;
+}
+
+:deep(.g-datatable__filter-menu-footer) {
+  @apply flex items-center justify-between gap-2 pt-2 border-t border-gray-100;
+}
+
+:deep(.g-datatable__filter-clear) {
+  @apply px-3 py-1 text-sm rounded border border-gray-300 text-gray-600 hover:bg-gray-50;
+}
+
+:deep(.g-datatable__filter-apply) {
+  @apply px-3 py-1 text-sm rounded bg-blue-600 text-white hover:bg-blue-700;
+}
+
+/* 编辑 */
+:deep(.g-datatable__cell--editing) {
+  @apply p-1;
+}
+
+:deep(.g-datatable__row--editing .g-datatable__cell) {
+  @apply bg-blue-50/40;
+}
+
+:deep(.g-datatable__row-editor) {
+  @apply inline-flex items-center gap-1;
+}
+
+:deep(.g-datatable__row-editor-button) {
+  @apply inline-flex items-center justify-center p-1 rounded text-gray-500 hover:text-blue-600 hover:bg-gray-100;
+}
+
+/* 冻结 */
+:deep(.g-datatable__row--frozen .g-datatable__cell) {
+  @apply bg-amber-50/60 font-medium;
+}
+
+:deep(.g-datatable__cell--frozen) {
+  @apply sticky left-0 z-10 bg-white;
+}
+
+:deep(.g-datatable__cell--frozen-right) {
+  @apply left-auto right-0;
+}
+
+:deep(.g-datatable__header-cell--frozen) {
+  @apply sticky left-0 z-20;
+}
+
+:deep(.g-datatable__header-cell--frozen-right) {
+  @apply left-auto right-0;
+}
+
+/* 虚拟滚动占位 */
+:deep(.g-datatable__spacer-row td) {
+  @apply p-0 border-0;
+}

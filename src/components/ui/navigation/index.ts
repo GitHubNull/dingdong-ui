@@ -18,14 +18,21 @@ export { default as GBreadcrumb } from './GBreadcrumb.vue'
 // 分页导航
 export { default as GPagination } from './GPagination.vue'
 
+// PrimeVue 风格分页器
+export { default as GPaginator } from './GPaginator.vue'
+
 // 抽屉导航
 export { default as GDrawer } from './GDrawer.vue'
 
 // 导出相关类型
-export type { 
-  BreadcrumbItem, 
-  StepItem, 
-  MenuItem 
+export type {
+  BreadcrumbItem,
+  StepItem,
+  MenuItem,
+  PaginatorTemplateToken,
+  PaginatorTemplate,
+  PageEvent,
+  PaginatorProps
 } from '../types'
 
 // 这个包专注于：

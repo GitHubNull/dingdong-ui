@@ -32,3 +32,35 @@ export interface MenuItem {
   danger?: boolean
   [key: string]: any
 }
+
+/** PrimeVue 风格分页器（GPaginator）模板 token */
+export type PaginatorTemplateToken =
+  | 'FirstPageLink'
+  | 'PrevPageLink'
+  | 'PageLinks'
+  | 'NextPageLink'
+  | 'LastPageLink'
+  | 'RowsPerPageDropdown'
+  | 'JumpToPageDropdown'
+  | 'JumpToPageInput'
+  | 'CurrentPageReport'
+
+export type PaginatorTemplate = string | Record<string, string>
+
+export interface PageEvent {
+  first: number
+  rows: number
+  page: number
+  pageCount: number
+}
+
+export interface PaginatorProps {
+  totalRecords?: number
+  rows?: number
+  first?: number
+  pageLinkSize?: number
+  rowsPerPageOptions?: number[]
+  template?: PaginatorTemplate
+  currentPageReportTemplate?: string
+  alwaysShow?: boolean
+}

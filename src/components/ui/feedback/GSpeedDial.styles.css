@@ -1,0 +1,137 @@
+.g-speeddial {
+  @apply relative inline-flex z-20;
+}
+
+.g-speeddial__mask {
+  @apply fixed inset-0 z-10 bg-gray-900/40;
+}
+
+.g-speeddial__button {
+  @apply relative z-20 inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.g-speeddial__button-icon {
+  @apply transition-transform duration-200;
+}
+
+.g-speeddial__button-icon--rotate {
+  transform: rotate(45deg);
+}
+
+.g-speeddial__menu {
+  @apply m-0 p-0 list-none;
+}
+
+/* 非线性：菜单绝对定位于按钮中心，item 按计算落点展开 */
+.g-speeddial--circle .g-speeddial__menu,
+.g-speeddial--semi-circle .g-speeddial__menu,
+.g-speeddial--quarter-circle .g-speeddial__menu {
+  @apply absolute z-10 pointer-events-none;
+  top: 50%;
+  left: 50%;
+}
+
+.g-speeddial--circle .g-speeddial__menu-item,
+.g-speeddial--semi-circle .g-speeddial__menu-item,
+.g-speeddial--quarter-circle .g-speeddial__menu-item {
+  @apply absolute;
+  top: 0;
+  left: 0;
+}
+
+/* 线性：菜单沿方向排布。UL 常驻 pointer-events-none：收起时 item 透明但占据几何区域，
+ * 不拦截点击（遮挡下层/相邻控件）；展开时由 item 自身 pointer-events:auto 恢复可点。 */
+.g-speeddial--linear .g-speeddial__menu {
+  @apply absolute flex gap-2 z-10 pointer-events-none;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.g-speeddial--linear.g-speeddial--up .g-speeddial__menu {
+  flex-direction: column-reverse;
+  bottom: calc(100% + 0.5rem);
+  top: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.g-speeddial--linear.g-speeddial--down .g-speeddial__menu {
+  flex-direction: column;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.g-speeddial--linear.g-speeddial--left .g-speeddial__menu {
+  flex-direction: row-reverse;
+  right: calc(100% + 0.5rem);
+  left: auto;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.g-speeddial--linear.g-speeddial--right .g-speeddial__menu {
+  flex-direction: row;
+  left: calc(100% + 0.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.g-speeddial__item {
+  @apply inline-flex items-center justify-center w-10 h-10 rounded-full bg-white text-gray-600 shadow-md border border-gray-200 hover:bg-gray-50 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-200;
+  opacity: 0;
+  transform: scale(0.4);
+  pointer-events: none;
+}
+
+/* 非线性落点：calculatePointStyle 的 left/top 内联坐标绑在 item 上，
+ * item 必须脱离静态定位，否则坐标不生效、全部叠在按钮中心 */
+.g-speeddial--circle .g-speeddial__item,
+.g-speeddial--semi-circle .g-speeddial__item,
+.g-speeddial--quarter-circle .g-speeddial__item {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(0.4);
+}
+
+.g-speeddial__menu--visible .g-speeddial__item {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.g-speeddial--circle .g-speeddial__menu--visible .g-speeddial__item,
+.g-speeddial--semi-circle .g-speeddial__menu--visible .g-speeddial__item,
+.g-speeddial--quarter-circle .g-speeddial__menu--visible .g-speeddial__item {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.g-speeddial__item--disabled,
+.g-speeddial__item:disabled {
+  @apply opacity-40 cursor-not-allowed;
+}
+
+.g-speeddial__item-label {
+  /* 纯展示：向左/向右排布时标签会几何覆盖相邻项，不得拦截点击（按钮自带 aria-label） */
+  pointer-events: none;
+  @apply absolute whitespace-nowrap text-xs text-gray-600 bg-white rounded px-1.5 py-0.5 shadow -z-10;
+  left: calc(100% + 0.5rem);
+}
+
+.g-speeddial__item--label-left .g-speeddial__item-label {
+  left: auto;
+  right: calc(100% + 0.5rem);
+}
+
+/* 水平线性菜单：item 沿水平排布，侧挂标签会压住相邻项，改挂 item 正下方居中 */
+.g-speeddial--linear.g-speeddial--left .g-speeddial__item-label,
+.g-speeddial--linear.g-speeddial--right .g-speeddial__item-label {
+  left: 50%;
+  right: auto;
+  top: calc(100% + 0.25rem);
+  transform: translateX(-50%);
+}
+
+.g-speeddial__separator {
+  @apply w-6 border-t border-gray-300 my-1;
+}

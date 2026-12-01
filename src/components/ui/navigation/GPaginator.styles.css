@@ -1,0 +1,54 @@
+.g-paginator {
+  @apply flex items-center justify-center gap-1 flex-wrap text-sm text-gray-700;
+}
+
+/* 按钮 */
+.g-paginator__button {
+  @apply min-w-8 h-8 px-1 flex items-center justify-center rounded border border-transparent;
+  @apply text-gray-600 bg-transparent hover:bg-gray-100;
+  @apply transition-colors cursor-pointer;
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1;
+}
+
+.g-paginator__button:disabled {
+  @apply text-gray-300 cursor-not-allowed hover:bg-transparent;
+}
+
+.g-paginator__button--page {
+  @apply border-gray-200 bg-white;
+}
+
+.g-paginator__button--active {
+  @apply bg-blue-600 border-blue-600 text-white;
+  @apply hover:bg-blue-700 hover:text-white;
+}
+
+.g-paginator__pages {
+  @apply flex items-center gap-1;
+}
+
+/* 下拉与跳页 */
+.g-paginator__rows,
+.g-paginator__jump-dropdown {
+  @apply inline-flex items-center;
+}
+
+.g-paginator__jump-input {
+  @apply inline-flex items-center w-16;
+}
+
+/* 页报告 */
+.g-paginator__report {
+  @apply px-2 text-gray-600 whitespace-nowrap;
+}
+
+/* 响应式 */
+@media (max-width: 640px) {
+  .g-paginator {
+    @apply gap-0.5;
+  }
+
+  .g-paginator__report {
+    @apply w-full text-center order-last;
+  }
+}

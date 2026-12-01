@@ -4,7 +4,7 @@
 
 > 本仓库是 [GitHubNull/dingdong](https://github.com/GitHubNull/dingdong) 的共享 UI 依赖，只提供通用界面能力，不包含抓包、拦截或攻击功能，也不得反向依赖主项目代码。边界与防漂移规则见 [愿景与边界](doc/项目定位/愿景与边界.md) 与 [与主项目的关系](doc/项目定位/与主项目的关系.md)。
 
-- 组件源：`basic/`（按钮、输入、下拉、开关等）、`form/`（表单、搜索、验证、列配置）、`display/`（表格、面板、卡片、空态、虚拟列表等）、`feedback/`（弹窗、Toast、加载、提示、环形右键菜单）、`navigation/`（标签页、分页、面包屑、抽屉）、`layout/`（Stack、Grid、PageLayout、ViewStack、Spacer 与 Splitter）、`icon/`（DdIcon 体系，含线性与实心 SVG）。
+- 组件源：`basic/`（按钮、输入、下拉、开关等）、`form/`（表单、搜索、验证、列配置、标签输入）、`display/`（表格、面板、卡片、空态、虚拟列表，以及 PrimeVue 复刻批次：GDataTable、GTreeTable、GTree、GPickList、GOrderList、GOrganizationChart、GDataView、GVirtualScroller、GTimeline 等）、`feedback/`（弹窗、Toast、加载、提示、环形右键菜单、快捷操作 GSpeedDial）、`navigation/`（标签页、分页 GPagination/GPaginator、面包屑、抽屉）、`layout/`（Stack、Grid、PageLayout、ViewStack、Spacer 与 Splitter）、`icon/`（DdIcon 体系，含线性与实心 SVG）。
 - 依赖：`vue`、`vue-i18n`、`@remixicon/vue`（peerDependencies）。
 - 本包以**源码**形式发布，由消费方 Vite/`@vitejs/plugin-vue` 编译 `.vue`，因此使用方需要 Vue 3 + Vite 环境，并需自备 TypeScript（源文件包含 TS 类型）。
 
@@ -135,6 +135,27 @@ optimizeDeps: { exclude: ['dingdong-ui'] }
 - `GGrid` 的响应式列数是 mobile-first：`sm ≥ 640px`、`md ≥ 768px`、`lg ≥ 1024px`、`xl ≥ 1280px`、`2xl ≥ 1536px`。
 
 可选的 `GScrollArea`、`GGridItem` 本轮未实现；`GGridBagLayout`、`GSpringLayout`、`GAbsoluteLayout` 不在规划内。完整 props / 回退规则 / 可访问性见 [布局参考](doc/参考/布局.md)。
+
+## PrimeVue 复刻组件
+
+> 以下组件已在源码完成、**尚未发布 npm**（当前 npm `0.4.0` 不含）；API 与限制见对应参考页。
+
+| 组件 | 对应 PrimeVue | 用途 |
+| --- | --- | --- |
+| `GDataTable` + `GColumn`/`GColumnGroup`/`GRow` | DataTable | 排序/过滤/分页/选择/展开/分组/编辑/列宽/重排/冻结/虚拟滚动/CSV 导出/状态持久化 |
+| `GTreeTable` | TreeTable | 树形数据表格：展开、级联选择、排序、过滤 |
+| `GTree` | Tree | 树：展开、三模式选择、过滤、懒加载、拖拽 |
+| `GPickList` | PickList | 双栏穿梭选择 |
+| `GOrderList` | OrderList | 可排序列表 |
+| `GOrganizationChart` | OrganizationChart | 组织架构图 |
+| `GDataView` | DataView | 列表/网格视图 + 分页 |
+| `GVirtualScroller` | VirtualScroller | 大列表虚拟滚动（vertical/horizontal/both） |
+| `GTimeline` | Timeline | 时间线（vertical/horizontal、多种对齐） |
+| `GPaginator` | Paginator | 模板化分页器（与既有 `GPagination` 并存） |
+| `GSpeedDial` | SpeedDial | 快捷操作展开按钮（8 方向 × 4 形态） |
+| `GInputTags` | InputTags | 标签输入（含 typeahead 建议） |
+
+参考页：[数据表格](doc/参考/数据表格.md)、[树与列表](doc/参考/树与列表.md)、[反馈](doc/参考/反馈.md)、[表单](doc/参考/表单.md)、[导航](doc/参考/导航.md)。
 
 ## 词条（i18n）
 

@@ -1,0 +1,116 @@
+.g-tree {
+  @apply relative text-sm text-gray-700;
+  /* 超长不可断行标签不撑破页面：容器内部横向滚动（对齐 PrimeVue 树容器滚动行为） */
+  overflow-x: auto;
+}
+
+/* 筛选 */
+:deep(.g-tree__filter-container) {
+  @apply p-2 border-b border-gray-200;
+}
+
+:deep(.g-tree__filter-input) {
+  @apply w-full px-2 py-1 text-sm border border-gray-300 rounded;
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+}
+
+/* 根/子列表 */
+:deep(.g-tree__root),
+:deep(.g-tree__children) {
+  @apply m-0 p-0 list-none;
+}
+
+/* 节点 */
+:deep(.g-tree__node-content) {
+  @apply flex items-center gap-1 px-1 py-1 rounded select-none;
+}
+
+:deep(.g-tree__node-content--draggable) {
+  @apply cursor-grab;
+}
+
+:deep(.g-tree__node-content--selected) {
+  @apply bg-blue-600 text-white;
+}
+
+.g-tree--highlight :deep(.g-tree__node-content--selected) {
+  @apply bg-blue-50 text-blue-700;
+}
+
+:deep(.g-tree__node-content--drop-inside) {
+  @apply ring-2 ring-blue-400 ring-inset;
+}
+
+:deep(.g-tree__toggler) {
+  /* 触摸目标 24px（WCAG 2.5.8）：padding 扩命中区，负 margin 抵消布局占位，视觉不变 */
+  @apply inline-flex items-center justify-center w-5 h-5 rounded text-gray-500 shrink-0;
+  @apply hover:bg-gray-100 cursor-pointer;
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500;
+  padding: 2px;
+  margin: -2px;
+  box-sizing: content-box;
+}
+
+:deep(.g-tree__node-content--selected .g-tree__toggler) {
+  @apply text-white hover:bg-blue-500;
+}
+
+.g-tree--highlight :deep(.g-tree__node-content--selected .g-tree__toggler) {
+  @apply text-blue-700 hover:bg-blue-100;
+}
+
+:deep(.g-tree__toggler--leaf) {
+  @apply inline-block;
+}
+
+:deep(.g-tree__toggler-spinner) {
+  @apply animate-spin;
+}
+
+:deep(.g-tree__checkbox) {
+  /* 原生复选框忽略 padding；加宽与展开钮间距，走 WCAG 2.5.8 间距豁免 */
+  @apply w-4 h-4 accent-blue-600 cursor-pointer shrink-0;
+  margin-left: 4px;
+}
+
+:deep(.g-tree__node-body) {
+  @apply flex items-center gap-1 min-w-0;
+}
+
+:deep(.g-tree__node-icon) {
+  @apply shrink-0 text-gray-500;
+}
+
+:deep(.g-tree__node-content--selected .g-tree__node-icon) {
+  @apply text-white;
+}
+
+.g-tree--highlight :deep(.g-tree__node-content--selected .g-tree__node-icon) {
+  @apply text-blue-600;
+}
+
+:deep(.g-tree__node-label) {
+  @apply truncate;
+}
+
+/* 拖放落点 */
+:deep(.g-tree__drop-point) {
+  @apply h-0.5 mx-1 my-0.5 rounded bg-blue-500;
+}
+
+/* 空态 / 加载 */
+:deep(.g-tree__empty) {
+  @apply px-3 py-4 text-sm text-gray-400 text-center;
+}
+
+:deep(.g-tree__loading-mask) {
+  @apply absolute inset-0 z-10 flex items-center justify-center bg-white/70;
+}
+
+:deep(.g-tree__loading-indicator) {
+  @apply flex items-center justify-center border-t border-gray-200 py-2;
+}
+
+:deep(.g-tree__loading-icon) {
+  @apply animate-spin text-blue-600;
+}

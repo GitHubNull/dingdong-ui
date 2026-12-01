@@ -31,16 +31,115 @@ export { default as GSkeleton } from './GSkeleton.vue'
 export { default as GPanelHeader } from './GPanelHeader.vue'
 export { default as GVirtualList } from './GVirtualList.vue'
 
+// PrimeVue 风格虚拟滚动器 / 时间线 / 顺序列表
+export { default as GVirtualScroller } from './GVirtualScroller.vue'
+export { default as GTimeline } from './GTimeline.vue'
+export { default as GOrderList } from './GOrderList.vue'
+export { default as GDataView } from './GDataView.vue'
+
+// PrimeVue 风格数据表格（列定义 / 多级表头 / 表格）
+export { default as GColumn } from './GColumn.vue'
+export { default as GColumnGroup } from './GColumnGroup.vue'
+export { default as GRow } from './GRow.vue'
+export { default as GDataTable } from './GDataTable.vue'
+
+// PrimeVue 风格树
+export { default as GTree } from './GTree.vue'
+export { default as GTreeTable } from './GTreeTable.vue'
+export { default as GPickList } from './GPickList.vue'
+export { default as GOrganizationChart } from './GOrganizationChart.vue'
+
 // 导出相关类型
-export type { 
-  TableColumn, 
+export type {
+  TableColumn,
   TableProps,
-  AccordionItem, 
-  TreeNode, 
+  AccordionItem,
+  TreeNode,
   TreeProps,
-  DescriptionItem, 
-  EmptyProps, 
-  SkeletonProps 
+  DescriptionItem,
+  EmptyProps,
+  SkeletonProps,
+  // PrimeVue 复刻批次：DataTable / Tree / TreeTable / 列表视图
+  SortOrder,
+  SortMeta,
+  DataTableSortMeta,
+  DataTableSortMode,
+  DataTableSelectionMode,
+  DataTableCompareSelectionBy,
+  DataTableColumnResizeMode,
+  DataTableRowGroupMode,
+  DataTableEditMode,
+  DataTableStateStorage,
+  DataTableFilterDisplay,
+  DataTablePaginatorPosition,
+  DataTableSize,
+  ColumnSelectionMode,
+  ColumnAlignFrozen,
+  ColumnGroupType,
+  FilterConstraint,
+  FilterOperator,
+  FilterMeta,
+  DataTableFilterMeta,
+  DataTableExpandedRows,
+  DataTableEditingRows,
+  ColumnProps,
+  ColumnGroupProps,
+  DataTableProps,
+  SortEvent,
+  FilterEvent,
+  RowSelectEvent,
+  RowUnselectEvent,
+  RowExpandEvent,
+  RowCollapseEvent,
+  RowReorderEvent,
+  ColumnReorderEvent,
+  ColumnResizeEndEvent,
+  ContextMenuEvent,
+  StateSaveEvent,
+  StateRestoreEvent,
+  CellEditInitEvent,
+  CellEditCompleteEvent,
+  CellEditCancelEvent,
+  RowEditInitEvent,
+  RowEditSaveEvent,
+  RowEditCancelEvent,
+  TreeSelectionMode,
+  TreeFilterMode,
+  TreeLoadingMode,
+  TreeSelectionState,
+  TreeSelectionKeys,
+  TreeExpandedKeys,
+  TreeViewProps,
+  TreeNodeEvent,
+  TreeNodeDropEvent,
+  TreeTableProps,
+  TreeTableExpandedKeys,
+  TreeTableSelectionKeys,
+  TreeTableSortMeta,
+  TreeTableFilterMeta,
+  TreeTableSelectionMode,
+  TreeTableLoadingMode,
+  TreeTableRowContext,
+  OrganizationChartSelectionMode,
+  OrganizationChartSelectionKeys,
+  OrganizationChartCollapsedKeys,
+  OrganizationChartProps,
+  OrganizationChartNodeContext,
+  VirtualScrollerOrientation,
+  VirtualScrollerProps,
+  VirtualScrollerLazyLoadEvent,
+  DataViewLayout,
+  DataViewPaginatorPosition,
+  DataViewProps,
+  ListFilterMatchMode,
+  ListMoveEvent,
+  OrderListMoveDirection,
+  ListReorderEvent,
+  OrderListProps,
+  PickListProps,
+  TimelineAlign,
+  TimelineLayout,
+  TimelineProps
 } from '../types'
 
 // 这个包专注于：

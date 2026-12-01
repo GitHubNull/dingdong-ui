@@ -1,0 +1,165 @@
+.g-treetable {
+  @apply relative w-full text-sm text-gray-700;
+}
+
+:deep(.g-treetable__column-defs) {
+  @apply hidden;
+}
+
+:deep(.g-treetable__scroll) {
+  @apply w-full overflow-auto;
+}
+
+:deep(.g-treetable__table) {
+  @apply w-full border-collapse bg-white;
+  table-layout: fixed;
+}
+
+:deep(.g-treetable__table--auto) {
+  table-layout: auto;
+}
+
+/* 表头 */
+:deep(.g-treetable__header-cell) {
+  @apply relative px-3 py-2 text-left font-medium text-gray-600 bg-gray-50 border-b border-gray-200 select-none;
+}
+
+:deep(.g-treetable__header-cell--sortable) {
+  @apply cursor-pointer hover:bg-gray-100;
+}
+
+:deep(.g-treetable__header-content) {
+  @apply flex items-center gap-1;
+}
+
+:deep(.g-treetable__header-content--sortable) {
+  @apply cursor-pointer;
+}
+
+:deep(.g-treetable__sort-icon) {
+  @apply inline-flex text-gray-400;
+}
+
+:deep(.g-treetable__header-cell--sorted .g-treetable__sort-icon) {
+  @apply text-blue-600;
+}
+
+:deep(.g-treetable__sort-icon--inactive) {
+  @apply opacity-40;
+}
+
+:deep(.g-treetable__resize-handle) {
+  @apply absolute top-0 right-0 h-full w-2 cursor-col-resize select-none;
+}
+
+:deep(.g-treetable__resize-handle:hover) {
+  @apply bg-blue-200/60;
+}
+
+/* 筛选行 */
+:deep(.g-treetable__filter-cell) {
+  @apply px-2 py-1 bg-gray-50 border-b border-gray-200;
+}
+
+:deep(.g-treetable__filter-input) {
+  @apply w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500;
+}
+
+/* 表体 */
+:deep(.g-treetable__cell) {
+  @apply px-3 py-2 border-b border-gray-100 align-middle;
+}
+
+.g-treetable--gridlines :deep(.g-treetable__cell),
+.g-treetable--gridlines :deep(.g-treetable__header-cell) {
+  @apply border border-gray-200;
+}
+
+:deep(.g-treetable__cell-content) {
+  @apply flex items-center gap-1 min-w-0;
+}
+
+:deep(.g-treetable__toggler) {
+  /* 触摸目标 24px（WCAG 2.5.8）：padding 扩命中区，负 margin 抵消布局占位，视觉不变 */
+  @apply inline-flex items-center justify-center w-5 h-5 rounded text-gray-500 hover:bg-gray-100 hover:text-gray-700 shrink-0;
+  padding: 2px;
+  margin: -2px;
+  box-sizing: content-box;
+}
+
+:deep(.g-treetable__toggler-spacer) {
+  @apply inline-block w-5 h-5 shrink-0;
+}
+
+:deep(.g-treetable__checkbox) {
+  /* 原生复选框忽略 padding；加宽与展开钮间距，走 WCAG 2.5.8 间距豁免 */
+  @apply h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 shrink-0;
+  margin-left: 4px;
+}
+
+:deep(.g-treetable__selection-cell) {
+  @apply flex items-center;
+}
+
+:deep(.g-treetable__row--selected .g-treetable__cell) {
+  @apply bg-blue-50 text-blue-900;
+}
+
+:deep(.g-treetable__row--partial .g-treetable__cell) {
+  @apply bg-blue-50/40;
+}
+
+:deep(.g-treetable__row--hoverable:hover .g-treetable__cell) {
+  @apply bg-gray-50;
+}
+
+/* 冻结列 */
+:deep(.g-treetable__cell--frozen) {
+  @apply sticky left-0 z-10 bg-white;
+}
+
+:deep(.g-treetable__cell--frozen-right) {
+  @apply left-auto right-0;
+}
+
+:deep(.g-treetable__header-cell--frozen) {
+  @apply sticky left-0 z-20;
+}
+
+:deep(.g-treetable__header-cell--frozen-right) {
+  @apply left-auto right-0;
+}
+
+/* 空态与加载 */
+:deep(.g-treetable__empty-row td) {
+  @apply px-3 py-8 text-center text-gray-400;
+}
+
+:deep(.g-treetable__loading-row td) {
+  @apply px-3 py-6 text-center;
+}
+
+:deep(.g-treetable__loading-overlay) {
+  @apply absolute inset-0 z-10 flex items-center justify-center bg-white/70;
+}
+
+:deep(.g-treetable__loading-icon) {
+  @apply animate-spin text-blue-600 inline-block;
+}
+
+/* 尺寸 */
+.g-treetable--small :deep(.g-treetable__header-cell),
+.g-treetable--small :deep(.g-treetable__cell) {
+  @apply px-2 py-1 text-xs;
+}
+
+.g-treetable--large :deep(.g-treetable__header-cell),
+.g-treetable--large :deep(.g-treetable__cell) {
+  @apply px-4 py-3 text-base;
+}
+
+/* 头部/底部插槽区 */
+:deep(.g-treetable__header),
+:deep(.g-treetable__footer) {
+  @apply flex items-center;
+}

@@ -1,0 +1,68 @@
+.g-orderlist {
+  @apply flex items-stretch gap-2;
+}
+
+/* 控制按钮列 */
+.g-orderlist__controls {
+  @apply flex flex-col justify-center gap-1;
+}
+
+.g-orderlist__control {
+  @apply w-8 h-8 flex items-center justify-center rounded border border-gray-300;
+  @apply text-gray-600 bg-white hover:bg-gray-50 hover:border-blue-400;
+  @apply transition-colors cursor-pointer;
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1;
+}
+
+.g-orderlist__control:disabled {
+  @apply text-gray-300 bg-gray-50 cursor-not-allowed hover:border-gray-300;
+}
+
+/* 列表容器 */
+.g-orderlist__container {
+  @apply flex-1 min-w-0 flex flex-col border border-gray-200 rounded bg-white;
+}
+
+.g-orderlist__header {
+  @apply px-3 py-2 border-b border-gray-200 font-medium text-sm text-gray-700;
+}
+
+.g-orderlist__filter {
+  @apply p-2 border-b border-gray-200;
+}
+
+.g-orderlist__filter-input {
+  @apply w-full px-2 py-1 text-sm border border-gray-300 rounded;
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+}
+
+.g-orderlist__list {
+  @apply m-0 p-0 list-none overflow-y-auto;
+}
+
+.g-orderlist__item {
+  @apply px-3 py-2 text-sm text-gray-700 cursor-pointer select-none;
+  @apply hover:bg-gray-50;
+}
+
+.g-orderlist__item--selected {
+  @apply bg-blue-600 text-white;
+  @apply hover:bg-blue-700;
+}
+
+.g-orderlist__item--striped:not(.g-orderlist__item--selected) {
+  @apply bg-gray-50;
+}
+
+.g-orderlist__empty {
+  @apply px-3 py-4 text-sm text-gray-400 text-center;
+}
+
+/* 窄屏堆叠：断点由组件 matchMedia（responsive/breakpoint props）切换 --stacked */
+.g-orderlist--stacked {
+  @apply flex-col;
+}
+
+.g-orderlist--stacked .g-orderlist__controls {
+  @apply flex-row;
+}

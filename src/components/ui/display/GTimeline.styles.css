@@ -1,0 +1,129 @@
+.g-timeline {
+  @apply m-0 p-0 list-none flex;
+}
+
+/* 垂直布局 */
+.g-timeline--vertical {
+  @apply flex-col;
+}
+
+.g-timeline--vertical .g-timeline__item {
+  @apply flex flex-row items-stretch;
+}
+
+.g-timeline--vertical .g-timeline__opposite,
+.g-timeline--vertical .g-timeline__content {
+  @apply flex-1 py-3 px-4 min-w-0;
+}
+
+.g-timeline--vertical .g-timeline__separator {
+  @apply flex flex-col items-center self-stretch;
+}
+
+.g-timeline--vertical .g-timeline__separator::before,
+.g-timeline--vertical .g-timeline__separator::after {
+  content: '';
+  @apply flex-1 w-0.5 bg-blue-200;
+}
+
+/* 内容在左（默认）：content 靠线右对齐，opposite 在线右 */
+.g-timeline--vertical .g-timeline__item--left .g-timeline__content {
+  @apply order-1 text-right;
+}
+
+.g-timeline--vertical .g-timeline__item--left .g-timeline__separator {
+  @apply order-2;
+}
+
+.g-timeline--vertical .g-timeline__item--left .g-timeline__opposite {
+  @apply order-3 text-left;
+}
+
+/* 内容在右 */
+.g-timeline--vertical .g-timeline__item--right .g-timeline__opposite {
+  @apply order-1 text-right;
+}
+
+.g-timeline--vertical .g-timeline__item--right .g-timeline__separator {
+  @apply order-2;
+}
+
+.g-timeline--vertical .g-timeline__item--right .g-timeline__content {
+  @apply order-3 text-left;
+}
+
+/* 槽位文本含超长不可断行 token 时断词折行，不撑破页面 */
+.g-timeline__content,
+.g-timeline__opposite {
+  overflow-wrap: break-word;
+}
+
+/* 水平布局 */
+.g-timeline--horizontal {
+  @apply flex-row;
+}
+
+.g-timeline--horizontal .g-timeline__item {
+  @apply flex flex-col items-stretch flex-1 min-w-0;
+}
+
+.g-timeline--horizontal .g-timeline__opposite,
+.g-timeline--horizontal .g-timeline__content {
+  @apply flex-1 px-3 py-2 min-h-0 text-center;
+}
+
+.g-timeline--horizontal .g-timeline__separator {
+  @apply flex flex-row items-center self-stretch;
+}
+
+.g-timeline--horizontal .g-timeline__separator::before,
+.g-timeline--horizontal .g-timeline__separator::after {
+  content: '';
+  @apply flex-1 h-0.5 bg-blue-200;
+}
+
+/* 内容在下（默认） */
+.g-timeline--horizontal .g-timeline__item--bottom .g-timeline__opposite {
+  @apply order-1;
+}
+
+.g-timeline--horizontal .g-timeline__item--bottom .g-timeline__separator {
+  @apply order-2;
+}
+
+.g-timeline--horizontal .g-timeline__item--bottom .g-timeline__content {
+  @apply order-3;
+}
+
+/* 内容在上 */
+.g-timeline--horizontal .g-timeline__item--top .g-timeline__content {
+  @apply order-1;
+}
+
+.g-timeline--horizontal .g-timeline__item--top .g-timeline__separator {
+  @apply order-2;
+}
+
+.g-timeline--horizontal .g-timeline__item--top .g-timeline__opposite {
+  @apply order-3;
+}
+
+/* 端点不画出界连接线 */
+.g-timeline--vertical .g-timeline__item--first .g-timeline__separator::before,
+.g-timeline--horizontal .g-timeline__item--first .g-timeline__separator::before {
+  @apply bg-transparent;
+}
+
+.g-timeline--vertical .g-timeline__item--last .g-timeline__separator::after,
+.g-timeline--horizontal .g-timeline__item--last .g-timeline__separator::after {
+  @apply bg-transparent;
+}
+
+/* 标记 */
+.g-timeline__marker {
+  @apply flex items-center justify-center shrink-0;
+}
+
+.g-timeline__marker-dot {
+  @apply block w-3 h-3 rounded-full bg-blue-500 border-2 border-blue-200;
+}

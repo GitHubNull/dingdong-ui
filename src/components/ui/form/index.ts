@@ -19,16 +19,21 @@ export { default as GNumberInput } from '../basic/GNumberInput.vue'
 export { default as GSearchInput } from './GSearchInput.vue'
 export { default as GCodeEditor } from './GCodeEditor.vue'
 export { default as GColumnConfigEditor } from './GColumnConfigEditor.vue'
+export { default as GInputTags } from './GInputTags.vue'
 
 // 导出相关类型
-export type { 
-  FormRule, 
-  FormRules, 
+export type {
+  FormRule,
+  FormRules,
   FormProps,
   FieldsetProps,
-  ValidationRule, 
+  ValidationRule,
   ValidationProps,
-  UploadFile 
+  UploadFile,
+  InputTagsProps,
+  InputTagsAddEvent,
+  InputTagsRemoveEvent,
+  InputTagsCompleteEvent
 } from '../types'
 
 // 这个包专注于：

@@ -120,6 +120,132 @@
       "status": "Status:",
       "selectColor": "Color:",
       "preview": "Preview:"
+    },
+    "paginator": {
+      "label": "Pagination",
+      "first": "First page",
+      "previous": "Previous page",
+      "next": "Next page",
+      "last": "Last page",
+      "page": "Page {page}",
+      "rowsPerPage": "Rows per page",
+      "jumpToPage": "Jump to page",
+      "pageReport": "Showing {first} to {last} of {totalRecords} entries"
+    },
+    "dataTable": {
+      "empty": "No data",
+      "loading": "Loading...",
+      "total": "{count} records",
+      "selected": "{count} selected",
+      "selectAll": "Select all",
+      "selectRow": "Select row",
+      "unselectRow": "Unselect row",
+      "expandRow": "Expand row",
+      "collapseRow": "Collapse row",
+      "sortAscending": "Sort ascending",
+      "sortDescending": "Sort descending",
+      "resizeColumn": "Drag to resize column",
+      "reorderRow": "Drag to reorder row",
+      "rowEditor": "Row editor",
+      "editRow": "Edit row",
+      "saveRow": "Save row",
+      "cancelEdit": "Cancel editing",
+      "filter": "Filter",
+      "filterBy": "Filter by {field}",
+      "clear": "Clear",
+      "apply": "Apply",
+      "addRule": "Add rule",
+      "removeRule": "Remove rule",
+      "matchAll": "Match all",
+      "matchAny": "Match any",
+      "operator": "Operator",
+      "value": "Value",
+      "select": "Select",
+      "noFilter": "No filter",
+      "matchModes": {
+        "startsWith": "Starts with",
+        "contains": "Contains",
+        "notContains": "Not contains",
+        "endsWith": "Ends with",
+        "equals": "Equals",
+        "notEquals": "Not equals",
+        "lt": "Less than",
+        "lte": "Less than or equal",
+        "gt": "Greater than",
+        "gte": "Greater than or equal",
+        "in": "In",
+        "between": "Between",
+        "dateIs": "Date is",
+        "dateIsNot": "Date is not",
+        "dateBefore": "Date before",
+        "dateAfter": "Date after"
+      },
+      "selectionColumn": "Selection",
+      "expanderColumn": "Expand",
+      "reorderColumn": "Reorder",
+      "editorColumn": "Edit"
+    },
+    "dataView": {
+      "list": "List view",
+      "grid": "Grid view",
+      "empty": "No data",
+      "loading": "Loading..."
+    },
+    "tree": {
+      "expand": "Expand node",
+      "collapse": "Collapse node",
+      "loading": "Loading...",
+      "empty": "No data",
+      "select": "Select node",
+      "deselect": "Deselect node"
+    },
+    "treeTable": {
+      "empty": "No data",
+      "loading": "Loading...",
+      "expand": "Expand node",
+      "collapse": "Collapse node",
+      "filter": "Filter",
+      "filterBy": "Filter by {field}",
+      "selectRow": "Select row",
+      "resizeColumn": "Resize column"
+    },
+    "orderList": {
+      "moveUp": "Move up",
+      "moveTop": "Move to top",
+      "moveDown": "Move down",
+      "moveBottom": "Move to bottom",
+      "filter": "Filter list",
+      "empty": "No data",
+      "listLabel": "Order list"
+    },
+    "pickList": {
+      "moveToTarget": "Move to target",
+      "moveAllToTarget": "Move all to target",
+      "moveToSource": "Move to source",
+      "moveAllToSource": "Move all to source",
+      "sourceTitle": "Source",
+      "targetTitle": "Target",
+      "filterSource": "Filter source list",
+      "filterTarget": "Filter target list",
+      "empty": "No data",
+      "listLabel": "Options list"
+    },
+    "orgChart": {
+      "expand": "Expand",
+      "collapse": "Collapse"
+    },
+    "virtualScroller": {
+      "loading": "Loading..."
+    },
+    "speedDial": {
+      "label": "Quick actions"
+    },
+    "inputTags": {
+      "removeTag": "Remove {tag}",
+      "suggestionsEmpty": "No matches"
+    },
+    "list": {
+      "filterMessage": "{count} matching results"
     }
   }
 }
