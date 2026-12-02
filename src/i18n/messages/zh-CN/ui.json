@@ -144,6 +144,7 @@
       "collapseRow": "折叠行",
       "sortAscending": "升序",
       "sortDescending": "降序",
+      "sortPriority": "排序优先级 {index}",
       "resizeColumn": "拖拽调整列宽",
       "reorderRow": "拖拽调整行顺序",
       "rowEditor": "行编辑器",
@@ -206,6 +207,7 @@
       "collapse": "折叠节点",
       "filter": "筛选",
       "filterBy": "按 {field} 筛选",
+      "sortPriority": "排序优先级 {index}",
       "selectRow": "选择行",
       "resizeColumn": "调整列宽"
     },

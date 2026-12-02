@@ -23,10 +23,9 @@ describe('paginatorUtils', () => {
       'PageLinks',
       'NextPageLink',
       'LastPageLink',
-      'CurrentPageReport',
       'RowsPerPageDropdown'
     ])
-    expect(parsePaginatorTemplate('')).toHaveLength(7)
+    expect(parsePaginatorTemplate('')).toHaveLength(6)
     expect(parsePaginatorTemplate('PrevPageLink UnknownToken CurrentPageReport')).toEqual([
       'PrevPageLink',
       'CurrentPageReport'

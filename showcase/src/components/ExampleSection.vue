@@ -1,0 +1,144 @@
+<template>
+  <section :id="slug" class="scroll-mt-24">
+    <component
+      :is="headingTag"
+      class="group mb-2 flex items-center gap-2 font-semibold tracking-tight text-gray-900"
+      :class="headingLevel === 4 ? 'mt-8 text-lg' : 'mt-10 text-xl'"
+    >
+      {{ example.title }}
+      <a
+        href="javascript:void(0)"
+        class="text-gray-300 opacity-0 transition-opacity hover:text-blue-500 group-hover:opacity-100"
+        :aria-label="`锚点：${example.title}`"
+        @click="scrollToSelf"
+        >#</a
+      >
+    </component>
+    <p v-if="example.description" class="mb-4 max-w-3xl break-words text-[15px] leading-7 text-gray-600">
+      <template v-for="(part, i) in descriptionParts" :key="i">
+        <code
+          v-if="part.code"
+          class="rounded bg-gray-100 px-1 py-0.5 font-mono text-[13px] text-gray-700"
+          >{{ part.text }}</code
+        >
+        <template v-else>{{ part.text }}</template>
+      </template>
+    </p>
+
+    <div class="relative overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+      <div class="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-lg bg-white/90 backdrop-blur">
+        <button
+          type="button"
+          class="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+          :title="showCode ? t('收起代码', 'Hide code') : t('展开代码', 'Show code')"
+          :aria-label="showCode ? t('收起代码', 'Hide code') : t('展开代码', 'Show code')"
+          :aria-expanded="showCode"
+          @click="toggleCode"
+        >
+          <RiCodeSSlashLine size="17" />
+        </button>
+        <button
+          type="button"
+          class="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+          :title="t('复制代码', 'Copy code')"
+          :aria-label="t('复制代码', 'Copy code')"
+          @click="copyCode"
+        >
+          <RiCheckLine v-if="copied" size="17" class="text-green-600" />
+          <RiFileCopyLine v-else size="17" />
+        </button>
+      </div>
+
+      <div class="relative p-6 pb-9">
+        <Suspense>
+          <component :is="demoComponent" />
+          <template #fallback>
+            <p class="text-sm text-gray-400">{{ t('加载中…', 'Loading…') }}</p>
+          </template>
+        </Suspense>
+        <span
+          class="pointer-events-none absolute bottom-3 left-3 rounded bg-gray-100 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-gray-500"
+        >
+          {{ t('预览', 'Preview') }}
+        </span>
+      </div>
+
+      <CodeBlock v-if="showCode" :code="codeText" variant="flush" />
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
+import { RiCheckLine, RiCodeSSlashLine, RiFileCopyLine } from '@remixicon/vue'
+import { i18n } from '../../../src/i18n'
+import type { ShowcaseExample } from '../registry/types'
+import { exampleAnchorId } from '../utils/slug'
+import CodeBlock from './CodeBlock.vue'
+
+const props = withDefaults(
+  defineProps<{ example: ShowcaseExample; group?: string; headingLevel?: 3 | 4 }>(),
+  { group: undefined, headingLevel: 3 }
+)
+
+const headingTag = computed(() => (props.headingLevel === 4 ? 'h4' : 'h3'))
+
+// 官方示例代码默认内联展开，可手动收起
+const showCode = ref(true)
+const copied = ref(false)
+const codeText = ref('')
+
+const demoComponent = defineAsyncComponent(props.example.component)
+
+onMounted(() => {
+  if (showCode.value) void ensureCode()
+})
+
+const slug = computed(() => exampleAnchorId(props.group, props.example.title))
+
+const descriptionParts = computed(() => {
+  const parts: Array<{ text: string; code: boolean }> = []
+  for (const [i, segment] of (props.example.description ?? '').split(/`([^`]+)`/g).entries()) {
+    if (i % 2 === 1) {
+      parts.push({ text: segment, code: true })
+      continue
+    }
+    // 描述中的代码片段（属性赋值 / 事件名）自动渲染为行内代码片
+    for (const [j, piece] of segment.split(/([\w-]+="[^"]*"|@[a-z][\w-]*)/g).entries()) {
+      if (piece) parts.push({ text: piece, code: j % 2 === 1 })
+    }
+  }
+  return parts
+})
+
+const locale = computed(() => i18n.global.locale.value)
+function t(zh: string, en: string): string {
+  return locale.value === 'zh-CN' ? zh : en
+}
+
+async function ensureCode(): Promise<void> {
+  if (!codeText.value) {
+    codeText.value = (await props.example.code()).default
+  }
+}
+
+async function toggleCode(): Promise<void> {
+  await ensureCode()
+  showCode.value = !showCode.value
+}
+
+async function copyCode(): Promise<void> {
+  await ensureCode()
+  try {
+    await navigator.clipboard.writeText(codeText.value)
+    copied.value = true
+    setTimeout(() => (copied.value = false), 1500)
+  } catch {
+    // 剪贴板不可用时静默失败（非安全上下文等）
+  }
+}
+
+function scrollToSelf(): void {
+  document.getElementById(slug.value)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+</script>

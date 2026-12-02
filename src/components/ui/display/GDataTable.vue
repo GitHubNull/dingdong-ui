@@ -75,6 +75,7 @@ import { G_COLUMN_REGISTRY, createColumnRegistry, groupRows, rowCells, visibleCo
 import { useDataTableEditing } from './composables/useDataTableEditing'
 import { useDataTableReorder } from './composables/useDataTableReorder'
 import { useDataTableResize } from './composables/useDataTableResize'
+import { useDataTableKeyboard } from './composables/useDataTableKeyboard'
 import { useDataTableSelection } from './composables/useDataTableSelection'
 import { useDataTableState } from './composables/useDataTableState'
 import { useDataTableStateStore } from './composables/useDataTableStateStore'
@@ -111,9 +112,11 @@ const props = withDefaults(defineProps<DataTableProps>(), {
   sortMode: 'single',
   removableSort: false,
   filters: undefined,
-  filterDisplay: 'row',
+  filterDisplay: undefined,
   globalFilterFields: undefined,
   filterLocale: undefined,
+  resizableColumns: false,
+  columnResizeMode: 'fit',
   selection: undefined,
   selectionMode: undefined,
   compareSelectionBy: 'deepEquals',
@@ -140,7 +143,8 @@ const props = withDefaults(defineProps<DataTableProps>(), {
   tableStyle: undefined,
   tableClass: undefined,
   tableProps: undefined,
-  filterInputProps: undefined
+  filterInputProps: undefined,
+  keyboardNavigation: true
 })
 
 const emit = defineEmits<{
@@ -194,15 +198,18 @@ provide(G_COLUMN_REGISTRY, registry)
 const state = useDataTableState(props, emitAny)
 const selectionApi = useDataTableSelection({ props, emit: emitAny })
 const editing = useDataTableEditing(props, emitAny)
-const resize = useDataTableResize(props, emitAny)
-const reorder = useDataTableReorder(props, registry, emitAny)
-const scrollEl = ref<HTMLElement | null>(null)
-
-// ---------- 列模型 ----------
 const bodyColumns = computed(() => {
   void registry.revision.value
   return visibleColumns(registry.instances.value)
 })
+const resize = useDataTableResize(props, emitAny, {
+  getColumns: () => bodyColumns.value,
+  keyOf: column => columnKey(column.props as ColumnProps, column.uid)
+})
+const reorder = useDataTableReorder(props, registry, emitAny)
+const scrollEl = ref<HTMLElement | null>(null)
+
+// ---------- 列模型 ----------
 const frozenOffsets = computed(() =>
   computeFrozenOffsets(bodyColumns.value, column => resize.columnWidths.value[columnKey(column.props, column.uid)])
 )
@@ -289,6 +296,22 @@ const groupFields = computed<(string | ((data: any) => any))[]>(() => {
   return Array.isArray(props.groupRowsBy) ? props.groupRowsBy : [props.groupRowsBy]
 })
 
+// ---------- 行键盘导航 ----------
+const keyboard = useDataTableKeyboard({
+  props,
+  flatRows,
+  pagedRows,
+  first: state.first,
+  rows: state.rows,
+  filters: state.filters,
+  selectionApi,
+  emitSelection: value => {
+    selectionApi.inner.value = value
+    emit('update:selection', value)
+    emit('selection-change', value)
+  }
+})
+
 // ---------- 渲染辅助 ----------
 const rootClasses = computed(() => [
   'g-datatable',
@@ -297,13 +320,17 @@ const rootClasses = computed(() => [
     'g-datatable--striped': props.stripedRows,
     'g-datatable--hoverable': props.rowHover,
     [`g-datatable--${props.size}`]: !!props.size,
-    'g-datatable--scrollable': props.scrollable
+    'g-datatable--scrollable': props.scrollable,
+    'g-datatable--flex': props.scrollable && props.scrollHeight === 'flex'
   }
 ])
 
-const scrollStyle = computed(() =>
-  props.scrollable && props.scrollHeight ? { maxHeight: props.scrollHeight, overflow: 'auto' } : undefined
-)
+const scrollStyle = computed(() => {
+  if (!props.scrollable || !props.scrollHeight) return undefined
+  // 官方 flex 模式：高度由 flex 父容器决定，不写 max-height
+  if (props.scrollHeight === 'flex') return undefined
+  return { maxHeight: props.scrollHeight, overflow: 'auto' }
+})
 
 const showTopPaginator = computed(() => props.paginator && (props.paginatorPosition === 'top' || props.paginatorPosition === 'both'))
 const showBottomPaginator = computed(() => props.paginator && (props.paginatorPosition === 'bottom' || props.paginatorPosition === 'both'))
@@ -367,6 +394,7 @@ const context: DataTableContext = {
   props,
   state,
   selectionApi,
+  keyboard,
   editing,
   resize,
   reorder,

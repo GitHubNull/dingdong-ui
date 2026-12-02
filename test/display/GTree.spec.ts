@@ -50,6 +50,22 @@ describe('GTree', () => {
     expect(labels).toEqual(['Documents', 'Work', 'Home', 'Pictures'])
   })
 
+  it('lazy 模式：leaf:false 无 children 仍显示 toggler，node.loading 显示加载图标', async () => {
+    const lazyNodes: TreeNode[] = [
+      { key: 'L0', label: 'Lazy 0', leaf: false },
+      { key: 'L1', label: 'Lazy 1', leaf: false, loading: true }
+    ]
+    const wrapper = mount(GTree, {
+      props: { value: lazyNodes, loadingMode: 'icon' },
+      global: { plugins: [i18n] }
+    })
+    const togglers = wrapper.findAll('button.g-tree__toggler')
+    expect(togglers).toHaveLength(2)
+    expect(wrapper.find('.g-tree__toggler-spinner').exists()).toBe(true)
+    await togglers[0].trigger('click')
+    expect(wrapper.emitted('node-expand')?.[0]?.[0]).toMatchObject({ key: 'L0' })
+  })
+
   it('single 选择：点击选中并发出 node-select', async () => {
     const wrapper = mountTree({ selectionMode: 'single', selectionKeys: {} })
     await wrapper.findAll('.g-tree__node-content')[1].trigger('click')

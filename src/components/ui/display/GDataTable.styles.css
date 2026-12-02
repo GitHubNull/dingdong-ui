@@ -20,19 +20,37 @@
   table-layout: fixed;
 }
 
-/* 表头 */
+/* scrollHeight="flex"：高度由 flex 父容器决定，滚动区吃满剩余空间 */
+.g-datatable--flex {
+  height: 100%;
+  min-height: 0;
+}
+
+.g-datatable--flex :deep(.g-datatable__scroll) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* 行键盘导航焦点环 */
+.g-datatable :deep(.g-datatable__row:focus-visible) {
+  outline: 2px solid rgb(37 99 235);
+  outline-offset: -2px;
+}
+
+/* 表头：官方 Aura 口径 16px 常规字重、白底、仅底边 1px slate-200 */
 :deep(.g-datatable__header-cell) {
-  @apply px-3 py-2 text-left font-medium text-gray-600 bg-gray-50 border-b border-gray-200 select-none;
+  @apply px-3.5 py-2 text-left text-base font-normal text-slate-700 bg-white border-b border-slate-200 select-none;
 }
 
 .g-datatable--gridlines :deep(.g-datatable__header-cell),
 .g-datatable--gridlines :deep(.g-datatable__cell),
 .g-datatable--gridlines :deep(.g-datatable__footer-cell) {
-  @apply border border-gray-200;
+  @apply border border-slate-200;
 }
 
 :deep(.g-datatable__header-cell--sortable) {
-  @apply cursor-pointer hover:bg-gray-100;
+  @apply cursor-pointer hover:bg-slate-50;
 }
 
 :deep(.g-datatable__header-cell--sorted) {
@@ -51,6 +69,11 @@
   @apply text-blue-600;
 }
 
+/* 多列排序优先级徽标（对齐 PrimeVue HeaderCell 的 Badge） */
+:deep(.g-datatable__sort-badge) {
+  @apply inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-medium leading-none text-white;
+}
+
 /* 筛选行 */
 :deep(.g-datatable__filter-cell) {
   @apply px-2 py-1 bg-gray-50 border-b border-gray-200;
@@ -61,13 +84,13 @@
   @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
 }
 
-/* 表体 */
+/* 表体：官方单元格 8px×14px、无行分隔线（靠留白与斑马纹区分） */
 :deep(.g-datatable__cell) {
-  @apply px-3 py-2 border-b border-gray-100 align-middle;
+  @apply px-3.5 py-2 align-middle;
 }
 
 :deep(.g-datatable__row--hoverable) {
-  @apply hover:bg-gray-50;
+  @apply hover:bg-slate-50;
 }
 
 :deep(.g-datatable__row--selected) {
@@ -79,7 +102,7 @@
 }
 
 :deep(.g-datatable__row--striped:not(.g-datatable__row--selected)) {
-  @apply bg-gray-50/60;
+  @apply bg-slate-50;
 }
 
 /* 选择 / 展开 / 拖拽 */
@@ -135,7 +158,7 @@
 
 /* 表尾 */
 :deep(.g-datatable__footer-cell) {
-  @apply px-3 py-2 font-medium text-gray-600 bg-gray-50 border-t border-gray-200;
+  @apply px-3.5 py-2 font-medium text-slate-700 bg-white border-t border-slate-200;
 }
 
 /* 加载遮罩 */

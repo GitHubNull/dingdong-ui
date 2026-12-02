@@ -8,14 +8,14 @@
 }
 
 .g-orderlist__control {
-  @apply w-8 h-8 flex items-center justify-center rounded border border-gray-300;
-  @apply text-gray-600 bg-white hover:bg-gray-50 hover:border-blue-400;
+  @apply w-9 h-9 flex items-center justify-center rounded-md border border-slate-100;
+  @apply text-slate-600 bg-slate-100 hover:bg-slate-200;
   @apply transition-colors cursor-pointer;
   @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1;
 }
 
 .g-orderlist__control:disabled {
-  @apply text-gray-300 bg-gray-50 cursor-not-allowed hover:border-gray-300;
+  @apply text-slate-300 bg-slate-50 cursor-not-allowed;
 }
 
 /* 列表容器 */
@@ -41,7 +41,7 @@
 }
 
 .g-orderlist__item {
-  @apply px-3 py-2 text-sm text-gray-700 cursor-pointer select-none;
+  @apply px-2.5 py-1 text-sm text-gray-700 cursor-pointer select-none;
   @apply hover:bg-gray-50;
 }
 

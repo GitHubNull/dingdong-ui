@@ -1,5 +1,22 @@
 <template>
   <div class="g-picklist" :class="{ 'g-picklist--responsive': responsive !== false, 'g-picklist--stacked': stacked }">
+    <!-- 来源重排控件（宽屏为左列，堆叠为顶行） -->
+    <div v-if="showSourceControls" class="g-picklist__controls g-picklist__controls--source">
+      <button
+        v-for="control in reorderControls"
+        :key="`source-${control.direction}`"
+        type="button"
+        class="g-picklist__control-button"
+        :disabled="paneMoveDisabled(sourceItems, sourceSelection.selected.value, control.direction)"
+        :aria-label="control.label"
+        :title="control.label"
+        v-bind="{ ...buttonProps, ...control.buttonProps }"
+        @click="onPaneMove('source', $event, control.direction)"
+      >
+        <component :is="control.icon" size="18" />
+      </button>
+    </div>
+
     <!-- 来源面板 -->
     <PickListPane
       :title="t('ui.pickList.sourceTitle')"
@@ -14,19 +31,11 @@
       :list-style="listStyle"
       :scroll-height="scrollHeight"
       :striped="striped"
-      :show-controls="showSourceControls"
-      :controls-disabled="direction => paneMoveDisabled(sourceItems, sourceSelection.selected.value, direction)"
       :tabindex="tabindex"
       :auto-option-focus="autoOptionFocus"
       :focus-on-hover="focusOnHover"
-      :button-props="buttonProps"
-      :move-up-button-props="moveUpButtonProps"
-      :move-top-button-props="moveTopButtonProps"
-      :move-down-button-props="moveDownButtonProps"
-      :move-bottom-button-props="moveBottomButtonProps"
       @option-click="onOptionClick(sourceSelection, visibleSource, $event)"
       @filter-input="sourceQuery = $event"
-      @move="onPaneMove('source', $event)"
     >
       <template v-if="$slots.sourceheader" #header>
         <slot name="sourceheader" />
@@ -36,7 +45,7 @@
       </template>
     </PickListPane>
 
-    <!-- 转移控制 -->
+    <!-- 转移控制（宽屏为竖列，堆叠为横排并换向） -->
     <div class="g-picklist__transfer">
       <button
         v-for="control in transferControls"
@@ -45,10 +54,11 @@
         class="g-picklist__control-button"
         :disabled="control.disabled"
         :aria-label="control.label"
+        :title="control.label"
         v-bind="{ ...buttonProps, ...control.buttonProps }"
         @click="control.action($event)"
       >
-        <component :is="control.icon" size="16" />
+        <component :is="control.icon" size="18" />
       </button>
     </div>
 
@@ -66,19 +76,11 @@
       :list-style="listStyle"
       :scroll-height="scrollHeight"
       :striped="striped"
-      :show-controls="showTargetControls"
-      :controls-disabled="direction => paneMoveDisabled(targetItems, targetSelection.selected.value, direction)"
       :tabindex="tabindex"
       :auto-option-focus="autoOptionFocus"
       :focus-on-hover="focusOnHover"
-      :button-props="buttonProps"
-      :move-up-button-props="moveUpButtonProps"
-      :move-top-button-props="moveTopButtonProps"
-      :move-down-button-props="moveDownButtonProps"
-      :move-bottom-button-props="moveBottomButtonProps"
       @option-click="onOptionClick(targetSelection, visibleTarget, $event)"
       @filter-input="targetQuery = $event"
-      @move="onPaneMove('target', $event)"
     >
       <template v-if="$slots.targetheader" #header>
         <slot name="targetheader" />
@@ -87,6 +89,23 @@
         <slot name="option" v-bind="scope" />
       </template>
     </PickListPane>
+
+    <!-- 目标重排控件（宽屏为右列，堆叠为底行） -->
+    <div v-if="showTargetControls" class="g-picklist__controls g-picklist__controls--target">
+      <button
+        v-for="control in reorderControls"
+        :key="`target-${control.direction}`"
+        type="button"
+        class="g-picklist__control-button"
+        :disabled="paneMoveDisabled(targetItems, targetSelection.selected.value, control.direction)"
+        :aria-label="control.label"
+        :title="control.label"
+        v-bind="{ ...buttonProps, ...control.buttonProps }"
+        @click="onPaneMove('target', $event, control.direction)"
+      >
+        <component :is="control.icon" size="18" />
+      </button>
+    </div>
   </div>
 </template>
 
@@ -94,10 +113,14 @@
 import { computed, ref, toRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
+  RiArrowDownDoubleLine,
+  RiArrowDownSLine,
   RiArrowLeftDoubleLine,
-  RiArrowLeftLine,
+  RiArrowLeftSLine,
   RiArrowRightDoubleLine,
-  RiArrowRightLine
+  RiArrowRightSLine,
+  RiArrowUpDoubleLine,
+  RiArrowUpSLine
 } from '@remixicon/vue'
 import PickListPane from './PickListPane.vue'
 import { useListSelection } from './composables/useListSelection'
@@ -278,37 +301,29 @@ function paneMoveDisabled(list: any[], selected: any[], direction: OrderListMove
   return !moveSelected(list, selected, props.dataKey, direction).moved
 }
 
-function onPaneMove(side: 'source' | 'target', payload: { direction: OrderListMoveDirection; originalEvent: Event }): void {
+function onPaneMove(side: 'source' | 'target', originalEvent: Event, direction: OrderListMoveDirection): void {
   const list = side === 'source' ? sourceItems.value : targetItems.value
   const api = side === 'source' ? sourceSelection : targetSelection
-  const result = moveSelected(list, api.selected.value, props.dataKey, payload.direction)
+  const result = moveSelected(list, api.selected.value, props.dataKey, direction)
   if (!result.moved) return
   if (side === 'source') commitLists(result.items, targetItems.value)
   else commitLists(sourceItems.value, result.items)
-  const eventName = { up: 'move-up', top: 'move-top', down: 'move-down', bottom: 'move-bottom' }[payload.direction]
-  emitAny(eventName, { originalEvent: payload.originalEvent, items: [...api.selected.value] })
+  const eventName = { up: 'move-up', top: 'move-top', down: 'move-down', bottom: 'move-bottom' }[direction]
+  emitAny(eventName, { originalEvent, items: [...api.selected.value] })
 }
 
+const reorderControls = computed(() => [
+  { direction: 'up' as const, icon: RiArrowUpSLine, label: t('ui.orderList.moveUp'), buttonProps: props.moveUpButtonProps },
+  { direction: 'top' as const, icon: RiArrowUpDoubleLine, label: t('ui.orderList.moveTop'), buttonProps: props.moveTopButtonProps },
+  { direction: 'down' as const, icon: RiArrowDownSLine, label: t('ui.orderList.moveDown'), buttonProps: props.moveDownButtonProps },
+  { direction: 'bottom' as const, icon: RiArrowDownDoubleLine, label: t('ui.orderList.moveBottom'), buttonProps: props.moveBottomButtonProps }
+])
+
+/** 转移方向图标随堆叠状态换向：宽屏左右、窄屏上下（对齐官方 viewChanged） */
 const transferControls = computed(() => [
   {
-    event: 'move-all-to-source',
-    icon: RiArrowLeftDoubleLine,
-    label: t('ui.pickList.moveAllToSource'),
-    buttonProps: props.moveAllToSourceProps,
-    disabled: targetItems.value.length === 0,
-    action: (event: Event) => transfer([...targetItems.value], 'target', event, 'move-all-to-source')
-  },
-  {
-    event: 'move-to-source',
-    icon: RiArrowLeftLine,
-    label: t('ui.pickList.moveToSource'),
-    buttonProps: props.moveToSourceProps,
-    disabled: targetSelection.selected.value.length === 0,
-    action: (event: Event) => transfer([...targetSelection.selected.value], 'target', event, 'move-to-source')
-  },
-  {
     event: 'move-to-target',
-    icon: RiArrowRightLine,
+    icon: stacked.value ? RiArrowDownSLine : RiArrowRightSLine,
     label: t('ui.pickList.moveToTarget'),
     buttonProps: props.moveToTargetProps,
     disabled: sourceSelection.selected.value.length === 0,
@@ -316,11 +331,27 @@ const transferControls = computed(() => [
   },
   {
     event: 'move-all-to-target',
-    icon: RiArrowRightDoubleLine,
+    icon: stacked.value ? RiArrowDownDoubleLine : RiArrowRightDoubleLine,
     label: t('ui.pickList.moveAllToTarget'),
     buttonProps: props.moveAllToTargetProps,
     disabled: sourceItems.value.length === 0,
     action: (event: Event) => transfer([...sourceItems.value], 'source', event, 'move-all-to-target')
+  },
+  {
+    event: 'move-to-source',
+    icon: stacked.value ? RiArrowUpSLine : RiArrowLeftSLine,
+    label: t('ui.pickList.moveToSource'),
+    buttonProps: props.moveToSourceProps,
+    disabled: targetSelection.selected.value.length === 0,
+    action: (event: Event) => transfer([...targetSelection.selected.value], 'target', event, 'move-to-source')
+  },
+  {
+    event: 'move-all-to-source',
+    icon: stacked.value ? RiArrowUpDoubleLine : RiArrowLeftDoubleLine,
+    label: t('ui.pickList.moveAllToSource'),
+    buttonProps: props.moveAllToSourceProps,
+    disabled: targetItems.value.length === 0,
+    action: (event: Event) => transfer([...targetItems.value], 'target', event, 'move-all-to-source')
   }
 ])
 </script>

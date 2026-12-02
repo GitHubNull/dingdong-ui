@@ -12,65 +12,45 @@
         :aria-label="filterPlaceholder"
         @input="$emit('filter-input', ($event.target as HTMLInputElement).value)"
       />
+      <RiSearchLine class="g-picklist__filter-icon" size="16" aria-hidden="true" />
       <span class="sr-only" role="status">{{ filterAnnouncement }}</span>
     </div>
-    <div class="g-picklist__pane-body">
-      <ul
-        ref="listEl"
-        role="listbox"
-        class="g-picklist__list"
-        :aria-label="title ?? t('ui.pickList.listLabel')"
-        :style="[listStyle as any, scrollStyle]"
-        :tabindex="tabindex"
-        @keydown="onKeydown"
+    <ul
+      ref="listEl"
+      role="listbox"
+      class="g-picklist__list"
+      :aria-label="title ?? t('ui.pickList.listLabel')"
+      :style="[listStyle as any, scrollStyle]"
+      :tabindex="tabindex"
+      @keydown="onKeydown"
+    >
+      <li
+        v-for="(item, index) in items"
+        :key="keyOf(item, index)"
+        role="option"
+        class="g-picklist__option"
+        :class="{
+          'g-picklist__option--selected': isSelected(item),
+          'g-picklist__option--striped': striped && index % 2 === 1
+        }"
+        :aria-selected="isSelected(item)"
+        :tabindex="autoOptionFocus && index === 0 ? 0 : -1"
+        @click="$emit('option-click', { item, index, originalEvent: $event })"
+        @mouseenter="focusOnHover ? ($event.target as HTMLElement).focus() : undefined"
       >
-        <li
-          v-for="(item, index) in items"
-          :key="keyOf(item, index)"
-          role="option"
-          class="g-picklist__option"
-          :class="{
-            'g-picklist__option--selected': isSelected(item),
-            'g-picklist__option--striped': striped && index % 2 === 1
-          }"
-          :aria-selected="isSelected(item)"
-          :tabindex="autoOptionFocus && index === 0 ? 0 : -1"
-          @click="$emit('option-click', { item, index, originalEvent: $event })"
-          @mouseenter="focusOnHover ? ($event.target as HTMLElement).focus() : undefined"
-        >
-          <slot name="option" :option="item" :index="index" :selected="isSelected(item)">
-            <span class="g-picklist__option-label">{{ labelOf(item) }}</span>
-          </slot>
-        </li>
-        <li v-if="items.length === 0" class="g-picklist__empty">{{ emptyText }}</li>
-      </ul>
-      <div v-if="showControls" class="g-picklist__pane-controls">
-        <button
-          v-for="control in controls"
-          :key="control.direction"
-          type="button"
-          class="g-picklist__control-button"
-          :disabled="control.disabled"
-          :aria-label="control.label"
-          v-bind="{ ...buttonProps, ...control.buttonProps }"
-          @click="$emit('move', { direction: control.direction, originalEvent: $event })"
-        >
-          <component :is="control.icon" size="16" />
-        </button>
-      </div>
-    </div>
+        <slot name="option" :option="item" :index="index" :selected="isSelected(item)">
+          <span class="g-picklist__option-label">{{ labelOf(item) }}</span>
+        </slot>
+      </li>
+      <li v-if="items.length === 0" class="g-picklist__empty">{{ emptyText }}</li>
+    </ul>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  RiArrowDownLine,
-  RiArrowUpDoubleLine,
-  RiArrowDownDoubleLine,
-  RiArrowUpLine
-} from '@remixicon/vue'
+import { RiSearchLine } from '@remixicon/vue'
 
 const { t } = useI18n()
 
@@ -88,16 +68,9 @@ const props = withDefaults(
     listStyle?: string | Record<string, any>
     scrollHeight?: string
     striped?: boolean
-    showControls?: boolean
-    controlsDisabled?: (direction: 'up' | 'top' | 'down' | 'bottom') => boolean
     tabindex?: string | number
     autoOptionFocus?: boolean
     focusOnHover?: boolean
-    buttonProps?: Record<string, any>
-    moveUpButtonProps?: Record<string, any>
-    moveTopButtonProps?: Record<string, any>
-    moveDownButtonProps?: Record<string, any>
-    moveBottomButtonProps?: Record<string, any>
   }>(),
   {
     title: undefined,
@@ -110,23 +83,15 @@ const props = withDefaults(
     listStyle: undefined,
     scrollHeight: undefined,
     striped: false,
-    showControls: false,
-    controlsDisabled: undefined,
     tabindex: undefined,
     autoOptionFocus: false,
-    focusOnHover: false,
-    buttonProps: undefined,
-    moveUpButtonProps: undefined,
-    moveTopButtonProps: undefined,
-    moveDownButtonProps: undefined,
-    moveBottomButtonProps: undefined
+    focusOnHover: false
   }
 )
 
 defineEmits<{
   'option-click': [payload: { item: any; index: number; originalEvent: MouseEvent }]
   'filter-input': [query: string]
-  move: [payload: { direction: 'up' | 'top' | 'down' | 'bottom'; originalEvent: Event }]
 }>()
 
 const listEl = ref<HTMLElement | null>(null)
@@ -143,37 +108,6 @@ const filterAnnouncement = computed(() => {
     ? props.filterMessage.replace('{0}', String(count))
     : t('ui.list.filterMessage', { count })
 })
-
-const controls = computed(() => [
-  {
-    direction: 'up' as const,
-    icon: RiArrowUpLine,
-    label: t('ui.orderList.moveUp'),
-    buttonProps: props.moveUpButtonProps,
-    disabled: props.controlsDisabled?.('up') ?? false
-  },
-  {
-    direction: 'top' as const,
-    icon: RiArrowUpDoubleLine,
-    label: t('ui.orderList.moveTop'),
-    buttonProps: props.moveTopButtonProps,
-    disabled: props.controlsDisabled?.('top') ?? false
-  },
-  {
-    direction: 'down' as const,
-    icon: RiArrowDownLine,
-    label: t('ui.orderList.moveDown'),
-    buttonProps: props.moveDownButtonProps,
-    disabled: props.controlsDisabled?.('down') ?? false
-  },
-  {
-    direction: 'bottom' as const,
-    icon: RiArrowDownDoubleLine,
-    label: t('ui.orderList.moveBottom'),
-    buttonProps: props.moveBottomButtonProps,
-    disabled: props.controlsDisabled?.('bottom') ?? false
-  }
-])
 
 function keyOf(item: any, index: number): string {
   if (typeof props.dataKey === 'string') return String(item?.[props.dataKey] ?? index)

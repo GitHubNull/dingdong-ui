@@ -18,7 +18,7 @@ function mountPaginator(props: Record<string, unknown> = {}) {
 }
 
 describe('GPaginator', () => {
-  it('默认模板渲染链接 + 页码报告 + 每页条数下拉（对齐 PrimeVue）', () => {
+  it('默认模板渲染链接 + 每页条数下拉，不含页码报告（对齐 PrimeVue v5）', () => {
     const wrapper = mountPaginator({ rowsPerPageOptions: [10, 20, 50] })
     expect(wrapper.element.tagName).toBe('NAV')
     expect(wrapper.find('.g-paginator__button--first').exists()).toBe(true)
@@ -26,16 +26,14 @@ describe('GPaginator', () => {
     expect(wrapper.findAll('.g-paginator__button--page')).toHaveLength(5)
     expect(wrapper.find('.g-paginator__button--next').exists()).toBe(true)
     expect(wrapper.find('.g-paginator__button--last').exists()).toBe(true)
-    expect(wrapper.find('.g-paginator__report').exists()).toBe(true)
+    expect(wrapper.find('.g-paginator__report').exists()).toBe(false)
     expect(wrapper.find('.g-paginator__rows').exists()).toBe(true)
-    // 默认页报告经 tm 取原始模板：占位符被实际数值替换
-    expect(wrapper.find('.g-paginator__report').text()).toBe('第 1 - 10 条，共 100 条')
   })
 
-  it('切换 locale 后默认页报告跟随重算', async () => {
+  it('显式 template 启用 CurrentPageReport 后切换 locale 报告跟随重算', async () => {
     // 实现直读 messages 消息表 + locale.value（tm 在 ESM 构建下的响应性存疑，见 RESULT 4.6），
-    // 此用例锁定「切语言后默认报告跟随、数值保留」的行为口径。
-    const wrapper = mountPaginator()
+    // 此用例锁定「切语言后报告跟随、数值保留」的行为口径。
+    const wrapper = mountPaginator({ template: 'CurrentPageReport RowsPerPageDropdown' })
     expect(wrapper.find('.g-paginator__report').text()).toBe('第 1 - 10 条，共 100 条')
     i18n.global.locale.value = 'en-US'
     await wrapper.vm.$nextTick()

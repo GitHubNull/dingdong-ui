@@ -8,6 +8,7 @@ import type { useDataTableEditing } from './composables/useDataTableEditing'
 import type { useDataTableReorder } from './composables/useDataTableReorder'
 import type { useDataTableResize } from './composables/useDataTableResize'
 import type { useDataTableSelection } from './composables/useDataTableSelection'
+import type { UseDataTableKeyboard } from './composables/useDataTableKeyboard'
 import type { UseDataTableState } from './composables/useDataTableState'
 import type { FlatRow } from './dataTableRows'
 
@@ -20,6 +21,7 @@ export interface DataTableContext {
   props: DataTableProps
   state: UseDataTableState
   selectionApi: ReturnType<typeof useDataTableSelection>
+  keyboard: UseDataTableKeyboard
   editing: ReturnType<typeof useDataTableEditing>
   resize: ReturnType<typeof useDataTableResize>
   reorder: ReturnType<typeof useDataTableReorder>

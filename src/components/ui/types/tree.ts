@@ -49,6 +49,8 @@ export interface TreeViewProps {
   validateDrop?: boolean
   ariaLabel?: string
   ariaLabelledby?: string
+  /** 节点键盘导航（↑/↓/Home/End/←/→/Space/Enter） */
+  keyboardNavigation?: boolean
 }
 
 export interface TreeNodeEvent {
@@ -119,6 +121,8 @@ export interface TreeTableProps {
   tableStyle?: string | Record<string, any>
   tableClass?: string | string[] | Record<string, boolean>
   tableProps?: Record<string, any>
+  /** 行键盘导航（↑/↓/Home/End/PageUp/PageDown/←/→/Space/Enter/Shift 区间） */
+  keyboardNavigation?: boolean
 }
 
 export interface TreeTableRowContext {

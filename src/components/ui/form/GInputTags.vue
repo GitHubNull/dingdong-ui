@@ -23,7 +23,7 @@
             :disabled="disabled"
             @click.stop="removeAt(index)"
           >
-            <RiCloseLine size="12" />
+            <RiCloseLine size="14" />
           </button>
         </slot>
       </li>

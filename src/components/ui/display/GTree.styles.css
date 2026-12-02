@@ -4,14 +4,27 @@
   overflow-x: auto;
 }
 
-/* 筛选 */
+/* 头部 / 底部 */
+:deep(.g-tree__header) {
+  @apply px-3.5 py-2 text-slate-700 border-b border-slate-200;
+}
+
+:deep(.g-tree__footer) {
+  @apply px-3.5 py-2 text-slate-700 border-t border-slate-200;
+}
+
+/* 筛选：官方口径 14px 衬距、35px 输入框、右侧放大镜 */
 :deep(.g-tree__filter-container) {
-  @apply p-2 border-b border-gray-200;
+  @apply relative p-3.5 bg-white;
 }
 
 :deep(.g-tree__filter-input) {
-  @apply w-full px-2 py-1 text-sm border border-gray-300 rounded;
-  @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+  @apply w-full h-9 pl-2.5 pr-9 text-sm border border-slate-300 rounded-md bg-white;
+  @apply focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500;
+}
+
+:deep(.g-tree__filter-icon) {
+  @apply absolute right-5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none;
 }
 
 /* 根/子列表 */
@@ -20,9 +33,9 @@
   @apply m-0 p-0 list-none;
 }
 
-/* 节点 */
+/* 节点：官方 32px 行高、4px×8px 内边距、6px 圆角、6px 图标间距 */
 :deep(.g-tree__node-content) {
-  @apply flex items-center gap-1 px-1 py-1 rounded select-none;
+  @apply flex items-center gap-1.5 px-2 py-1 min-h-8 rounded-md select-none;
 }
 
 :deep(.g-tree__node-content--draggable) {
@@ -42,13 +55,9 @@
 }
 
 :deep(.g-tree__toggler) {
-  /* 触摸目标 24px（WCAG 2.5.8）：padding 扩命中区，负 margin 抵消布局占位，视觉不变 */
-  @apply inline-flex items-center justify-center w-5 h-5 rounded text-gray-500 shrink-0;
-  @apply hover:bg-gray-100 cursor-pointer;
+  @apply inline-flex items-center justify-center w-6 h-6 rounded-full text-slate-500 shrink-0;
+  @apply hover:bg-slate-100 cursor-pointer;
   @apply focus:outline-none focus:ring-2 focus:ring-blue-500;
-  padding: 2px;
-  margin: -2px;
-  box-sizing: content-box;
 }
 
 :deep(.g-tree__node-content--selected .g-tree__toggler) {
@@ -60,7 +69,7 @@
 }
 
 :deep(.g-tree__toggler--leaf) {
-  @apply inline-block;
+  @apply inline-block w-6 h-6;
 }
 
 :deep(.g-tree__toggler-spinner) {
@@ -113,4 +122,15 @@
 
 :deep(.g-tree__loading-icon) {
   @apply animate-spin text-blue-600;
+}
+
+/* 键盘导航焦点环（焦点在节点根 li 上，样式落在内容行） */
+:deep(.g-tree__node:focus-visible) {
+  outline: none;
+}
+
+:deep(.g-tree__node:focus-visible > .g-tree__node-content) {
+  outline: 2px solid rgb(37 99 235);
+  outline-offset: -2px;
+  border-radius: 4px;
 }

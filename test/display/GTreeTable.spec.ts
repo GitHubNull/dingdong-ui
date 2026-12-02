@@ -132,6 +132,19 @@ describe('GTreeTable', () => {
     expect(texts).toEqual(['A', 'B', 'a', 'z'])
   })
 
+  it('多列排序渲染优先级徽标', async () => {
+    const wrapper = mountTable({ sortMode: 'multiple' }, () => [
+      h(GColumn, { field: 'name', header: 'Name', sortable: true }),
+      h(GColumn, { field: 'size', header: 'Size', sortable: true })
+    ])
+    const headers = wrapper.findAll('.g-treetable__header-cell')
+    await headers[0].trigger('click')
+    await headers[1].trigger('click')
+    await nextTick()
+    const badges = wrapper.findAll('.g-treetable__sort-badge')
+    expect(badges.map(badge => badge.text())).toEqual(['1', '2'])
+  })
+
   it('筛选 lenient 保留子树，strict 只留命中链', async () => {
     const lenient = mountTable({ filters: { name: { value: 'Resume', matchMode: 'contains' } } })
     let texts = lenient.findAll('.g-treetable__row').map(row => row.text())

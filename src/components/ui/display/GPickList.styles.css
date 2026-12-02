@@ -1,54 +1,58 @@
 .g-picklist {
-  @apply flex items-stretch gap-3 text-sm text-gray-700;
+  @apply flex items-stretch gap-4 text-sm text-slate-700;
 }
 
-/* 面板 */
+/* 重排列 / 转移列：宽屏竖列，窄屏横排（对齐官方 p-picklist-controls） */
+.g-picklist__controls,
+.g-picklist__transfer {
+  @apply flex flex-col items-center justify-center gap-2;
+}
+
+/* 面板（Listbox 外观）：1px slate-300、6px 圆角、白底 */
 :deep(.g-picklist__pane) {
-  @apply flex flex-col flex-1 min-w-0 border border-gray-200 rounded-md bg-white overflow-hidden;
+  @apply flex flex-col flex-1 min-w-0 basis-1/2 border border-slate-300 rounded-md bg-white overflow-hidden;
 }
 
 :deep(.g-picklist__pane-header) {
-  @apply px-3 py-2 font-medium text-gray-700 bg-gray-50 border-b border-gray-200;
+  @apply px-3.5 pt-2 pb-0.5 text-base text-slate-700;
 }
 
 :deep(.g-picklist__pane-filter) {
-  @apply px-2 py-2 border-b border-gray-100;
+  @apply relative px-3.5 pb-2;
 }
 
 :deep(.g-picklist__filter-input) {
-  @apply w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500;
+  @apply w-full h-9 pl-2.5 pr-9 text-sm border border-slate-300 rounded-md bg-white;
+  @apply focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500;
 }
 
-:deep(.g-picklist__pane-body) {
-  @apply flex flex-1 min-h-0;
+:deep(.g-picklist__filter-icon) {
+  @apply absolute right-5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none;
 }
 
 :deep(.g-picklist__list) {
-  @apply flex-1 min-w-0 m-0 p-1 list-none overflow-y-auto focus:outline-none;
+  @apply flex flex-col gap-0.5 flex-1 min-w-0 m-0 p-1 list-none overflow-y-auto focus:outline-none;
 }
 
 :deep(.g-picklist__option) {
-  @apply flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer select-none;
+  @apply flex items-center gap-2 px-2.5 py-1 rounded text-sm text-slate-700 cursor-pointer select-none;
 }
 
-:deep(.g-picklist__option:hover) {
-  @apply bg-gray-50;
-}
-
+:deep(.g-picklist__option:hover),
 :deep(.g-picklist__option:focus) {
-  @apply outline-none ring-1 ring-blue-300;
+  @apply outline-none bg-slate-100 text-slate-900;
 }
 
 :deep(.g-picklist__option--striped) {
-  @apply bg-gray-50/60;
+  @apply bg-slate-50;
 }
 
 :deep(.g-picklist__option--selected) {
-  @apply bg-blue-100 text-blue-900;
+  @apply bg-blue-50 text-blue-700;
 }
 
 :deep(.g-picklist__option--selected:hover) {
-  @apply bg-blue-100;
+  @apply bg-blue-50 text-blue-700;
 }
 
 :deep(.g-picklist__option-label) {
@@ -56,28 +60,22 @@
 }
 
 :deep(.g-picklist__empty) {
-  @apply px-3 py-6 text-center text-gray-400;
+  @apply px-2.5 py-1 text-sm text-slate-700;
 }
 
-/* 控制按钮列 */
-:deep(.g-picklist__transfer),
-:deep(.g-picklist__pane-controls) {
-  @apply flex flex-col items-center justify-center gap-2 px-2;
+/* 控制按钮：官方 secondary 按钮 36x35、6px 圆角、slate-100 底 */
+.g-picklist__control-button {
+  @apply inline-flex items-center justify-center w-9 h-9 rounded-md bg-slate-100 text-slate-600;
+  @apply hover:bg-slate-200 transition-colors cursor-pointer;
+  @apply disabled:bg-slate-50 disabled:text-slate-300 disabled:cursor-not-allowed disabled:hover:bg-slate-50;
 }
 
-:deep(.g-picklist__pane-controls) {
-  @apply border-l border-gray-100;
-}
-
-:deep(.g-picklist__control-button) {
-  @apply inline-flex items-center justify-center w-8 h-8 rounded-full border border-gray-300 text-gray-500 bg-white hover:bg-gray-50 hover:text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white;
-}
-
-/* 响应式：窄屏纵向堆叠；断点由组件 matchMedia（responsive/breakpoint props）切换 --stacked */
+/* 响应式：窄屏纵向堆叠，控制区转横排；断点由组件 matchMedia（responsive/breakpoint props）切换 --stacked */
 .g-picklist--stacked {
   @apply flex-col;
 }
 
-.g-picklist--stacked :deep(.g-picklist__transfer) {
-  @apply flex-row py-2;
+.g-picklist--stacked .g-picklist__controls,
+.g-picklist--stacked .g-picklist__transfer {
+  @apply flex-row;
 }

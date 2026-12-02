@@ -4,9 +4,10 @@
 import type { PageEvent, PaginatorTemplateToken } from '../types'
 import { clampFirst, pageCountOf } from '../display/listUtils'
 
-// 与 PrimeVue 默认模板一致：页码链接 + 页码报告 + 每页条数下拉
+// 与 PrimeVue v5 默认模板一致：页码链接 + 每页条数下拉（默认不含页码报告，
+// 报告需在 template 中显式声明 CurrentPageReport）
 export const DEFAULT_PAGINATOR_TEMPLATE =
-  'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown'
+  'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown'
 
 const TOKENS: PaginatorTemplateToken[] = [
   'FirstPageLink',

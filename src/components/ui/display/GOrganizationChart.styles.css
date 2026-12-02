@@ -17,7 +17,7 @@
 /* 父节点 → 横线总线 的竖线 */
 :deep(.g-orgchart__children::before) {
   content: '';
-  @apply absolute left-1/2 top-0 border-l border-gray-300;
+  @apply absolute left-1/2 top-0 border-l border-slate-200;
   height: calc(var(--g-orgchart-gap-y) / 2);
 }
 
@@ -31,14 +31,14 @@
 :deep(.g-orgchart__item::before),
 :deep(.g-orgchart__item::after) {
   content: '';
-  @apply absolute top-0 border-t border-gray-300;
+  @apply absolute top-0 border-t border-slate-200;
   width: 50%;
   height: calc(var(--g-orgchart-gap-y) / 2);
 }
 
 :deep(.g-orgchart__item::before) {
   right: 50%;
-  @apply border-r border-gray-300;
+  @apply border-r border-slate-200;
 }
 
 :deep(.g-orgchart__item::after) {
@@ -64,9 +64,9 @@
   display: none;
 }
 
-/* 节点卡片 */
+/* 节点卡片：官方口径 10px×14px 内边距、6px 圆角、slate-200 描边、白底无阴影 */
 :deep(.g-orgchart__node) {
-  @apply relative inline-flex flex-col items-center gap-1 px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm;
+  @apply relative inline-flex flex-col items-center gap-1.5 px-3.5 py-2.5 rounded-md border border-slate-200 bg-white;
 }
 
 :deep(.g-orgchart__node--selectable) {
@@ -93,6 +93,7 @@
   @apply text-blue-900 font-medium;
 }
 
+/* 折叠钮：官方 24px 圆形，半叠于卡片底边 */
 :deep(.g-orgchart__toggler) {
-  @apply absolute -bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-300 bg-white text-gray-500 hover:text-gray-700;
+  @apply absolute -bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center justify-center w-6 h-6 rounded-full border border-slate-300 bg-white text-slate-500 hover:text-slate-700;
 }

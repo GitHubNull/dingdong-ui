@@ -2,6 +2,11 @@
   <tr
     class="g-treetable__row"
     :class="rowClasses"
+    :data-g-row-index="focusIndex ?? undefined"
+    :tabindex="focusIndex == null ? undefined : ctx.keyboard.tabindexFor(focusIndex)"
+    :aria-selected="ctx.props.selectionMode ? ctx.isSelected(flat.key) : undefined"
+    @focus="onFocus"
+    @keydown="onKeydown"
     @click="ctx.onRowClick($event, flat)"
     @dblclick="ctx.onRowDblClick($event, flat)"
     @contextmenu="ctx.onRowContextMenu($event, flat)"
@@ -72,8 +77,20 @@ import { resolveFieldValue } from './listUtils'
 import type { GColumnInstance } from './columnRegistry'
 
 const { t } = useI18n()
-const props = defineProps<{ flat: FlatTreeNode }>()
+const props = withDefaults(defineProps<{ flat: FlatTreeNode; focusIndex?: number | null }>(), {
+  focusIndex: null
+})
 const ctx = inject(G_TREE_TABLE_CONTEXT)!
+
+function onFocus(): void {
+  if (props.focusIndex == null) return
+  ctx.keyboard.onRowFocus(props.focusIndex)
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (props.focusIndex == null) return
+  ctx.keyboard.handleKeydown(event, props.focusIndex)
+}
 
 const expanded = computed(() => ctx.isExpanded(props.flat.key))
 const selected = computed(() => ctx.isSelected(props.flat.key))

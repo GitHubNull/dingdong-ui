@@ -19,9 +19,14 @@
             <RiArrowDownLine v-else-if="sortOrderOf(column) === -1" size="14" />
             <RiArrowUpDownLine v-else size="14" class="g-treetable__sort-icon--inactive" />
           </span>
+          <span
+            v-if="multiSortBadge(column) !== null"
+            class="g-treetable__sort-badge"
+            :aria-label="t('ui.treeTable.sortPriority', { index: multiSortBadge(column) })"
+          >{{ multiSortBadge(column) }}</span>
         </div>
         <span
-          v-if="ctx.resize.enabled.value && !column.props.selectionMode"
+          v-if="ctx.resize.enabled.value && !column.props.selectionMode && !column.props.frozen"
           class="g-treetable__resize-handle"
           :aria-label="t('ui.treeTable.resizeColumn')"
           @mousedown.stop="ctx.resize.onResizeStart($event, column, ctx.columnKey(column.props, column.uid))"
@@ -39,7 +44,9 @@
           />
           <input
             v-else
+            :id="filterIdBase + '-filter-' + column.uid"
             type="text"
+            name="g-treetable-filter"
             class="g-treetable__filter-input"
             :value="filterModelFor(column).value"
             :placeholder="t('ui.treeTable.filter')"
@@ -53,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, reactive } from 'vue'
+import { computed, inject, reactive, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RiArrowDownLine, RiArrowUpDownLine, RiArrowUpLine } from '@remixicon/vue'
 import ColumnSlot from './ColumnSlot'
@@ -63,6 +70,7 @@ import { cloneFilters, defaultMatchMode, isFilterMeta } from './dataTableFilter'
 
 const { t } = useI18n()
 const ctx = inject(G_TREE_TABLE_CONTEXT)!
+const filterIdBase = useId()
 
 const filterModels = reactive<Record<number, { value: any; matchMode: string }>>({})
 
@@ -84,6 +92,16 @@ function sortOrderOf(column: GColumnInstance): number | null {
     return meta?.order ?? null
   }
   return state.sortField === field ? state.sortOrder : null
+}
+
+function multiSortBadge(column: GColumnInstance): number | null {
+  if (ctx.props.sortMode !== 'multiple') return null
+  const field = sortFieldOf(column)
+  if (field === undefined) return null
+  const meta = ctx.sortState.value.multiSortMeta
+  if (!meta) return null
+  const index = meta.findIndex(m => m.field === field)
+  return index >= 0 ? index + 1 : null
 }
 
 function ariaSort(column: GColumnInstance): 'ascending' | 'descending' | undefined {

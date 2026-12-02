@@ -12,7 +12,7 @@
         v-bind="controlButtonProps(control.direction)"
         @click="onMove($event, control.direction)"
       >
-        <component :is="control.icon" size="16" />
+        <component :is="control.icon" size="18" />
       </button>
     </div>
     <div class="g-orderlist__container">
@@ -68,9 +68,9 @@ import { computed, ref, toRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   RiArrowDownDoubleLine,
-  RiArrowDownLine,
+  RiArrowDownSLine,
   RiArrowUpDoubleLine,
-  RiArrowUpLine
+  RiArrowUpSLine
 } from '@remixicon/vue'
 import type { ListReorderEvent, OrderListMoveDirection, OrderListProps } from '../types'
 import { useListSelection } from './composables/useListSelection'
@@ -173,9 +173,9 @@ const rootClasses = computed(() => [
 ])
 
 const controls: { direction: OrderListMoveDirection; icon: any; label: string }[] = [
-  { direction: 'up', icon: RiArrowUpLine, label: t('ui.orderList.moveUp') },
+  { direction: 'up', icon: RiArrowUpSLine, label: t('ui.orderList.moveUp') },
   { direction: 'top', icon: RiArrowUpDoubleLine, label: t('ui.orderList.moveTop') },
-  { direction: 'down', icon: RiArrowDownLine, label: t('ui.orderList.moveDown') },
+  { direction: 'down', icon: RiArrowDownSLine, label: t('ui.orderList.moveDown') },
   { direction: 'bottom', icon: RiArrowDownDoubleLine, label: t('ui.orderList.moveBottom') }
 ]
 

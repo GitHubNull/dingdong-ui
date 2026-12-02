@@ -39,8 +39,8 @@ afterEach(() => {
 })
 
 describe('GDataTable 列宽与重排', () => {
-  it('resizableColumns：拖拽手柄调整列宽并发 column-resize-end', async () => {
-    const wrapper = mountTable({ resizableColumns: true })
+  it('resizableColumns（expand 模式）：拖拽手柄调整列宽并发 column-resize-end', async () => {
+    const wrapper = mountTable({ resizableColumns: true, columnResizeMode: 'expand' })
     expect(wrapper.find('.g-datatable__table').classes()).toContain('g-datatable__table--resizable')
     const handles = wrapper.findAll('.g-datatable__resize-handle')
     expect(handles).toHaveLength(2)
@@ -352,5 +352,38 @@ describe('GDataTable W6 补齐：compareSelectionBy / selectAll / loadingIcon / 
     expect(heads[1].attributes('style')).toContain('left: 0px')
     // expander：行内展开按钮
     expect(wrapper.find('.g-datatable__row-toggler').exists()).toBe(true)
+  })
+})
+
+describe('GDataTable 冻结行与 flex 滚动', () => {
+  it('frozenRow 通过 body 插槽 scope 暴露', () => {
+    const scopes: any[] = []
+    const wrapper = mountTable({ frozenValue: [products[0]] }, () => [
+      h(GColumn, { field: 'name', header: 'Name' }, {
+        body: (scope: any) => {
+          scopes.push(scope)
+          return h('span', scope.data.name)
+        }
+      })
+    ])
+    expect(scopes[0].frozenRow).toBe(true)
+    expect(scopes[0].data).toEqual(products[0])
+    expect(scopes[1].frozenRow).toBe(false)
+    // 冻结行类名仍在
+    expect(wrapper.find('.g-datatable__row').classes()).toContain('g-datatable__row--frozen')
+  })
+
+  it('scrollHeight="flex" 输出 flex 类且不写 maxHeight', () => {
+    const wrapper = mountTable({ scrollable: true, scrollHeight: 'flex' })
+    expect(wrapper.classes()).toContain('g-datatable--flex')
+    const scroll = wrapper.find('.g-datatable__scroll')
+    expect((scroll.element as HTMLElement).style.maxHeight).toBe('')
+  })
+
+  it('数字高度仍写 maxHeight', () => {
+    const wrapper = mountTable({ scrollable: true, scrollHeight: '240px' })
+    expect(wrapper.classes()).not.toContain('g-datatable--flex')
+    const scroll = wrapper.find('.g-datatable__scroll')
+    expect((scroll.element as HTMLElement).style.maxHeight).toBe('240px')
   })
 })

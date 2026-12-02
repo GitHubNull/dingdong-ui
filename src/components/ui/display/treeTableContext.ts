@@ -13,6 +13,7 @@ import type {
 } from '../types'
 import type { GColumnInstance } from './columnRegistry'
 import type { UseDataTableResize } from './composables/useDataTableResize'
+import type { UseTreeTableKeyboard } from './composables/useTreeTableKeyboard'
 import type { FlatTreeNode } from './treeUtils'
 import type { SortState } from './dataTableSort'
 
@@ -33,6 +34,7 @@ export interface TreeTableContext {
   totalColspan: ComputedRef<number>
   totalRecordsComputed: ComputedRef<number>
   resize: UseDataTableResize
+  keyboard: UseTreeTableKeyboard
   onPage: (event: { first: number; rows: number }) => void
   onSort: (originalEvent: Event, field: string | ((data: any) => any)) => void
   updateFilters: (next: DataTableFilterMeta, originalEvent?: Event) => void

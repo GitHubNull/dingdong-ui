@@ -30,12 +30,18 @@ doc/
 │   ├── 反馈.md
 │   ├── 导航.md
 │   └── 图标.md
+├── 组件/                               # 面向 AI 的组件页：设计理念、官方节覆盖、差异与演示导航
+│   └── G*.md ×12                      # （API 详表仍以 参考/ 为单一事实源）
+├── llms.txt                            # AI 文档索引（组件/参考/教程/维护）
 └── handover/                           # 任务交接：规格 + 实现结果
     ├── README.md
     ├── layout-components/
     │   ├── HANDOVER.md
     │   └── RESULT-2026-11-29.md
-    └── primevue-parity/
+    ├── primevue-parity/
+    │   ├── HANDOVER.md
+    │   └── RESULT-2026-12-01.md
+    └── primevue-experience-parity/
         ├── HANDOVER.md
         └── RESULT-2026-12-01.md
 ```
@@ -89,10 +95,11 @@ doc/
 - 文档默认中文；命令、代码、类型名与 API 标识符保留英文。
 - 本项目为公开仓库：示例使用公开 URL 与占位数据，不粘贴真实凭证或内部业务信息。
 
-## 当前状态（2026-12-01）
+## 当前状态（2026-12-02）
 
 - 版本：`0.4.0`（npm 已发布，MIT，OIDC trusted publishing）。
 - 新布局组件 `GStack`、`GGrid`、`GPageLayout`、`GViewStack`、`GViewStackItem`、`GSpacer` 已随 `0.4.0` 发布到 npm；`0.3.1` 及更早版本不包含它们。
 - PrimeVue 复刻批次（`GDataTable`/`GTreeTable`/`GTree`/`GPickList`/`GOrganizationChart`/`GDataView`/`GSpeedDial`/`GInputTags`/`GPaginator`/`GVirtualScroller`/`GTimeline`/`GOrderList` 及配套 `GColumn`/`GColumnGroup`/`GRow`）已在源码完成，**尚未发布 npm**；规格见 [handover/primevue-parity/HANDOVER.md](handover/primevue-parity/HANDOVER.md)。
+- Showcase 官方演示对齐已完成：12 组件 163 条演示（162 官方节 1:1）、键盘导航 K1-K3、TreeTable `#paginatorcontainer`、`frozenRow` scope、`scrollHeight="flex"`；结果见 [handover/showcase-official-alignment/RESULT.md](handover/showcase-official-alignment/RESULT.md)。
 - 布局任务状态见 [handover/README.md](handover/README.md)，实现结果见 [RESULT-2026-11-29.md](handover/layout-components/RESULT-2026-11-29.md)。
 - 主项目迁移状态见 [与主项目的关系](项目定位/与主项目的关系.md)。

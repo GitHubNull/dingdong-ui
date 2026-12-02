@@ -2,9 +2,9 @@
   @apply flex items-center justify-center gap-1 flex-wrap text-sm text-gray-700;
 }
 
-/* 按钮 */
+/* 按钮：圆形无边框页码（对齐 PrimeVue v5 默认主题） */
 .g-paginator__button {
-  @apply min-w-8 h-8 px-1 flex items-center justify-center rounded border border-transparent;
+  @apply min-w-9 h-9 px-1 flex items-center justify-center rounded-full border border-transparent;
   @apply text-gray-600 bg-transparent hover:bg-gray-100;
   @apply transition-colors cursor-pointer;
   @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1;
@@ -15,11 +15,11 @@
 }
 
 .g-paginator__button--page {
-  @apply border-gray-200 bg-white;
+  @apply bg-transparent;
 }
 
 .g-paginator__button--active {
-  @apply bg-blue-600 border-blue-600 text-white;
+  @apply bg-blue-600 text-white;
   @apply hover:bg-blue-700 hover:text-white;
 }
 

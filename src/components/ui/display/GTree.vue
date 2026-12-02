@@ -1,6 +1,12 @@
 <template>
-  <div :class="rootClasses" :aria-label="ariaLabel" :aria-labelledby="ariaLabelledby">
+  <div ref="treeRootEl" :class="rootClasses" :aria-label="ariaLabel" :aria-labelledby="ariaLabelledby">
+    <div v-if="$slots.header" class="g-tree__header">
+      <slot name="header" />
+    </div>
     <div v-if="filter" class="g-tree__filter-container">
+      <slot name="filtericon">
+        <RiSearchLine class="g-tree__filter-icon" size="16" aria-hidden="true" />
+      </slot>
       <input
         v-model="filterValue"
         type="text"
@@ -35,18 +41,33 @@
       <RiLoader4Line v-else class="g-tree__loading-icon" size="24" />
       <span class="sr-only">{{ t('ui.tree.loading') }}</span>
     </div>
+    <div v-if="$slots.footer" class="g-tree__footer">
+      <slot name="footer" />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, provide, ref, toRef, useSlots } from 'vue'
+import { computed, nextTick, provide, ref, toRef, useSlots, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiLoader4Line } from '@remixicon/vue'
+import { RiLoader4Line, RiSearchLine } from '@remixicon/vue'
 import GTreeNode from './GTreeNode.vue'
 import { G_TREE_CONTEXT, resetTreeDragState, treeDragState, type TreeContext } from './treeContext'
+import { useTreeKeyboard } from './composables/useTreeKeyboard'
 import { useTreeState } from './composables/useTreeState'
-import { canDropNode, filterTree, hasCommonScope, moveNode, nodeKey, toggleCheckState, toggleExpanded, type DropPosition } from './treeUtils'
-import type { TreeNode, TreeNodeDropEvent, TreeSelectionKeys, TreeViewProps } from '../types'
+import {
+  canDropNode,
+  filterTree,
+  hasCommonScope,
+  moveNode,
+  nodeKey,
+  toggleCheckState,
+  toggleExpanded,
+  walkVisible,
+  type DropPosition,
+  type FlatTreeNode
+} from './treeUtils'
+import type { TreeNode, TreeNodeDropEvent, TreeExpandedKeys, TreeSelectionKeys, TreeViewProps } from '../types'
 
 const { t } = useI18n()
 const slots = useSlots()
@@ -73,7 +94,8 @@ const props = withDefaults(defineProps<TreeViewProps>(), {
   droppableScope: undefined,
   validateDrop: false,
   ariaLabel: undefined,
-  ariaLabelledby: undefined
+  ariaLabelledby: undefined,
+  keyboardNavigation: true
 })
 
 const emit = defineEmits<{
@@ -130,6 +152,19 @@ function toggleNode(event: Event, node: TreeNode, key: string): void {
   treeState.expanded.value = toggleExpanded(treeState.expanded.value, key)
   emit('update:expandedKeys', treeState.expanded.value)
   if (treeState.expanded.value[key]) emit('node-expand', node)
+  else emit('node-collapse', node)
+}
+
+/** 键盘 ←/→ 直接设置展开态（与 toggleNode 分离，事件负载保持官方口径） */
+function setExpanded(node: TreeNode, key: string, expanded: boolean): void {
+  const current = !!treeState.expanded.value[key]
+  if (current === expanded) return
+  const next: TreeExpandedKeys = { ...treeState.expanded.value }
+  if (expanded) next[key] = true
+  else delete next[key]
+  treeState.expanded.value = next
+  emit('update:expandedKeys', next)
+  if (expanded) emit('node-expand', node)
   else emit('node-collapse', node)
 }
 
@@ -196,6 +231,72 @@ function toggleCheckboxNode(node: TreeNode, key: string): void {
 function onCheckboxChange(_event: Event, node: TreeNode, key: string): void {
   toggleCheckboxNode(node, key)
 }
+
+// ---------- 键盘导航：可见节点展平 + 选择/折叠 ----------
+const visibleFlatNodes = computed<FlatTreeNode[]>(() => {
+  const nodes = displayNodes.value
+  if (!filtering.value) return walkVisible(nodes, treeState.expanded.value)
+  // 过滤结果整棵展开显示，键盘可见列表需与渲染一致
+  const expandAll: TreeExpandedKeys = {}
+  const visit = (list: TreeNode[], path: number[]): void => {
+    list.forEach((node, index) => {
+      const childPath = [...path, index]
+      if (node.children?.length) {
+        expandAll[nodeKey(node, childPath)] = true
+        visit(node.children, childPath)
+      }
+    })
+  }
+  visit(nodes, [])
+  return walkVisible(nodes, expandAll)
+})
+
+/** 键盘 Space/Enter 选择：与行点击同语义，但不发 node-click */
+function selectNodeByKeyboard(node: TreeNode, key: string): void {
+  if (props.selectionMode == null || node.selectable === false) return
+  if (props.selectionMode === 'checkbox') {
+    toggleCheckboxNode(node, key)
+    return
+  }
+  const selected = isSelected(key)
+  const next: TreeSelectionKeys = { ...treeState.selection.value }
+  if (props.selectionMode === 'single') {
+    if (selected) delete next[key]
+    else {
+      for (const existing of Object.keys(next)) delete next[existing]
+      next[key] = { checked: true, partialChecked: false }
+    }
+  } else if (selected) {
+    delete next[key]
+  } else {
+    next[key] = { checked: true, partialChecked: false }
+  }
+  treeState.setSelection(next)
+  if (selected) emit('node-unselect', node)
+  else emit('node-select', node)
+}
+
+const keyboard = useTreeKeyboard({
+  props,
+  visibleNodes: () => visibleFlatNodes.value,
+  isExpanded,
+  setExpanded,
+  toggleSelection: selectNodeByKeyboard
+})
+
+const treeRootEl = ref<HTMLElement | null>(null)
+watch(
+  () => keyboard.focusTick.value,
+  async () => {
+    await nextTick()
+    const key = keyboard.currentKey.value
+    if (!key) return
+    const el = Array.from(treeRootEl.value?.querySelectorAll<HTMLElement>('[data-g-tree-key]') ?? []).find(
+      item => item.dataset.gTreeKey === key
+    )
+    el?.focus()
+  }
+)
 
 function onFilterInput(event: Event): void {
   emit('filter', { originalEvent: event, filter: filterValue.value })
@@ -270,6 +371,7 @@ function onNodeDragLeave(node: TreeNode): void {
 const context: TreeContext = {
   props,
   slots,
+  keyboard,
   expandedKeys: treeState.expanded,
   selectionKeys: treeState.selection,
   filterValue,

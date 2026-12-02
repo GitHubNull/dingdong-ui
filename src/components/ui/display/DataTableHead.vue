@@ -22,6 +22,11 @@
               <RiArrowDownLine v-else-if="sortOrderOf(cell) === -1" size="14" />
               <RiArrowUpDownLine v-else size="14" class="g-datatable__sort-icon--inactive" />
             </span>
+            <span
+              v-if="multiSortBadge(cell) !== null"
+              class="g-datatable__sort-badge"
+              :aria-label="t('ui.dataTable.sortPriority', { index: multiSortBadge(cell) })"
+            >{{ multiSortBadge(cell) }}</span>
           </div>
         </th>
       </tr>
@@ -66,13 +71,18 @@
             <RiArrowDownLine v-else-if="sortOrderOf(column) === -1" size="14" />
             <RiArrowUpDownLine v-else size="14" class="g-datatable__sort-icon--inactive" />
           </span>
+          <span
+            v-if="multiSortBadge(column) !== null"
+            class="g-datatable__sort-badge"
+            :aria-label="t('ui.dataTable.sortPriority', { index: multiSortBadge(column) })"
+          >{{ multiSortBadge(column) }}</span>
           <DataTableFilterMenu
             v-if="ctx.props.filterDisplay === 'menu' && column.props.showFilterMenu !== false && filterFieldKey(column)"
             :column="column"
           />
         </div>
         <span
-          v-if="ctx.resize.enabled.value && !column.props.selectionMode && !column.props.expander && !column.props.rowReorder && !column.props.rowEditor"
+          v-if="ctx.resize.enabled.value && !column.props.selectionMode && !column.props.expander && !column.props.rowReorder && !column.props.rowEditor && !column.props.frozen"
           class="g-datatable__resize-handle"
           :aria-label="t('ui.dataTable.resizeColumn')"
           @mousedown.stop="ctx.resize.onResizeStart($event, column, ctx.columnKey(column.props, column.uid))"
@@ -91,7 +101,9 @@
           />
           <input
             v-else
+            :id="filterIdBase + '-filter-' + cell.uid"
             type="text"
+            name="g-datatable-filter"
             class="g-datatable__filter-input"
             :value="filterModelFor(cell).value"
             :placeholder="t('ui.dataTable.filter')"
@@ -106,7 +118,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, reactive } from 'vue'
+import { computed, inject, reactive, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RiArrowDownLine, RiArrowUpDownLine, RiArrowUpLine } from '@remixicon/vue'
 import ColumnSlot from './ColumnSlot'
@@ -117,6 +129,7 @@ import { cloneFilters, defaultMatchMode, isFilterMeta } from './dataTableFilter'
 
 const { t } = useI18n()
 const ctx = inject(G_DATA_TABLE_CONTEXT)!
+const filterIdBase = useId()
 
 // 每个列的筛选编辑模型（filterModel 语义：先改模型，filterCallback 提交）
 const filterModels = reactive<Record<number, { value: any; matchMode: string }>>({})
@@ -145,6 +158,16 @@ function sortOrderOf(column: GColumnInstance): number | null {
     return meta?.order ?? null
   }
   return state.sortField === field ? state.sortOrder : null
+}
+
+function multiSortBadge(column: GColumnInstance): number | null {
+  if (ctx.props.sortMode !== 'multiple') return null
+  const field = sortFieldOf(column)
+  if (field === undefined) return null
+  const meta = ctx.state.sortState.value.multiSortMeta
+  if (!meta) return null
+  const index = meta.findIndex(m => m.field === field)
+  return index >= 0 ? index + 1 : null
 }
 
 function ariaSort(column: GColumnInstance): 'ascending' | 'descending' | undefined {

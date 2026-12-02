@@ -47,8 +47,8 @@ describe('GPickList', () => {
     expect(wrapper.emitted('update:selection')?.[0]?.[0]).toEqual([[source[0]], []])
 
     const transferButtons = wrapper.findAll('.g-picklist__transfer .g-picklist__control-button')
-    // 顺序：全部到来源 / 到来源 / 到目标 / 全部到目标
-    await transferButtons[2].trigger('click')
+    // 顺序：到目标 / 全部到目标 / 到来源 / 全部到来源
+    await transferButtons[0].trigger('click')
     const update = wrapper.emitted('update:modelValue')?.[0]?.[0] as any[][]
     expect(update[0].map((i: any) => i.id)).toEqual([2, 3])
     expect(update[1].map((i: any) => i.id)).toEqual([4, 1])
@@ -60,7 +60,7 @@ describe('GPickList', () => {
   it('move-all-to-target 移动全部来源项', async () => {
     const wrapper = mountPickList()
     const transferButtons = wrapper.findAll('.g-picklist__transfer .g-picklist__control-button')
-    await transferButtons[3].trigger('click')
+    await transferButtons[1].trigger('click')
     const update = wrapper.emitted('update:modelValue')?.[0]?.[0] as any[][]
     expect(update[0]).toEqual([])
     expect(update[1].map((i: any) => i.id)).toEqual([4, 1, 2, 3])
@@ -72,7 +72,7 @@ describe('GPickList', () => {
     const targetOption = wrapper.findAll('.g-picklist__pane')[1].findAll('.g-picklist__option')[0]
     await targetOption.trigger('click')
     const transferButtons = wrapper.findAll('.g-picklist__transfer .g-picklist__control-button')
-    await transferButtons[1].trigger('click')
+    await transferButtons[2].trigger('click')
     const update = wrapper.emitted('update:modelValue')?.[0]?.[0] as any[][]
     expect(update[0].map((i: any) => i.id)).toEqual([1, 2, 3, 4])
     expect(update[1]).toEqual([])
@@ -83,7 +83,7 @@ describe('GPickList', () => {
     const wrapper = mountPickList()
     const panes = wrapper.findAll('.g-picklist__pane')
     await panes[0].findAll('.g-picklist__option')[1].trigger('click')
-    const controls = panes[0].findAll('.g-picklist__pane-controls .g-picklist__control-button')
+    const controls = wrapper.findAll('.g-picklist__controls--source .g-picklist__control-button')
     await controls[0].trigger('click')
     const update = wrapper.emitted('update:modelValue')?.[0]?.[0] as any[][]
     expect(update[0].map((i: any) => i.id)).toEqual([2, 1, 3])
@@ -93,10 +93,11 @@ describe('GPickList', () => {
   it('未选中时转移与重排按钮禁用', () => {
     const wrapper = mountPickList()
     const transferButtons = wrapper.findAll('.g-picklist__transfer .g-picklist__control-button')
-    expect(transferButtons[1].attributes('disabled')).toBeDefined()
+    expect(transferButtons[0].attributes('disabled')).toBeDefined()
+    expect(transferButtons[1].attributes('disabled')).toBeUndefined()
     expect(transferButtons[2].attributes('disabled')).toBeDefined()
     expect(transferButtons[3].attributes('disabled')).toBeUndefined()
-    const paneControls = wrapper.findAll('.g-picklist__pane')[0].findAll('.g-picklist__pane-controls .g-picklist__control-button')
+    const paneControls = wrapper.findAll('.g-picklist__controls--source .g-picklist__control-button')
     expect(paneControls[0].attributes('disabled')).toBeDefined()
   })
 
@@ -141,8 +142,7 @@ describe('GPickList', () => {
 
   it('showSourceControls=false 隐藏来源重排按钮', () => {
     const wrapper = mountPickList({ showSourceControls: false })
-    const panes = wrapper.findAll('.g-picklist__pane')
-    expect(panes[0].find('.g-picklist__pane-controls').exists()).toBe(false)
-    expect(panes[1].find('.g-picklist__pane-controls').exists()).toBe(true)
+    expect(wrapper.find('.g-picklist__controls--source').exists()).toBe(false)
+    expect(wrapper.find('.g-picklist__controls--target').exists()).toBe(true)
   })
 })

@@ -4,7 +4,14 @@
 
 <script setup lang="ts">
 import { inject, onUnmounted, useAttrs, useSlots } from 'vue'
-import { G_COLUMN_GROUP, G_COLUMN_REGISTRY, G_COLUMN_ROW, normalizeColumnProps, type GColumnInstance } from './columnRegistry'
+import {
+  G_COLUMN_GROUP,
+  G_COLUMN_REGISTRY,
+  G_COLUMN_ROW,
+  normalizeColumnProps,
+  stabilizeColumnAttrs,
+  type GColumnInstance
+} from './columnRegistry'
 import type { ColumnProps } from '../types'
 
 // 不用 defineProps：Boolean 断言会把未传入的可选布尔 prop 变成 false，
@@ -20,7 +27,8 @@ const rowUid = inject(G_COLUMN_ROW, undefined)
 
 let instance: GColumnInstance | null = null
 if (registry) {
-  instance = registry.registerColumn(normalizeColumnProps(attrs as Readonly<ColumnProps>), slots, groupUid, rowUid)
+  const stableProps = stabilizeColumnAttrs(attrs as Record<string, unknown>)
+  instance = registry.registerColumn(normalizeColumnProps(stableProps as Readonly<ColumnProps>), slots, groupUid, rowUid)
 } else {
   // eslint-disable-next-line no-console
   console.warn('[dingdong-ui] GColumn 必须作为 GDataTable / GTreeTable 的子组件使用')

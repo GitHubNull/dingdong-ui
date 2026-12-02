@@ -1,0 +1,38 @@
+# dingdong-ui
+
+> Vue 3 + TypeScript + Tailwind CSS 源码发布组件库（npm: dingdong-ui）。本文档索引面向 AI 编程代理：每个组件一页，含设计决策、特性示例、无障碍与 API。
+
+## 组件（PrimeVue v5 复刻系列）
+
+- [GDataTable](组件/GDataTable.md): 数据表格——排序/筛选/选择/编辑/分组/冻结/导出/状态持久化/虚拟滚动/行键盘导航/flex 滚动，配套 GColumn/GColumnGroup/GRow
+- [GTree](组件/GTree.md): 树——三模式选择级联、过滤、懒加载、拖拽排序、节点键盘导航
+- [GTreeTable](组件/GTreeTable.md): 树表格——树形数据 + 列注册表，复选级联/排序/过滤/冻结列/行键盘导航/分页容器插槽/flex 滚动
+- [GPickList](组件/GPickList.md): 穿梭框——双面板转移、面板内排序、双过滤、响应式堆叠
+- [GOrderList](组件/GOrderList.md): 排序列表——上下/顶底移动、过滤、响应式堆叠
+- [GDataView](组件/GDataView.md): 数据视图——list/grid 布局切换、分页、排序
+- [GOrganizationChart](组件/GOrganizationChart.md): 组织架构图——折叠、三模式选择、连接线
+- [GPaginator](组件/GPaginator.md): 分页器——模板 token 编排、页码报告、每页条数、跳页
+- [GTimeline](组件/GTimeline.md): 时间线——垂直/水平、对齐组合、自定义 marker
+- [GSpeedDial](组件/GSpeedDial.md): 悬浮操作按钮——8 方向 × 4 展开类型、遮罩、tooltip
+- [GInputTags](组件/GInputTags.md): 标签输入——分隔符/粘贴拆分、上限、typeahead 建议
+- [GVirtualScroller](组件/GVirtualScroller.md): 虚拟滚动器——垂直/水平/网格、懒加载
+
+## 参考（按分包聚合的 API 手册）
+
+- [参考索引](参考/README.md)
+- [数据表格](参考/数据表格.md): GDataTable/GColumn/GColumnGroup/GTreeTable
+- [树与列表](参考/树与列表.md): GTree/GOrganizationChart/GPickList/GOrderList/GVirtualScroller/GTimeline/GDataView
+- [导航](参考/导航.md): GPaginator/GPagination 等
+- [反馈](参考/反馈.md): GSpeedDial 等
+- [表单](参考/表单.md): GInputTags 等
+- [基础](参考/基础.md): GSelect/GButton 等
+
+## 使用教程
+
+- [使用教程索引](使用教程/README.md)
+- [AI 接入速查](使用教程/AI/L1-接入速查.md)
+
+## 开发维护
+
+- [文档地图](README.md)
+- [AI 上下文与约束](开发维护/AI/L1-上下文与约束.md)

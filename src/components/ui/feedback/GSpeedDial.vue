@@ -51,7 +51,7 @@
           :href="item.url"
           :target="item.target"
           class="g-speeddial__item"
-          :class="{ 'g-speeddial__item--disabled': item.disabled, 'g-speeddial__item--label-left': labelLeft(index) }"
+          :class="{ 'g-speeddial__item--disabled': item.disabled }"
           role="menuitem"
           :style="itemStyle(index)"
           :aria-label="item.label"
@@ -60,14 +60,12 @@
         >
           <slot name="item" :item="item" :index="index">
             <component :is="resolveItemIcon(item.icon)" v-if="resolveItemIcon(item.icon)" size="18" />
-            <span v-if="item.label" class="g-speeddial__item-label">{{ item.label }}</span>
           </slot>
         </a>
         <button
           v-else
           type="button"
           class="g-speeddial__item"
-          :class="{ 'g-speeddial__item--label-left': labelLeft(index) }"
           role="menuitem"
           :disabled="item.disabled"
           :style="itemStyle(index)"
@@ -78,7 +76,6 @@
         >
           <slot name="item" :item="item" :index="index">
             <component :is="resolveItemIcon(item.icon)" v-if="resolveItemIcon(item.icon)" size="18" />
-            <span v-if="item.label" class="g-speeddial__item-label">{{ item.label }}</span>
           </slot>
         </button>
       </li>
@@ -96,8 +93,7 @@ import {
   calculatePointStyle,
   calculateTransitionDelay,
   directionFlex,
-  isLinearType,
-  pointOffset
+  isLinearType
 } from './speedDialUtils'
 import type { SpeedDialItem, SpeedDialProps } from '../types'
 
@@ -217,14 +213,6 @@ function itemStyle(index: number): Record<string, string> {
     ...calculatePointStyle(index, itemCount.value, props.type ?? 'linear', props.direction ?? 'up', props.radius ?? 0),
     transitionDelay: delay
   }
-}
-
-/** 径向落点在按钮左侧时标签翻到左侧，避免压住主按钮/相邻项；水平线性标签由 CSS 挂到 item 下方 */
-function labelLeft(index: number): boolean {
-  if (isLinear.value) return false
-  const offset = pointOffset(index, itemCount.value, props.type ?? 'linear', props.direction ?? 'up', props.radius ?? 0)
-  // 阈值吸收 cos(3π/2) 一类的浮点尾数，正上/正下方落点不翻转
-  return (offset?.dx ?? 0) < -1e-9
 }
 
 // ---------- 图标 ----------

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { h } from 'vue'
+import { h, nextTick } from 'vue'
 
 import GColumn from '@/components/ui/display/GColumn.vue'
 import GColumnGroup from '@/components/ui/display/GColumnGroup.vue'
@@ -87,6 +87,17 @@ describe('GDataTable 核心', () => {
       { field: 'name', order: 1 },
       { field: 'price', order: 1 }
     ])
+  })
+
+  it('多列排序渲染优先级徽标（对齐 PrimeVue Badge）', async () => {
+    const wrapper = mountTable({ sortMode: 'multiple' })
+    const headers = wrapper.findAll('.g-datatable__header-cell')
+    await headers[0].trigger('click')
+    await headers[1].trigger('click')
+    await nextTick()
+    const badges = wrapper.findAll('.g-datatable__sort-badge')
+    expect(badges.map(badge => badge.text())).toEqual(['1', '2'])
+    expect(badges[0].attributes('aria-label')).toBe('排序优先级 1')
   })
 
   it('行选择 single：点击行发出 row-select 与 update:selection', async () => {
@@ -202,7 +213,7 @@ describe('GDataTable 核心', () => {
   })
 
   it('行式筛选输入过滤数据', async () => {
-    const wrapper = mountTable({ filters: {} })
+    const wrapper = mountTable({ filters: {}, filterDisplay: 'row' })
     const input = wrapper.find('.g-datatable__filter-input')
     await input.setValue('shirt')
     const filters = wrapper.emitted('update:filters')?.[0]?.[0] as any
@@ -246,5 +257,37 @@ describe('GDataTable 核心', () => {
     await row.trigger('dblclick')
     expect(wrapper.emitted('row-click')?.[0]?.[0]).toMatchObject({ data: products[2], index: 2 })
     expect(wrapper.emitted('row-dblclick')?.[0]?.[0]).toMatchObject({ data: products[2] })
+  })
+
+  it('resizableColumns 默认 fit：渲染手柄、发 column-resize-end、不动表宽', async () => {
+    const wrapper = mountTable({ resizableColumns: true })
+    const handles = wrapper.findAll('.g-datatable__resize-handle')
+    expect(handles).toHaveLength(2)
+    await handles[0].trigger('mousedown', { clientX: 0 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 30 }))
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 30 }))
+    await nextTick()
+    const event = wrapper.emitted('column-resize-end')?.[0]?.[0] as any
+    expect(event.delta).toBe(30)
+    expect(event.column.field).toBe('name')
+    expect(wrapper.find('.g-datatable__table').attributes('style') ?? '').not.toContain('calc(')
+  })
+
+  it('columnResizeMode="expand"：表宽随拖拽增量伸缩', async () => {
+    const wrapper = mountTable({ resizableColumns: true, columnResizeMode: 'expand' })
+    const handle = wrapper.findAll('.g-datatable__resize-handle')[0]
+    await handle.trigger('mousedown', { clientX: 0 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 30 }))
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 30 }))
+    await nextTick()
+    expect(wrapper.find('.g-datatable__table').attributes('style') ?? '').toContain('calc(100% + 40px)')
+  })
+
+  it('冻结列不渲染拖拽手柄', () => {
+    const wrapper = mountTable({ resizableColumns: true }, () => [
+      h(GColumn, { field: 'name', header: 'Name', frozen: true }),
+      h(GColumn, { field: 'price', header: 'Price' })
+    ])
+    expect(wrapper.findAll('.g-datatable__resize-handle')).toHaveLength(1)
   })
 })

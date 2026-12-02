@@ -144,6 +144,7 @@
       "collapseRow": "Collapse row",
       "sortAscending": "Sort ascending",
       "sortDescending": "Sort descending",
+      "sortPriority": "Sort priority {index}",
       "resizeColumn": "Drag to resize column",
       "reorderRow": "Drag to reorder row",
       "rowEditor": "Row editor",
@@ -206,6 +207,7 @@
       "collapse": "Collapse node",
       "filter": "Filter",
       "filterBy": "Filter by {field}",
+      "sortPriority": "Sort priority {index}",
       "selectRow": "Select row",
       "resizeColumn": "Resize column"
     },

@@ -8,6 +8,7 @@
         :class="checkboxClasses"
         :checked="modelValue"
         :disabled="disabled"
+        :aria-checked="indeterminate ? 'mixed' : undefined"
         @change="handleChange"
         @focus="handleFocus"
         @blur="handleBlur"
@@ -26,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 
 interface Props {
   modelValue?: boolean
@@ -35,13 +36,15 @@ interface Props {
   error?: string
   size?: 'small' | 'medium' | 'large'
   variant?: 'default' | 'primary' | 'success' | 'warning' | 'danger'
+  indeterminate?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   modelValue: false,
   disabled: false,
   size: 'medium',
-  variant: 'primary'
+  variant: 'primary',
+  indeterminate: false
 })
 
 const emit = defineEmits<{
@@ -53,6 +56,17 @@ const emit = defineEmits<{
 
 const checkboxRef = ref<HTMLInputElement>()
 const checkboxId = computed(() => `g-checkbox-${Math.random().toString(36).substr(2, 9)}`)
+
+// 原生 indeterminate 只能经 DOM 属性设置
+watch(
+  () => props.indeterminate,
+  value => {
+    if (checkboxRef.value) checkboxRef.value.indeterminate = value
+  }
+)
+onMounted(() => {
+  if (checkboxRef.value) checkboxRef.value.indeterminate = props.indeterminate
+})
 
 const labelClasses = computed(() => {
   const baseClasses = ['flex', 'items-start', 'gap-2', 'cursor-pointer']
@@ -75,17 +89,18 @@ const checkboxClasses = computed(() => {
   }
   
   // Variant classes
+  // 原生 checkbox 的选中色只能通过 accent-color 生效，text-* 对原生控件无效
   const variantClasses = {
-    default: ['border-gray-300', 'text-gray-600', 'focus:ring-gray-500'],
-    primary: ['border-gray-300', 'text-primary-600', 'focus:ring-primary-500'],
-    success: ['border-gray-300', 'text-success-600', 'focus:ring-success-500'],
-    warning: ['border-gray-300', 'text-warning-600', 'focus:ring-warning-500'],
-    danger: ['border-gray-300', 'text-danger-600', 'focus:ring-danger-500']
+    default: ['border-gray-300', 'accent-gray-600', 'focus:ring-gray-500'],
+    primary: ['border-gray-300', 'accent-primary-600', 'focus:ring-primary-500'],
+    success: ['border-gray-300', 'accent-success-600', 'focus:ring-success-500'],
+    warning: ['border-gray-300', 'accent-warning-600', 'focus:ring-warning-500'],
+    danger: ['border-gray-300', 'accent-danger-600', 'focus:ring-danger-500']
   }
   
   // Error state
   if (props.error) {
-    baseClasses.push('border-danger-500', 'focus:ring-danger-500')
+    baseClasses.push('border-danger-500', 'accent-danger-500', 'focus:ring-danger-500')
   } else {
     baseClasses.push(...variantClasses[props.variant])
   }

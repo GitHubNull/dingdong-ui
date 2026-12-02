@@ -3,6 +3,11 @@
     class="g-datatable__row"
     :class="rowClasses"
     :style="rowStyle"
+    :data-g-row-index="focusIndex ?? undefined"
+    :tabindex="focusIndex == null ? undefined : ctx.keyboard.tabindexFor(focusIndex)"
+    :aria-selected="ctx.props.selectionMode ? ctx.selectionApi.isSelected(flatRow.row) : undefined"
+    @focus="onRowFocus"
+    @keydown="onRowKeydown"
     @click="ctx.handleRowClick($event, flatRow.row, flatRow.dataIndex)"
     @dblclick="ctx.handleRowDblClick($event, flatRow.row, flatRow.dataIndex)"
     @contextmenu="ctx.handleRowContextMenu($event, flatRow.row, flatRow.dataIndex)"
@@ -121,8 +126,19 @@ import { resolveFieldValue } from './listUtils'
 import type { ColumnProps } from '../types'
 
 const { t } = useI18n()
-const props = withDefaults(defineProps<{ flatRow: FlatRow; frozen?: boolean }>(), { frozen: false })
+const props = withDefaults(
+  defineProps<{ flatRow: FlatRow; frozen?: boolean; focusIndex?: number | null }>(),
+  { frozen: false, focusIndex: null }
+)
 const ctx = inject(G_DATA_TABLE_CONTEXT)!
+
+function onRowFocus(): void {
+  if (props.focusIndex != null) ctx.keyboard.onRowFocus(props.focusIndex)
+}
+
+function onRowKeydown(event: KeyboardEvent): void {
+  if (props.focusIndex != null) ctx.keyboard.handleKeydown(event, props.focusIndex)
+}
 
 const isExpanded = computed(() => ctx.state.isRowExpanded(props.flatRow.row, props.flatRow.dataIndex))
 const isRowEditing = computed(
@@ -244,7 +260,8 @@ function bodyScope(column: ColumnProps) {
     index: props.flatRow.dataIndex,
     rowIndex: props.flatRow.index,
     expanded: isExpanded.value,
-    selected: ctx.selectionApi.isSelected(props.flatRow.row)
+    selected: ctx.selectionApi.isSelected(props.flatRow.row),
+    frozenRow: props.frozen
   }
 }
 

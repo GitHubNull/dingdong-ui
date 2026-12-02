@@ -3,10 +3,12 @@
  */
 import { reactive, type InjectionKey, type Ref, type Slots } from 'vue'
 import type { TreeExpandedKeys, TreeNode, TreeSelectionKeys, TreeViewProps } from '../types'
+import type { UseTreeKeyboard } from './composables/useTreeKeyboard'
 
 export interface TreeContext {
   props: TreeViewProps
   slots: Slots
+  keyboard: UseTreeKeyboard
   expandedKeys: Ref<TreeExpandedKeys>
   selectionKeys: Ref<TreeSelectionKeys>
   filterValue: Ref<string>

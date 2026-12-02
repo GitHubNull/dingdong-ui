@@ -1,5 +1,5 @@
 <template>
-  <tbody class="g-datatable__tbody">
+  <tbody ref="tbodyEl" class="g-datatable__tbody">
     <!-- 冻结行 -->
     <DataTableRow
       v-for="(row, index) in ctx.props.frozenValue ?? []"
@@ -11,7 +11,11 @@
       <td :colspan="ctx.totalColspan.value" :style="{ height: `${virtualRange.paddingStart}px` }" />
     </tr>
     <template v-for="flatRow in visibleFlatRows" :key="keyFor(flatRow)">
-      <DataTableRow v-if="flatRow.type === 'data'" :flat-row="flatRow" />
+      <DataTableRow
+        v-if="flatRow.type === 'data'"
+        :flat-row="flatRow"
+        :focus-index="ctx.keyboard.focusIndexFor(flatRow)"
+      />
       <tr v-else-if="flatRow.type === 'expansion'" class="g-datatable__expansion-row">
         <td :colspan="ctx.totalColspan.value">
           <ColumnSlot
@@ -64,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RiArrowDownSLine, RiArrowRightSLine } from '@remixicon/vue'
 import ColumnSlot from './ColumnSlot'
@@ -79,6 +83,19 @@ const ctx = inject(G_DATA_TABLE_CONTEXT)!
 
 const groupFieldName = computed(() =>
   typeof ctx.props.groupRowsBy === 'string' ? ctx.props.groupRowsBy : undefined
+)
+
+// ---------- 键盘导航：聚焦目标行（仅在键盘驱动移动时执行，鼠标点击不抢焦点） ----------
+const tbodyEl = ref<HTMLElement | null>(null)
+watch(
+  () => ctx.keyboard.focusTick.value,
+  async () => {
+    await nextTick()
+    const index = ctx.keyboard.focusedIndex.value
+    tbodyEl.value
+      ?.querySelector<HTMLElement>(`[data-g-row-index="${index}"]`)
+      ?.focus()
+  }
 )
 
 // ---------- 虚拟滚动（固定行高 + 上下 spacer，保留表格语义） ----------

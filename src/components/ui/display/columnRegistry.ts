@@ -3,7 +3,7 @@
  * GColumn 不渲染自有 DOM，仅登记 props 与 slots；表格按注册顺序渲染表头/表体/表尾。
  * GColumnGroup > GRow > GColumn 定义多级表头/表尾单元格；组外 GColumn 是表体列。
  */
-import { shallowRef, ref, type InjectionKey, type Ref, type ShallowRef, type Slots } from 'vue'
+import { shallowReactive, shallowRef, ref, watchEffect, type InjectionKey, type Ref, type ShallowRef, type Slots } from 'vue'
 import type { ColumnGroupType, ColumnProps } from '../types'
 
 export interface GColumnInstance {
@@ -84,6 +84,48 @@ export function normalizeColumnProps(props: Readonly<ColumnProps>): Readonly<Col
       return value === '' && typeof key === 'string' && G_COLUMN_BOOLEAN_PROPS.has(key) ? true : value
     }
   }) as Readonly<ColumnProps>
+}
+
+function valueEquals(a: unknown, b: unknown, depth = 0): boolean {
+  if (Object.is(a, b)) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false
+  if (depth >= 6) return false
+  const aArray = Array.isArray(a)
+  if (aArray !== Array.isArray(b)) return false
+  if (aArray) {
+    const left = a as unknown[]
+    const right = b as unknown[]
+    return left.length === right.length && left.every((item, index) => valueEquals(item, right[index], depth + 1))
+  }
+  const leftKeys = Object.keys(a as Record<string, unknown>)
+  const rightKeys = Object.keys(b as Record<string, unknown>)
+  return (
+    leftKeys.length === rightKeys.length &&
+    leftKeys.every(
+      key =>
+        Object.prototype.hasOwnProperty.call(b, key) &&
+        valueEquals((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], depth + 1)
+    )
+  )
+}
+
+/**
+ * 列属性稳定层：动态 :style / :class 等内联对象每次渲染都是新引用。
+ * 表格渲染会追踪这些属性、重渲染槽内容又会生成新对象，若直接注册原始 attrs，
+ * 两者会互相触发形成无限刷新（Vue: Maximum recursive updates exceeded）。
+ * 这里用浅响应式副本吸收「语义相等」的更新，仅在内容真正变化时才触发下游。
+ */
+export function stabilizeColumnAttrs(attrs: Record<string, unknown>): Record<string, unknown> {
+  const stable = shallowReactive<Record<string, unknown>>({ ...attrs })
+  watchEffect(() => {
+    for (const key of Object.keys(attrs)) {
+      if (!valueEquals(stable[key], attrs[key])) stable[key] = attrs[key]
+    }
+    for (const key of Object.keys(stable)) {
+      if (!(key in attrs)) delete stable[key]
+    }
+  })
+  return stable
 }
 
 export function createColumnRegistry(): GColumnRegistry {

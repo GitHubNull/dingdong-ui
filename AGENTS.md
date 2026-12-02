@@ -16,6 +16,7 @@
 - `src/`：组件库源码（组件、类型、样式、i18n）；唯一随 npm 发布的内容。
 - `test/`：测试源码，按分包语义化目录存放（`basic/`、`display/`、`feedback/`、`form/`、`icon/`、`layout/`、`navigation/`、`i18n/`）；组件示例、用法讲解、功能演示源码放 `test/examples/<域>/`。
 - `script/`：测试、编译、打包等辅助脚本。
+- `showcase/`：组件展示站（Vite 应用，展示/测试/教程三用）；不进 npm 产物；示例经注册表驱动。
 - `tmp/`：临时文件、临时截图、临时 demo、日志；已被 `.gitignore` 忽略，禁止提交。
 
 ## 必读顺序
@@ -51,7 +52,7 @@ pnpm test
 pnpm pack --pack-destination tmp
 ```
 
-基线（2026-12-01，`0.4.0` + PrimeVue 复刻批次未发布）：`type-check` 零错误；40 个 spec 文件（位于 `test/`）、365 个用例全绿；pack 成功；`pnpm-lock.yaml` 无变化。happy-dom 不计算真实布局，响应式结论必须用真实浏览器验收（Chrome DevTools MCP 隔离实例；375px 用 viewport emulate）。
+基线（2026-12-02，`0.4.0` + PrimeVue 复刻/体验对齐/官方演示对齐批次未发布）：`type-check` 零错误；45 个 spec 文件（位于 `test/`）、407 个用例全绿；pack 成功且产物零 showcase/doc/test 泄漏；`pnpm-lock.yaml` 无变化；`showcase`（Vite，12 个复刻组件页 163 条演示）构建通过。happy-dom 不计算真实布局，响应式结论必须用真实浏览器验收（Chrome DevTools MCP 隔离实例；375px 用 viewport emulate）。
 
 ## 完成定义
 

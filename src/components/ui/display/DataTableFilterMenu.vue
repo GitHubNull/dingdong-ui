@@ -44,8 +44,10 @@
           <option v-for="option in matchModeOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
         <input
+          :id="filterMenuIdBase + '-rule-' + index"
           v-model="constraint.value"
           :type="inputType"
+          name="g-datatable-filter-menu"
           class="g-datatable__filter-input"
           :aria-label="t('ui.dataTable.value')"
           @keyup.enter="apply"
@@ -82,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, reactive, ref, inject, watch } from 'vue'
+import { computed, onUnmounted, reactive, ref, inject, watch, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RiAddLine, RiDeleteBinLine, RiFilter3Line } from '@remixicon/vue'
 import { G_DATA_TABLE_CONTEXT } from './dataTableContext'
@@ -93,6 +95,7 @@ import type { FilterConstraint, FilterOperator } from '../types'
 const { t } = useI18n()
 const props = defineProps<{ column: GColumnInstance }>()
 const ctx = inject(G_DATA_TABLE_CONTEXT)!
+const filterMenuIdBase = useId()
 
 const rootEl = ref<HTMLElement | null>(null)
 const open = ref(false)

@@ -115,36 +115,24 @@ describe('GSpeedDial', () => {
     expect(items[2].attributes('style')).toContain('transition-delay: 80ms')
   })
 
-  it('落点在按钮左侧的项带 --label-left 修饰（标签翻到左侧防遮挡）', () => {
+  it('官方口径：菜单项仅渲染图标，标签走 aria-label 与 tooltip', () => {
     const fourItems = [
       { label: 'A', icon: 'pencil-line' },
-      { label: 'B', icon: 'pencil-line' },
-      { label: 'C', icon: 'pencil-line' },
+      { label: 'B', icon: 'pencil-line', url: 'https://example.com' },
+      { label: 'C', icon: 'pencil-line', disabled: true },
       { label: 'D', icon: 'pencil-line' }
     ]
-    // circle 4 项：0°(右) 90°(下) 180°(左) 270°(上) → 仅 180° 项 dx<0
-    const circle = mountDial({ model: fourItems, type: 'circle', direction: 'up', radius: 80, visible: true })
-    const circleItems = circle.findAll('.g-speeddial__item')
-    expect(circleItems[0].classes()).not.toContain('g-speeddial__item--label-left')
-    expect(circleItems[1].classes()).not.toContain('g-speeddial__item--label-left')
-    expect(circleItems[2].classes()).toContain('g-speeddial__item--label-left')
-    expect(circleItems[3].classes()).not.toContain('g-speeddial__item--label-left')
-    // 线性菜单不加 --label-left（水平线性标签由 CSS 挂到 item 下方）
-    const left = mountDial({ direction: 'left', visible: true })
-    for (const item of left.findAll('.g-speeddial__item')) {
-      expect(item.classes()).not.toContain('g-speeddial__item--label-left')
-    }
-    const right = mountDial({ direction: 'right', visible: true })
-    for (const item of right.findAll('.g-speeddial__item')) {
-      expect(item.classes()).not.toContain('g-speeddial__item--label-left')
-    }
-    // quarter-circle up-left：θ=0°/30°/60° 三项 dx<0 翻左，θ=90° 正上方项不翻
-    const quarter = mountDial({ model: fourItems, type: 'quarter-circle', direction: 'up-left', radius: 80, visible: true })
-    const quarterItems = quarter.findAll('.g-speeddial__item')
-    expect(quarterItems[0].classes()).toContain('g-speeddial__item--label-left')
-    expect(quarterItems[1].classes()).toContain('g-speeddial__item--label-left')
-    expect(quarterItems[2].classes()).toContain('g-speeddial__item--label-left')
-    expect(quarterItems[3].classes()).not.toContain('g-speeddial__item--label-left')
+    const wrapper = mountDial({ model: fourItems, type: 'circle', direction: 'up', radius: 80, visible: true, tooltipOptions: {} })
+    const items = wrapper.findAll('.g-speeddial__item')
+    expect(items).toHaveLength(4)
+    // 不渲染内联文字标签（对齐 PrimeVue：label 只用于无障碍与 tooltip）
+    expect(wrapper.find('.g-speeddial__item-label').exists()).toBe(false)
+    expect(items[0].attributes('aria-label')).toBe('A')
+    expect(items[1].attributes('aria-label')).toBe('B')
+    expect(items[0].attributes('title')).toBe('A')
+    // url 项渲染 <a>，其余为 <button>，disabled 项禁用
+    expect(items[1].element.tagName).toBe('A')
+    expect(items[2].attributes('disabled')).toBeDefined()
   })
 
   it('Esc 关闭并还原焦点到主按钮', async () => {

@@ -111,27 +111,6 @@
   @apply opacity-40 cursor-not-allowed;
 }
 
-.g-speeddial__item-label {
-  /* 纯展示：向左/向右排布时标签会几何覆盖相邻项，不得拦截点击（按钮自带 aria-label） */
-  pointer-events: none;
-  @apply absolute whitespace-nowrap text-xs text-gray-600 bg-white rounded px-1.5 py-0.5 shadow -z-10;
-  left: calc(100% + 0.5rem);
-}
-
-.g-speeddial__item--label-left .g-speeddial__item-label {
-  left: auto;
-  right: calc(100% + 0.5rem);
-}
-
-/* 水平线性菜单：item 沿水平排布，侧挂标签会压住相邻项，改挂 item 正下方居中 */
-.g-speeddial--linear.g-speeddial--left .g-speeddial__item-label,
-.g-speeddial--linear.g-speeddial--right .g-speeddial__item-label {
-  left: 50%;
-  right: auto;
-  top: calc(100% + 0.25rem);
-  transform: translateX(-50%);
-}
-
 .g-speeddial__separator {
   @apply w-6 border-t border-gray-300 my-1;
 }

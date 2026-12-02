@@ -170,6 +170,8 @@ export interface DataTableProps {
   filterInputProps?: Record<string, any>
   filterButtonProps?: Record<string, any>
   editButtonProps?: Record<string, any>
+  /** 行键盘导航（↑/↓/Home/End/PageUp/PageDown/Space/Enter/Shift 区间）；虚拟滚动时自动禁用 */
+  keyboardNavigation?: boolean
 }
 
 export interface SortEvent {

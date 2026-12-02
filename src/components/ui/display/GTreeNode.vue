@@ -1,5 +1,14 @@
 <template>
-  <li class="g-tree__node" role="treeitem" :aria-expanded="hasChildren ? expanded : undefined" :aria-selected="selected">
+  <li
+    class="g-tree__node"
+    role="treeitem"
+    :aria-expanded="expandable ? expanded : undefined"
+    :aria-selected="selected"
+    :data-g-tree-key="key"
+    :tabindex="ctx.keyboard.tabindexForKey(key)"
+    @keydown="onKeydown"
+    @focus="onFocus"
+  >
     <div v-if="prevDropActive" class="g-tree__drop-point" aria-hidden="true" />
     <div
       class="g-tree__node-content"
@@ -18,14 +27,15 @@
       @dragend="onDragEnd"
     >
       <button
-        v-if="hasChildren"
+        v-if="expandable"
         type="button"
         class="g-tree__toggler"
         :aria-label="expanded ? t('ui.tree.collapse') : t('ui.tree.expand')"
         tabindex="-1"
         @click.stop="ctx.toggleNode($event, node, key)"
       >
-        <RiLoader4Line v-if="node.loading && ctx.props.loadingMode === 'icon'" class="g-tree__toggler-spinner" size="14" />
+        <ColumnSlot v-if="ctx.slots.nodetoggleicon" :slot="ctx.slots.nodetoggleicon" :scope="{ node, expanded }" />
+        <RiLoader4Line v-else-if="node.loading && ctx.props.loadingMode === 'icon'" class="g-tree__toggler-spinner" size="14" />
         <RiArrowDownSLine v-else-if="expanded" size="14" />
         <RiArrowRightSLine v-else size="14" />
       </button>
@@ -44,7 +54,8 @@
       <span class="g-tree__node-body">
         <ColumnSlot v-if="nodeSlot" :slot="nodeSlot" :scope="slotScope" />
         <template v-else>
-          <component :is="iconComponent" v-if="iconComponent" class="g-tree__node-icon" size="14" />
+          <ColumnSlot v-if="ctx.slots.nodeicon" :slot="ctx.slots.nodeicon" :scope="{ node }" />
+          <component :is="iconComponent" v-else-if="iconComponent" class="g-tree__node-icon" size="14" />
           <span class="g-tree__node-label">{{ node.label }}</span>
         </template>
       </span>
@@ -87,6 +98,8 @@ const ctx = inject(G_TREE_CONTEXT)!
 
 const key = computed(() => nodeKey(props.node, props.indexPath))
 const hasChildren = computed(() => (props.node.children?.length ?? 0) > 0)
+// 官方 lazy 语义：leaf === false 但 children 尚未加载时也显示展开按钮
+const expandable = computed(() => hasChildren.value || props.node.leaf === false)
 const expanded = computed(() => ctx.isExpanded(key.value))
 const checked = computed(() => ctx.isChecked(key.value))
 const partialChecked = computed(() => ctx.isPartialChecked(key.value))
@@ -115,6 +128,14 @@ const slotScope = computed(() => ({
 }))
 
 const iconComponent = computed(() => resolveFasIcon(props.node.icon))
+
+function onKeydown(event: KeyboardEvent): void {
+  ctx.keyboard.handleNodeKeydown(event, props.node, key.value)
+}
+
+function onFocus(): void {
+  ctx.keyboard.onNodeFocus(key.value)
+}
 
 // ---------- 拖拽落点 ----------
 const prevHovered = ref(false)

@@ -8,7 +8,7 @@
       <slot name="header" />
     </div>
 
-    <GPaginator
+    <TreeTablePaginator
       v-if="showTopPaginator"
       :first="first"
       :rows="rows"
@@ -19,7 +19,11 @@
       :current-page-report-template="currentPageReportTemplate"
       :always-show="alwaysShowPaginator"
       @page="onPage"
-    />
+    >
+      <template v-if="$slots.paginatorcontainer" #paginatorcontainer="scope">
+        <slot name="paginatorcontainer" v-bind="scope" />
+      </template>
+    </TreeTablePaginator>
 
     <div ref="scrollEl" class="g-treetable__scroll" :style="scrollStyle">
       <table
@@ -29,8 +33,13 @@
         v-bind="tableProps"
       >
         <TreeTableHead />
-        <tbody class="g-treetable__tbody">
-          <TreeTableRow v-for="flat in flatNodes" :key="flat.key" :flat="flat" />
+        <tbody ref="tbodyEl" class="g-treetable__tbody">
+          <TreeTableRow
+            v-for="(flat, index) in flatNodes"
+            :key="flat.key"
+            :flat="flat"
+            :focus-index="index"
+          />
           <tr v-if="flatNodes.length === 0 && !loading" class="g-treetable__empty-row">
             <td :colspan="totalColspan">
               <slot name="empty">{{ t('ui.treeTable.empty') }}</slot>
@@ -48,7 +57,7 @@
       </table>
     </div>
 
-    <GPaginator
+    <TreeTablePaginator
       v-if="showBottomPaginator"
       :first="first"
       :rows="rows"
@@ -59,7 +68,11 @@
       :current-page-report-template="currentPageReportTemplate"
       :always-show="alwaysShowPaginator"
       @page="onPage"
-    />
+    >
+      <template v-if="$slots.paginatorcontainer" #paginatorcontainer="scope">
+        <slot name="paginatorcontainer" v-bind="scope" />
+      </template>
+    </TreeTablePaginator>
 
     <div v-if="$slots.footer" class="g-treetable__footer">
       <slot name="footer" />
@@ -76,15 +89,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, provide, ref, useSlots, watch } from 'vue'
+import { computed, nextTick, provide, ref, useSlots, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RiLoader4Line } from '@remixicon/vue'
-import GPaginator from '../navigation/GPaginator.vue'
 import TreeTableHead from './TreeTableHead.vue'
 import TreeTableRow from './TreeTableRow.vue'
+import TreeTablePaginator from './TreeTablePaginator.vue'
 import { G_COLUMN_REGISTRY, createColumnRegistry, visibleColumns } from './columnRegistry'
 import { useDataTableResize } from './composables/useDataTableResize'
 import { useTreeState } from './composables/useTreeState'
+import { useTreeTableKeyboard } from './composables/useTreeTableKeyboard'
 import { cloneFilters } from './dataTableFilter'
 import { computeFrozenOffsets } from './dataTableRows'
 import { resolveInitialSortState, toggleMultiSort, toggleSingleSort, type SortState } from './dataTableSort'
@@ -92,7 +106,7 @@ import { paginateSlice } from './listUtils'
 import { G_TREE_TABLE_CONTEXT, type TreeTableContext } from './treeTableContext'
 import { filterTreeTableNodes, sortTreeTableNodes } from './treeTableUtils'
 import { isNodeChecked, isNodePartialChecked, toggleCheckState, walkVisible, type FlatTreeNode } from './treeUtils'
-import type { DataTableFilterMeta, SortOrder, TreeTableProps } from '../types'
+import type { DataTableFilterMeta, SortOrder, TreeSelectionKeys, TreeTableProps } from '../types'
 
 const { t } = useI18n()
 const slots = useSlots()
@@ -130,7 +144,7 @@ const props = withDefaults(defineProps<TreeTableProps>(), {
   filterMode: 'lenient',
   filterLocale: undefined,
   resizableColumns: false,
-  columnResizeMode: 'expand',
+  columnResizeMode: 'fit',
   indentation: 16,
   showGridlines: false,
   scrollable: false,
@@ -138,7 +152,8 @@ const props = withDefaults(defineProps<TreeTableProps>(), {
   size: undefined,
   tableStyle: undefined,
   tableClass: undefined,
-  tableProps: undefined
+  tableProps: undefined,
+  keyboardNavigation: true
 })
 
 const emit = defineEmits<{
@@ -250,7 +265,10 @@ const firstDataColumnUid = computed(() => {
 
 const totalColspan = computed(() => Math.max(1, bodyColumns.value.length))
 
-const resize = useDataTableResize(props, emitAny)
+const resize = useDataTableResize(props, emitAny, {
+  getColumns: () => bodyColumns.value,
+  keyOf: column => columnKey(column.props, column.uid)
+})
 
 // ---------- 交互 ----------
 function onPage(event: { first: number; rows: number }): void {
@@ -369,6 +387,51 @@ function onCheckToggle(event: Event, flat: FlatTreeNode): void {
   emitSelectEvent(checked, flat.node)
 }
 
+function toggleSelectionByKeyboard(flat: FlatTreeNode): void {
+  const mode = props.selectionMode
+  if (!mode) return
+  if (mode === 'checkbox') {
+    const checked = !isSelected(flat.key)
+    treeState.setSelection(toggleCheckState(treeState.selection.value, props.value, flat.key, checked))
+    emitSelectEvent(checked, flat.node)
+    return
+  }
+  if (mode === 'single') {
+    setSingleSelection(flat, !isSelected(flat.key))
+    return
+  }
+  const selected = isSelected(flat.key)
+  const next = { ...treeState.selection.value }
+  if (selected) delete next[flat.key]
+  else next[flat.key] = { checked: true, partialChecked: false }
+  treeState.setSelection(next)
+  emitSelectEvent(!selected, flat.node)
+}
+
+function applyKeyboardSelection(keys: TreeSelectionKeys): void {
+  treeState.setSelection(keys)
+}
+
+const keyboard = useTreeTableKeyboard({
+  props,
+  flatNodes,
+  first,
+  rows,
+  filters,
+  value: () => props.value,
+  isExpanded,
+  toggleExpand,
+  toggleSelection: toggleSelectionByKeyboard,
+  applySelection: applyKeyboardSelection
+})
+
+const tbodyEl = ref<HTMLElement | null>(null)
+watch(() => keyboard.focusTick.value, async () => {
+  await nextTick()
+  const index = keyboard.focusedIndex.value
+  tbodyEl.value?.querySelector<HTMLElement>(`[data-g-row-index="${index}"]`)?.focus()
+})
+
 function columnKey(column: { columnKey?: string; field?: any }, uid: number): string {
   return column.columnKey ?? (typeof column.field === 'string' ? column.field : `col-${uid}`)
 }
@@ -380,7 +443,8 @@ const rootClasses = computed(() => [
     'g-treetable--gridlines': props.showGridlines,
     'g-treetable--hoverable': props.rowHover,
     [`g-treetable--${props.size}`]: !!props.size,
-    'g-treetable--scrollable': props.scrollable
+    'g-treetable--scrollable': props.scrollable,
+    'g-treetable--flex': props.scrollable && props.scrollHeight === 'flex'
   }
 ])
 
@@ -389,9 +453,10 @@ const tableLayoutClasses = computed(() => [
   { 'g-treetable__table--auto': props.autoLayout }
 ])
 
-const scrollStyle = computed(() =>
-  props.scrollable && props.scrollHeight ? { maxHeight: props.scrollHeight, overflow: 'auto' } : undefined
-)
+const scrollStyle = computed(() => {
+  if (!props.scrollable || !props.scrollHeight || props.scrollHeight === 'flex') return undefined
+  return { maxHeight: props.scrollHeight, overflow: 'auto' }
+})
 
 const showTopPaginator = computed(() => props.paginator && (props.paginatorPosition === 'top' || props.paginatorPosition === 'both'))
 const showBottomPaginator = computed(() => props.paginator && (props.paginatorPosition === 'bottom' || props.paginatorPosition === 'both'))
@@ -425,6 +490,7 @@ const context: TreeTableContext = {
   onRowDblClick,
   onRowContextMenu,
   onCheckToggle,
+  keyboard,
   emitEvent: emitAny,
   columnKey
 }
