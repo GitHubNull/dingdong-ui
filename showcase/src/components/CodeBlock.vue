@@ -1,6 +1,10 @@
 <template>
-  <div class="codeblock" :class="variant === 'flush' ? 'codeblock--flush' : ''">
+  <div
+    class="codeblock"
+    :class="[variant === 'flush' ? 'codeblock--flush' : '', copyable ? '' : 'codeblock--no-copy']"
+  >
     <button
+      v-if="copyable"
       type="button"
       class="codeblock__copy"
       :title="copied ? t('已复制', 'Copied') : t('复制代码', 'Copy code')"
@@ -10,7 +14,7 @@
       <RiCheckLine v-if="copied" size="16" class="text-green-600" />
       <RiFileCopyLine v-else size="16" />
     </button>
-    <pre><code><span v-for="(line, i) in lines" :key="i" class="codeblock__line"><span class="codeblock__lineno">{{ i + 1 }}</span><span class="codeblock__code"><span v-for="(token, j) in line" :key="j" :class="token.cls">{{ token.text }}</span></span></span></code></pre>
+    <pre :style="cappedStyle"><code><span v-for="(line, i) in lines" :key="i" class="codeblock__line"><span class="codeblock__lineno">{{ i + 1 }}</span><span class="codeblock__code"><span v-for="(token, j) in line" :key="j" :class="token.cls">{{ token.text }}</span></span></span></code></pre>
   </div>
 </template>
 
@@ -19,9 +23,18 @@ import { computed, ref } from 'vue'
 import { RiCheckLine, RiFileCopyLine } from '@remixicon/vue'
 import { i18n } from '../../../src/i18n'
 
-const props = withDefaults(defineProps<{ code: string; variant?: 'default' | 'flush' }>(), {
-  variant: 'default'
-})
+const props = withDefaults(
+  defineProps<{ code: string; variant?: 'default' | 'flush'; copyable?: boolean; maxHeight?: string }>(),
+  {
+    variant: 'default',
+    copyable: true,
+    maxHeight: undefined
+  }
+)
+
+const cappedStyle = computed(() =>
+  props.maxHeight ? { maxHeight: props.maxHeight, overflowY: 'auto' as const } : undefined
+)
 
 interface Token {
   text: string
@@ -80,6 +93,10 @@ async function copy(): Promise<void> {
   border: 0;
   border-top: 1px solid var(--g-gray-200, #e5e7eb);
   border-radius: 0;
+}
+
+.codeblock--no-copy pre {
+  padding-right: 0.75rem;
 }
 
 .codeblock pre {

@@ -80,7 +80,7 @@ doc/
 | 事实 | 唯一维护位置 | 其他文档怎么写 |
 | --- | --- | --- |
 | 组件 props / emits / slots / 类型 | `doc/参考/` | 一行结论 + 相对链接 |
-| 版本号、发布脚本、依赖 | `package.json` + 根 `README.md` 发布段 | 文档头写“最后核对日期 + 版本”，不复制版本历史 |
+| 版本号、发布脚本、依赖 | `package.json` + 根 `README.md` 发布段 + 根 `CHANGELOG.md` | 文档头写“最后核对日期 + 版本”，不复制版本历史 |
 | 愿景、边界、防漂移红线 | [项目定位/愿景与边界.md](项目定位/愿景与边界.md) | 链接，不另写一套 |
 | 与主项目 `GitHubNull/dingdong` 的关系 | [项目定位/与主项目的关系.md](项目定位/与主项目的关系.md) | 链接 |
 | 任务状态与实现结果 | [handover/README.md](handover/README.md) 与各 `HANDOVER.md` / 同目录 RESULT 文档 | 只引用，不改写规格 |

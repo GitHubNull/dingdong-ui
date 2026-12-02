@@ -57,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, computed, watch, nextTick, useSlots } from 'vue'
 import { RiAddLine, RiSubtractLine } from '@remixicon/vue'
 import {
   buildNumberInputClasses,
@@ -110,8 +110,10 @@ const isFocused = ref(false)
 
 const { startRepeat, stopRepeat } = useRepeatAction()
 
-const numberInputClasses = computed(() =>
-  buildNumberInputClasses({
+const slots = useSlots()
+
+const numberInputClasses = computed(() => {
+  const classes = buildNumberInputClasses({
     size: props.size,
     variant: props.variant,
     disabled: props.disabled,
@@ -119,7 +121,9 @@ const numberInputClasses = computed(() =>
     focused: isFocused.value,
     controls: props.controls
   })
-)
+  if (slots.suffix) classes.push('g-number-input--with-suffix')
+  return classes
+})
 
 const inputClasses = computed(() => buildNumberInputFieldClasses(props.controls))
 

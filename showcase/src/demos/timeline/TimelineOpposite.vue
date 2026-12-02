@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-2">
-    <GTimeline :value="events" data-key="id" class="max-w-2xl">
+    <GTimeline :value="events" data-key="id">
       <template #opposite="{ item }">
         <div class="text-xs leading-4 text-gray-500">{{ item.date }}</div>
       </template>

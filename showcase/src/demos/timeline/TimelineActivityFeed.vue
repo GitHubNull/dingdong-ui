@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-2">
-    <div class="max-w-2xl">
+    <div class="mx-auto max-w-2xl">
       <div class="mb-4 flex items-center gap-3">
         <RiHistoryLine size="16" class="text-gray-500" />
         <span class="text-lg font-semibold text-gray-900">{{ t('最近动态', 'Recent Activity') }}</span>

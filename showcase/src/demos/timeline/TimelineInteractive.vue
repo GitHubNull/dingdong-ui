@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-2">
-    <div class="max-w-xl">
+    <div class="mx-auto max-w-xl">
       <div class="mb-4 flex items-center justify-between gap-4">
         <div>
           <p class="text-sm font-semibold text-gray-900">{{ t('新手引导', 'Onboarding Progress') }}</p>

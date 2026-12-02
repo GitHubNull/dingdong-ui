@@ -26,30 +26,26 @@
   @apply flex-1 w-0.5 bg-gray-200;
 }
 
-/* 内容在左（默认）：content 靠线右对齐，opposite 在线右 */
-.g-timeline--vertical .g-timeline__item--left .g-timeline__content {
-  @apply order-1 text-right;
-}
-
-.g-timeline--vertical .g-timeline__item--left .g-timeline__separator {
-  @apply order-2;
-}
-
+/* align="left"（默认，官方语义）：内容在分隔线右侧、左对齐；opposite 在线左侧、右对齐 */
 .g-timeline--vertical .g-timeline__item--left .g-timeline__opposite {
-  @apply order-3 text-left;
+  @apply text-right;
 }
 
-/* 内容在右 */
+.g-timeline--vertical .g-timeline__item--left .g-timeline__content {
+  @apply text-left;
+}
+
+/* align="right"：整行反向，内容在分隔线左侧、右对齐 */
+.g-timeline--vertical .g-timeline__item--right {
+  @apply flex-row-reverse;
+}
+
 .g-timeline--vertical .g-timeline__item--right .g-timeline__opposite {
-  @apply order-1 text-right;
-}
-
-.g-timeline--vertical .g-timeline__item--right .g-timeline__separator {
-  @apply order-2;
+  @apply text-left;
 }
 
 .g-timeline--vertical .g-timeline__item--right .g-timeline__content {
-  @apply order-3 text-left;
+  @apply text-right;
 }
 
 /* 槽位文本含超长不可断行 token 时断词折行，不撑破页面 */

@@ -1,5 +1,5 @@
 <template>
-  <div class="grid max-w-xl gap-5">
+  <div class="grid gap-5">
     <GTextarea v-model="locked" :label="t('只读', 'Readonly')" readonly :rows="2" />
     <GTextarea v-model="disabledValue" :label="t('禁用', 'Disabled')" disabled :rows="2" />
     <GTextarea v-model="fixed" :label="t('禁止缩放', 'No resize')" resize="none" :rows="2" />

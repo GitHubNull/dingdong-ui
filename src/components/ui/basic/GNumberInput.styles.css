@@ -44,31 +44,26 @@
   @apply opacity-60 cursor-not-allowed;
 }
 
-/* 控制按钮 */
+/* 控制按钮：与输入框同高，贴右内缘上下两段，不再越出输入框边框 */
 .g-number-input--with-controls .g-number-input__input {
   @apply pr-8;
 }
 
 .g-number-input__controls {
-  @apply absolute right-1 top-1/2 transform -translate-y-1/2 flex flex-col;
+  @apply absolute inset-y-0 right-0 flex flex-col overflow-hidden rounded-r-md border-l border-gray-300;
 }
 
 .g-number-input__control {
-  @apply w-6 h-4 flex items-center justify-center bg-gray-100 hover:bg-gray-200 
-         border border-gray-300 text-gray-600 hover:text-gray-800 
-         transition-colors text-xs;
+  @apply flex-1 w-7 flex items-center justify-center bg-gray-50 text-gray-600 
+         hover:bg-gray-100 hover:text-gray-800 transition-colors;
 }
 
 .g-number-input__control:disabled {
-  @apply bg-gray-50 text-gray-400 cursor-not-allowed hover:bg-gray-50 hover:text-gray-400;
+  @apply bg-gray-50 text-gray-300 cursor-not-allowed hover:bg-gray-50 hover:text-gray-300;
 }
 
 .g-number-input__control--up {
-  @apply rounded-t border-b-0;
-}
-
-.g-number-input__control--down {
-  @apply rounded-b;
+  @apply border-b border-gray-300;
 }
 
 /* 前缀后缀 */
@@ -83,6 +78,11 @@
 
 .g-number-input__suffix {
   @apply right-3;
+}
+
+/* 有步进按钮时后缀左移，避让按钮区 */
+.g-number-input--with-controls .g-number-input__suffix {
+  @apply right-9;
 }
 
 /* 隐藏默认的number input spinner */

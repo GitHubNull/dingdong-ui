@@ -26,51 +26,71 @@
     </p>
 
     <div class="relative overflow-x-auto rounded-2xl border border-gray-200 bg-white">
-      <div class="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-lg bg-white/90 backdrop-blur">
-        <button
-          type="button"
-          class="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
-          :title="showCode ? t('收起代码', 'Hide code') : t('展开代码', 'Show code')"
-          :aria-label="showCode ? t('收起代码', 'Hide code') : t('展开代码', 'Show code')"
-          :aria-expanded="showCode"
-          @click="toggleCode"
-        >
-          <RiCodeSSlashLine size="17" />
-        </button>
-        <button
-          type="button"
-          class="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
-          :title="t('复制代码', 'Copy code')"
-          :aria-label="t('复制代码', 'Copy code')"
-          @click="copyCode"
-        >
-          <RiCheckLine v-if="copied" size="17" class="text-green-600" />
-          <RiFileCopyLine v-else size="17" />
-        </button>
-      </div>
-
-      <div class="relative p-6 pb-9">
+      <div class="p-6">
         <Suspense>
           <component :is="demoComponent" />
           <template #fallback>
             <p class="text-sm text-gray-400">{{ t('加载中…', 'Loading…') }}</p>
           </template>
         </Suspense>
-        <span
-          class="pointer-events-none absolute bottom-3 left-3 rounded bg-gray-100 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-gray-500"
-        >
-          {{ t('预览', 'Preview') }}
-        </span>
       </div>
 
-      <CodeBlock v-if="showCode" :code="codeText" variant="flush" />
+      <div class="flex items-center gap-2 px-2.5 py-1.5">
+        <span
+          class="min-w-0 truncate rounded-md bg-gray-100 px-2 py-1 font-mono text-xs uppercase tracking-tight text-gray-400"
+        >
+          {{ example.title }}
+        </span>
+        <div class="flex flex-1 items-center justify-end gap-0.5">
+          <button
+            type="button"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+            :title="showCode ? t('收起代码', 'Hide code') : t('展开代码', 'Show code')"
+            :aria-label="showCode ? t('收起代码', 'Hide code') : t('展开代码', 'Show code')"
+            :aria-expanded="showCode"
+            @click="toggleCode"
+          >
+            <RiCloseLine v-if="showCode" size="18" />
+            <RiCodeSSlashLine v-else size="18" />
+          </button>
+          <button
+            v-if="showCode"
+            type="button"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+            :title="fullCode ? t('还原代码高度', 'Restore code height') : t('展开代码高度', 'Expand code height')"
+            :aria-label="fullCode ? t('还原代码高度', 'Restore code height') : t('展开代码高度', 'Expand code height')"
+            :aria-pressed="fullCode"
+            @click="toggleFullCode"
+          >
+            <RiExpandUpDownLine size="18" />
+          </button>
+          <button
+            type="button"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+            :title="t('复制代码', 'Copy code')"
+            :aria-label="t('复制代码', 'Copy code')"
+            @click="copyCode"
+          >
+            <RiCheckLine v-if="copied" size="18" class="text-green-600" />
+            <RiFileCopyLine v-else size="18" />
+          </button>
+        </div>
+      </div>
+
+      <CodeBlock
+        v-if="showCode"
+        :code="codeText"
+        variant="flush"
+        :copyable="false"
+        :max-height="fullCode ? '50rem' : '20rem'"
+      />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
-import { RiCheckLine, RiCodeSSlashLine, RiFileCopyLine } from '@remixicon/vue'
+import { RiCheckLine, RiCloseLine, RiCodeSSlashLine, RiExpandUpDownLine, RiFileCopyLine } from '@remixicon/vue'
 import { i18n } from '../../../src/i18n'
 import type { ShowcaseExample } from '../registry/types'
 import { exampleAnchorId } from '../utils/slug'
@@ -83,8 +103,9 @@ const props = withDefaults(
 
 const headingTag = computed(() => (props.headingLevel === 4 ? 'h4' : 'h3'))
 
-// 官方示例代码默认内联展开，可手动收起
+// 官方示例代码默认内联展开，可手动收起；高度开关对应官方 20rem ↔ 50rem
 const showCode = ref(true)
+const fullCode = ref(false)
 const copied = ref(false)
 const codeText = ref('')
 
@@ -125,6 +146,10 @@ async function ensureCode(): Promise<void> {
 async function toggleCode(): Promise<void> {
   await ensureCode()
   showCode.value = !showCode.value
+}
+
+function toggleFullCode(): void {
+  fullCode.value = !fullCode.value
 }
 
 async function copyCode(): Promise<void> {

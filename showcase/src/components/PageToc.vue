@@ -1,6 +1,9 @@
 <template>
   <aside class="hidden xl:block">
-    <div class="sticky top-24 space-y-8 text-sm">
+    <div
+      ref="wrapperRef"
+      class="toc-scroll sticky top-24 max-h-[calc(100vh-7.5rem)] space-y-8 overflow-y-auto text-sm"
+    >
       <div>
         <p class="mb-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400">
           {{ t('资源', 'Resources') }}
@@ -16,10 +19,11 @@
         <p class="mb-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400">
           {{ t('本页目录', 'On this page') }}
         </p>
-        <ul class="max-h-[calc(100vh-12rem)] space-y-1.5 overflow-y-auto border-l border-gray-200 pr-1">
+        <ul class="space-y-1.5 border-l border-gray-200 pr-1">
           <li v-for="item in items" :key="item.id">
             <a
               href="javascript:void(0)"
+              :data-toc-id="item.id"
               class="-ml-px block border-l py-0.5 pl-3 transition-colors"
               :class="[
                 depthClass[item.depth ?? 1],
@@ -67,6 +71,7 @@ function t(zh: string, en: string): string {
 }
 
 const activeId = ref('')
+const wrapperRef = ref<HTMLElement | null>(null)
 
 function updateActive(): void {
   if (!props.items.length) return
@@ -82,6 +87,20 @@ function updateActive(): void {
     current = props.items[props.items.length - 1].id
   }
   activeId.value = current || props.items[0].id
+  keepActiveVisible(activeId.value)
+}
+
+// 长目录在固定区域内自身滚动：激活项滚出可视区时跟滚回来，保证高亮标签始终可见
+function keepActiveVisible(id: string): void {
+  const container = wrapperRef.value
+  if (!container) return
+  const link = container.querySelector<HTMLElement>(`[data-toc-id="${id}"]`)
+  if (!link) return
+  const c = container.getBoundingClientRect()
+  const l = link.getBoundingClientRect()
+  const pad = 12
+  if (l.top < c.top + pad) container.scrollTop += l.top - c.top - pad
+  else if (l.bottom > c.bottom - pad) container.scrollTop += l.bottom - c.bottom + pad
 }
 
 onMounted(() => {
@@ -98,7 +117,7 @@ onBeforeUnmount(() => {
 watch(
   () => props.items,
   () => updateActive(),
-  { deep: true }
+  { deep: true, flush: 'post' }
 )
 
 function scrollTo(id: string): void {
@@ -106,3 +125,13 @@ function scrollTo(id: string): void {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 </script>
+
+<style scoped>
+/* 目录只在超出视口时自身滚动；滚动条隐藏，避免与页面滚动条形成双滚动观感 */
+.toc-scroll {
+  scrollbar-width: none;
+}
+.toc-scroll::-webkit-scrollbar {
+  display: none;
+}
+</style>

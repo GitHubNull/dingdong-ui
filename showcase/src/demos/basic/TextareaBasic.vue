@@ -1,5 +1,5 @@
 <template>
-  <div class="grid max-w-xl gap-5">
+  <div class="grid gap-5">
     <GTextarea
       v-model="comment"
       :label="t('评论', 'Comment')"

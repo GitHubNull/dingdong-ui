@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-2">
-    <GTimeline :value="events" data-key="id" class="max-w-2xl">
+    <GTimeline :value="events" data-key="id">
       <template #content="{ item }">
         <div class="pb-2">
           <p class="text-sm font-medium leading-4 text-gray-900">{{ item.title }}</p>

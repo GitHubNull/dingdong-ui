@@ -1,8 +1,8 @@
 <template>
   <div class="space-y-2">
-    <GTimeline :value="rows" align="alternate" data-key="id" class="max-w-2xl">
+    <GTimeline :value="rows" align="alternate" data-key="id" class="mx-auto max-w-2xl">
       <template #opposite="{ item, index }">
-        <div :class="index % 2 === 0 ? 'text-left' : 'text-right'">
+        <div :class="index % 2 === 0 ? 'text-right' : 'text-left'">
           <p class="text-xs font-medium text-gray-700">{{ item.dateLabel }}</p>
           <p class="text-xs text-gray-500">{{ item.timeLabel }}</p>
         </div>

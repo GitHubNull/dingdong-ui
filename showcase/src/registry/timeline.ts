@@ -21,7 +21,7 @@ const entry: ShowcaseEntry = {
     },
     {
       title: '左右交替',
-      description: '对齐官方 Opposite：内容与反面模板左右交替。',
+      description: '对齐官方 Opposite：opposite 模板渲染在分隔线另一侧（如日期），content 渲染事件正文。',
       component: () => import('../demos/timeline/TimelineOpposite.vue'),
       code: () => import('../demos/timeline/TimelineOpposite.vue?raw')
     },

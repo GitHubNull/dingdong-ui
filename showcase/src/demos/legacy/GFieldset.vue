@@ -1,5 +1,5 @@
 <template>
-  <div class="grid max-w-xl gap-6">
+  <div class="grid gap-6">
     <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
       <GCheckbox v-model="disabled" :label="t('禁用整组', 'Disable group')" />
       <GCheckbox v-model="hasError" :label="t('错误状态', 'Error state')" />

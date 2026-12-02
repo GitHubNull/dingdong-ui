@@ -138,7 +138,7 @@ optimizeDeps: { exclude: ['dingdong-ui'] }
 
 ## PrimeVue 复刻组件
 
-> 以下组件已在源码完成、**尚未发布 npm**（当前 npm `0.4.0` 不含）；API 与限制见对应参考页。
+> 以下组件已随 `0.5.0` 发布到 npm；`0.4.0` 及更早版本不包含它们。API 与限制见对应参考页。
 
 | 组件 | 对应 PrimeVue | 用途 |
 | --- | --- | --- |
@@ -177,6 +177,7 @@ const i18n = createI18n({ legacy: false, locale: 'zh-CN', fallbackLocale: 'en-US
 ## 文档
 
 - [文档中心](doc/README.md)：阅读路径、分级说明与单一事实源
+- [变更日志](CHANGELOG.md)：版本变更记录
 - [项目定位](doc/项目定位/README.md)：愿景、边界、与主项目的关系
 - [开发维护](doc/开发维护/README.md)：人类版与 AI 版 L1–L3
 - [使用教程](doc/使用教程/README.md)：人类版与 AI 版 L1–L3
@@ -197,7 +198,7 @@ pnpm pack
 推送 `v*` tag 触发 CI，通过 npm Trusted Publishing（OIDC）直接发布，无需 `NPM_TOKEN`：
 
 ```bash
-git tag v0.4.0
+git tag v0.5.0
 git push origin main --tags
 ```
 

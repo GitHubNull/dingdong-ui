@@ -179,13 +179,13 @@ const legendClasses = computed(() => {
   @apply space-y-6;
 }
 
-/* 布局变体 */
+/* 布局变体：flex 排列时由 gap 控制间距，space-y 的 margin-top 必须清零 */
 .g-fieldset--horizontal .g-fieldset__content {
-  @apply flex items-start gap-4;
+  @apply flex items-start gap-4 space-y-0;
 }
 
 .g-fieldset--inline .g-fieldset__content {
-  @apply flex items-center gap-3;
+  @apply flex items-center gap-3 space-y-0;
 }
 
 .g-fieldset--horizontal.g-fieldset--small .g-fieldset__content,
@@ -219,7 +219,7 @@ const legendClasses = computed(() => {
 @media (max-width: 640px) {
   .g-fieldset--horizontal .g-fieldset__content,
   .g-fieldset--inline .g-fieldset__content {
-    @apply flex-col items-start gap-3;
+    @apply flex-col items-start gap-3 space-y-0;
   }
 }
 

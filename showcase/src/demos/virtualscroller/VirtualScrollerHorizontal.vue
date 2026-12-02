@@ -1,27 +1,25 @@
 <template>
   <div class="space-y-2">
-    <div class="flex justify-center">
-      <GVirtualScroller
-        :items="items"
-        :item-size="50"
-        orientation="horizontal"
-        scroll-height="200px"
-        scroll-width="200px"
-        class="rounded border border-gray-200"
-      >
-        <template #item="{ item, options }">
-          <div
-            class="flex items-center p-2 text-sm"
-            :class="{ 'bg-gray-100': options.odd }"
-            style="width: 50px; height: 200px; writing-mode: vertical-lr"
-          >
-            {{ item }}
-          </div>
-        </template>
-      </GVirtualScroller>
-    </div>
+    <GVirtualScroller
+      :items="items"
+      :item-size="50"
+      orientation="horizontal"
+      scroll-height="200px"
+      class="rounded border border-gray-200"
+      :style="{ overflowY: 'hidden' }"
+    >
+      <template #item="{ item, options }">
+        <div
+          class="flex items-center p-2 text-sm"
+          :class="{ 'bg-gray-100': options.odd }"
+          style="width: 50px; height: 200px; writing-mode: vertical-lr"
+        >
+          {{ item }}
+        </div>
+      </template>
+    </GVirtualScroller>
     <p class="text-xs text-gray-500">
-      {{ t('对齐官方 Horizontal：orientation="horizontal" 时 itemSize 指项宽，内容以 writing-mode: vertical-lr 竖排，滚动方向为水平。', 'Official Horizontal: with orientation="horizontal", itemSize is the item width, content is set in vertical-lr writing mode, and scrolling happens horizontally.') }}
+      {{ t('横向滚动：orientation="horizontal" 时 itemSize 指项宽，内容以 writing-mode: vertical-lr 竖排；组件默认充满父容器宽度并横向滚动。', 'Horizontal: with orientation="horizontal", itemSize is the item width, content is set in vertical-lr writing mode, and the scroller fills the available width with horizontal scrolling.') }}
     </p>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <template>
-  <div class="grid max-w-xl gap-4">
+  <div class="grid gap-4">
     <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
       <GCheckbox v-model="dark" :label="t('深色主题', 'Dark theme')" />
       <GCheckbox v-model="lineNumbers" :label="t('显示行号', 'Line numbers')" />
