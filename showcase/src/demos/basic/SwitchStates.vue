@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-3">
+  <div class="flex flex-col items-start gap-3">
     <GSwitch v-model="loading" loading>{{ t('加载中', 'Loading') }}</GSwitch>
     <GSwitch v-model="disabledOn" disabled>{{ t('开启且禁用', 'On and disabled') }}</GSwitch>
     <GSwitch v-model="disabledOff" disabled>{{ t('关闭且禁用', 'Off and disabled') }}</GSwitch>

@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-6">
-    <div class="space-y-3">
+    <div class="flex flex-col items-start gap-3">
       <GSwitch v-model="settings.wifi">{{ t('Wi-Fi', 'Wi-Fi') }}</GSwitch>
       <GSwitch v-model="settings.bluetooth">{{ t('蓝牙', 'Bluetooth') }}</GSwitch>
     </div>
