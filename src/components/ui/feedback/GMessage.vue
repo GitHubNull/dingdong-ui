@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <div class="g-message-container">
+    <div class="g-message-container" :style="[densityStyle, containerStyle]" v-bind="$attrs">
       <TransitionGroup name="g-message" tag="div">
         <div
           v-for="message in messages"
@@ -36,7 +36,11 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { ref, computed } from 'vue'
+import { ref, computed, onBeforeUnmount, watch } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
+
+defineOptions({ inheritAttrs: false })
 import { RiCloseLine } from '@remixicon/vue'
 import { feedbackIconMap } from '../../../utils/fasIconMap'
 import type { Component } from 'vue'
@@ -52,6 +56,7 @@ export interface MessageItem {
 }
 
 interface MessageProps {
+  density?: ControlDensity
   maxCount?: number
   placement?: 'top' | 'center'
   offset?: number
@@ -65,7 +70,11 @@ const props = withDefaults(defineProps<MessageProps>(), {
   offset: 20
 })
 
+const { densityStyle } = useDensity(() => props.density, 'control', 'g-message')
 const messages = ref<MessageItem[]>([])
+const timers = new Map<string, ReturnType<typeof setTimeout>>()
+let disposed = false
+const limit = computed(() => Number.isFinite(props.maxCount) ? Math.max(0, Math.floor(props.maxCount)) : 5)
 
 // 生成唯一ID
 const generateId = () => {
@@ -82,18 +91,12 @@ const add = (message: Omit<MessageItem, 'id'>) => {
     ...message
   }
   
-  // 如果超过最大数量，移除最旧的消息
-  if (messages.value.length >= props.maxCount) {
-    messages.value.shift()
-  }
-  
+  if (disposed) return messageItem.id
   messages.value.push(messageItem)
-  
-  // 自动关闭
-  if (messageItem.duration && messageItem.duration > 0) {
-    setTimeout(() => {
-      close(messageItem.id)
-    }, messageItem.duration)
+  trim()
+  // 超限关闭与手动关闭共享清理路径。
+  if (messages.value.includes(messageItem) && messageItem.duration && messageItem.duration > 0) {
+    timers.set(messageItem.id, setTimeout(() => close(messageItem.id), messageItem.duration))
   }
   
   return messageItem.id
@@ -101,6 +104,8 @@ const add = (message: Omit<MessageItem, 'id'>) => {
 
 // 关闭消息
 const close = (id: string) => {
+  clearTimeout(timers.get(id))
+  timers.delete(id)
   const index = messages.value.findIndex(msg => msg.id === id)
   if (index > -1) {
     const message = messages.value[index]
@@ -113,9 +118,18 @@ const close = (id: string) => {
 }
 
 // 清空所有消息
-const clear = () => {
-  messages.value = []
+const clear = () => { messages.value.map(message => message.id).forEach(close) }
+const trim = () => {
+  const excess = messages.value.slice(0, Math.max(0, messages.value.length - limit.value))
+  excess.forEach(message => close(message.id))
 }
+watch(limit, trim)
+onBeforeUnmount(() => {
+  disposed = true
+  timers.forEach(timer => clearTimeout(timer))
+  timers.clear()
+  messages.value = []
+})
 
 // 获取消息样式类
 const getMessageClasses = (message: MessageItem) => {
@@ -165,12 +179,13 @@ defineExpose({
 // 计算容器样式
 const containerStyle = computed(() => {
   const styles: Record<string, string> = {
-    top: `${props.offset}px`
+    top: `${props.offset}px`,
+    transform: 'translateX(-50%)'
   }
   
   if (props.placement === 'center') {
     styles.top = '50%'
-    styles.transform = 'translateY(-50%)'
+    styles.transform = 'translate(-50%, -50%)'
   }
   
   return styles
@@ -180,7 +195,6 @@ const containerStyle = computed(() => {
 <style scoped>
 .g-message-container {
   @apply fixed left-1/2 transform -translate-x-1/2 z-[3000] pointer-events-none;
-  top: v-bind('containerStyle.top');
 }
 
 .g-message {
@@ -245,6 +259,14 @@ const containerStyle = computed(() => {
 .g-message__close svg {
   @apply text-xs opacity-60 hover:opacity-100;
 }
+
+.g-message {
+  padding: var(--g-message-density-py, 12px) var(--g-message-density-px, 16px);
+  margin-bottom: var(--g-message-density-gap, 12px);
+  min-height: var(--g-message-density-min-height, auto);
+}
+.g-message__icon { margin-right: var(--g-message-density-gap, 12px); }
+.g-message__close { margin-left: var(--g-message-density-gap, 12px); }
 
 /* 动画 */
 .g-message-enter-active {

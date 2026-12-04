@@ -122,6 +122,27 @@
   }
 }
 
+.g-pagination[data-density],
+.g-pagination[data-density] .g-pagination__controls,
+.g-pagination[data-density] .g-pagination__pages,
+.g-pagination[data-density] .g-pagination__jumper {
+  gap: var(--g-pagination-density-gap);
+}
+
+.g-pagination[data-density] .g-pagination__button {
+  padding: var(--g-pagination-density-py) var(--g-pagination-density-px);
+  height: auto;
+  min-height: var(--g-pagination-density-min-height);
+  min-width: var(--g-pagination-density-min-height);
+  flex-shrink: 0;
+}
+
+.g-pagination[data-density] .g-pagination__controls {
+  max-width: 100%;
+  overflow-x: auto;
+  justify-content: flex-start;
+}
+
 /* 暗色模式 */
 @media (prefers-color-scheme: dark) {
   .g-pagination__total,

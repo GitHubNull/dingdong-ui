@@ -1,4 +1,4 @@
-import { onMounted, onUnmounted, ref, type Ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
 
 export interface SplitterDragOptions {
   layout: 'horizontal' | 'vertical'
@@ -30,7 +30,9 @@ export function useSplitterDrag(
 ) {
   const currentSplit = ref(props.split)
   const isResizing = ref(false)
+  let previousUserSelect = ''
   const isSmallScreen = ref(false)
+  watch(() => props.split, value => { currentSplit.value = value })
 
   const handleResize = (event: MouseEvent | TouchEvent) => {
     if (!isResizing.value || !splitterRef.value) return
@@ -48,8 +50,11 @@ export function useSplitterDrag(
 
     // Apply constraints
     const size = props.layout === 'vertical' ? rect.height : rect.width
-    const minPercent = (props.minSize / size) * 100
-    const maxPercent = props.maxSize ? (props.maxSize / size) * 100 : 100 - minPercent
+    if (!Number.isFinite(size) || size <= 0 || !Number.isFinite(percentage)) return
+    const minPercent = Math.min(50, Math.max(0, (props.minSize / size) * 100))
+    const maxPercent = props.maxSize !== undefined && Number.isFinite(props.maxSize)
+      ? Math.max(minPercent, Math.min(100 - minPercent, (props.maxSize / size) * 100))
+      : 100 - minPercent
 
     percentage = Math.max(minPercent, Math.min(maxPercent, percentage))
 
@@ -70,15 +75,16 @@ export function useSplitterDrag(
     document.removeEventListener('touchmove', handleResize)
     document.removeEventListener('touchend', stopResize)
 
-    document.body.style.userSelect = ''
+    document.body.style.userSelect = previousUserSelect
 
     emit('resize-end', currentSplit.value)
   }
 
   const startResize = (event: MouseEvent | TouchEvent) => {
-    if (props.disabled) return
+    if (props.disabled || isSmallScreen.value || isResizing.value) return
 
     event.preventDefault()
+    previousUserSelect = document.body.style.userSelect
     isResizing.value = true
     emit('resize-start')
 
@@ -92,17 +98,17 @@ export function useSplitterDrag(
   }
 
   const checkScreenSize = () => {
-    if (props.responsive) {
-      isSmallScreen.value = window.innerWidth < props.breakpoint
-    }
+    isSmallScreen.value = props.responsive && window.innerWidth < props.breakpoint
   }
+  watch(() => [props.responsive, props.breakpoint], checkScreenSize)
 
   const loadSplitFromStorage = () => {
     if (props.persistent && props.persistentKey) {
       try {
         const stored = localStorage.getItem(props.persistentKey)
-        if (stored) {
-          return parseFloat(stored)
+        if (stored !== null && stored.trim()) {
+          const value = Number(stored)
+          if (Number.isFinite(value) && value >= 0 && value <= 100) return value
         }
       } catch (error) {
         console.warn('Failed to load split from localStorage:', error)
@@ -121,24 +127,25 @@ export function useSplitterDrag(
     }
   }
 
+  watch(() => [props.persistent, props.persistentKey], () => {
+    currentSplit.value = loadSplitFromStorage()
+  })
+
   onMounted(() => {
     currentSplit.value = loadSplitFromStorage()
 
-    if (props.responsive) {
-      checkScreenSize()
-      window.addEventListener('resize', checkScreenSize)
-    }
+    checkScreenSize()
+    window.addEventListener('resize', checkScreenSize)
   })
 
   onUnmounted(() => {
+    if (isResizing.value) document.body.style.userSelect = previousUserSelect
     document.removeEventListener('mousemove', handleResize)
     document.removeEventListener('mouseup', stopResize)
     document.removeEventListener('touchmove', handleResize)
     document.removeEventListener('touchend', stopResize)
 
-    if (props.responsive) {
-      window.removeEventListener('resize', checkScreenSize)
-    }
+    window.removeEventListener('resize', checkScreenSize)
   })
 
   return {

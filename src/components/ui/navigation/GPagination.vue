@@ -1,5 +1,5 @@
 <template>
-  <div :class="paginationClasses">
+  <div :class="paginationClasses" :style="densityStyle" :data-density="density">
     <!-- 总计信息 -->
     <div v-if="showTotal" class="g-pagination__total">
       <slot name="total" :total="total" :range="currentRange">
@@ -11,6 +11,7 @@
     <div v-if="showSizeChanger" class="g-pagination__size-changer">
       <GSelect
         :model-value="currentPageSize"
+        :disabled="disabled"
         :options="pageSizeOptions.map(size => ({ label: t('ui.pagination.pageSize', { size }), value: size }))"
         size="small"
         @update:model-value="(v) => handlePageSizeChange(Number(v))"
@@ -22,7 +23,7 @@
       <!-- 上一页 -->
       <button
         :class="prevButtonClasses"
-        :disabled="currentPage <= 1"
+        :disabled="disabled || currentPage <= 1"
         @click="handlePrevPage"
         :aria-label="displayPrevText"
       >
@@ -36,6 +37,7 @@
         <button
           v-if="showFirstLast && currentPage > pageBufferSize + 1"
           :class="getPageButtonClasses(1)"
+          :disabled="disabled"
           @click="handlePageChange(1)"
           :aria-label="t('ui.pagination.page', { page: 1 })"
         >
@@ -55,6 +57,7 @@
           v-for="page in visiblePages"
           :key="page"
           :class="getPageButtonClasses(page)"
+          :disabled="disabled"
           @click="handlePageChange(page)"
           :aria-label="t('ui.pagination.page', { page })"
           :aria-current="page === currentPage ? 'page' : undefined"
@@ -74,6 +77,7 @@
         <button
           v-if="showFirstLast && currentPage < totalPages - pageBufferSize"
           :class="getPageButtonClasses(totalPages)"
+          :disabled="disabled"
           @click="handlePageChange(totalPages)"
           :aria-label="t('ui.pagination.page', { page: totalPages })"
         >
@@ -84,7 +88,7 @@
       <!-- 下一页 -->
       <button
         :class="nextButtonClasses"
-        :disabled="currentPage >= totalPages"
+        :disabled="disabled || currentPage >= totalPages"
         @click="handleNextPage"
         :aria-label="displayNextText"
       >
@@ -98,6 +102,7 @@
       <span class="g-pagination__jumper-text">{{ t('ui.pagination.jumpTo') }}</span>
       <GInput
         v-model="jumpValue"
+        :disabled="disabled"
         type="number"
         :min="1"
         :max="totalPages"
@@ -113,12 +118,16 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
+import { usePaginationState } from './usePaginationState'
 import GSelect from '../basic/GSelect.vue'
 import GInput from '../basic/GInput.vue'
 import { RiArrowLeftLine, RiArrowRightLine } from '@remixicon/vue'
 
 interface PaginationProps {
+  density?: ControlDensity
   current?: number
   pageSize?: number
   total?: number
@@ -139,8 +148,6 @@ interface PaginationProps {
 const { t } = useI18n()
 
 const props = withDefaults(defineProps<PaginationProps>(), {
-  current: 1,
-  pageSize: 10,
   total: 0,
   pageBufferSize: 2,
   showSizeChanger: false,
@@ -166,19 +173,17 @@ const emit = defineEmits<{
   'page-size-change': [pageSize: number]
 }>()
 
-// 内部状态
-const currentPage = ref(props.current)
-const currentPageSize = ref(props.pageSize)
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-pagination')
 const jumpValue = ref('')
-
-// 监听外部变化
-watch(() => props.current, (newValue) => {
-  currentPage.value = newValue
-})
-
-watch(() => props.pageSize, (newValue) => {
-  currentPageSize.value = newValue
-})
+const { current: currentPage, pageSize: currentPageSize, totalPages, range: currentRange, change } = usePaginationState(
+  props,
+  (page, size, sizeChanged) => {
+    if (sizeChanged) emit('update:pageSize', size)
+    emit('update:current', page)
+    if (sizeChanged) emit('page-size-change', size)
+    emit('change', page, size)
+  }
+)
 
 // 计算属性
 const paginationClasses = computed(() => {
@@ -190,16 +195,6 @@ const paginationClasses = computed(() => {
       'g-pagination--disabled': props.disabled
     }
   ]
-})
-
-const totalPages = computed(() => {
-  return Math.ceil(props.total / currentPageSize.value) || 1
-})
-
-const currentRange = computed(() => {
-  const start = (currentPage.value - 1) * currentPageSize.value + 1
-  const end = Math.min(currentPage.value * currentPageSize.value, props.total)
-  return [start, end]
 })
 
 // 可见页码
@@ -259,13 +254,7 @@ const getPageButtonClasses = (page: number) => {
 }
 
 // 事件处理
-const handlePageChange = (page: number) => {
-  if (page === currentPage.value || props.disabled) return
-  
-  currentPage.value = page
-  emit('update:current', page)
-  emit('change', page, currentPageSize.value)
-}
+const handlePageChange = (page: number) => change(page)
 
 const handlePrevPage = () => {
   if (currentPage.value > 1) {
@@ -279,21 +268,11 @@ const handleNextPage = () => {
   }
 }
 
-const handlePageSizeChange = (size: number) => {
-  const newPage = Math.min(currentPage.value, Math.ceil(props.total / size))
-  
-  currentPageSize.value = size
-  currentPage.value = newPage
-  
-  emit('update:pageSize', size)
-  emit('update:current', newPage)
-  emit('page-size-change', size)
-  emit('change', newPage, size)
-}
+const handlePageSizeChange = (size: number) => change(currentPage.value, size)
 
 const handleJump = () => {
-  const page = parseInt(jumpValue.value)
-  if (!isNaN(page) && page >= 1 && page <= totalPages.value) {
+  const page = Number(jumpValue.value)
+  if (Number.isInteger(page) && page >= 1 && page <= totalPages.value) {
     handlePageChange(page)
   }
   jumpValue.value = ''

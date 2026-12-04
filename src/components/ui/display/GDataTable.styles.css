@@ -161,9 +161,9 @@
   @apply px-3.5 py-2 font-medium text-slate-700 bg-white border-t border-slate-200;
 }
 
-/* 加载遮罩 */
+/* 加载遮罩：须盖过吸附表头（z-20）与冻结行段（z-15） */
 :deep(.g-datatable__loading-overlay) {
-  @apply absolute inset-0 z-10 flex items-center justify-center bg-white/70;
+  @apply absolute inset-0 z-30 flex items-center justify-center bg-white/70;
 }
 
 :deep(.g-datatable__loading-icon) {
@@ -302,8 +302,21 @@
 }
 
 /* 冻结 */
+/* 冻结行必须不透明：sticky 吸附时下方行会从半透明底色透出 */
 :deep(.g-datatable__row--frozen .g-datatable__cell) {
-  @apply bg-amber-50/60 font-medium;
+  @apply bg-amber-50 font-medium;
+}
+
+/* 纵向滚动时表头吸附顶边、冻结行段吸附表头下方（top 由组件按表头实测高度写入） */
+.g-datatable--scroll-y :deep(.g-datatable__thead) {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.g-datatable--scroll-y :deep(.g-datatable__frozen-tbody) {
+  position: sticky;
+  z-index: 15;
 }
 
 :deep(.g-datatable__cell--frozen) {
@@ -325,4 +338,58 @@
 /* 虚拟滚动占位 */
 :deep(.g-datatable__spacer-row td) {
   @apply p-0 border-0;
+}
+
+/* 密度仅调整本表自身区域；列变量由实际 cell 设置（含未激活 initial）。 */
+.g-datatable { gap: var(--g-data-table-density-gap, 8px); }
+:deep(.g-datatable__header),
+:deep(.g-datatable__footer) {
+  padding: var(--g-data-table-density-py, 0px) var(--g-data-table-density-px, 0px);
+  gap: var(--g-data-table-density-gap, 0px);
+}
+:deep(.g-datatable__header-content),
+:deep(.g-datatable__row-editor) { gap: var(--g-table-cell-density-gap, 4px); }
+:deep(.g-datatable__selection-cell),
+:deep(.g-datatable__reorder-handle) {
+  min-height: var(--g-table-cell-density-min-height, 0px);
+  min-width: var(--g-table-cell-density-min-height, 0px);
+}
+:deep(.g-datatable__row-toggler),
+:deep(.g-datatable__group-toggler) {
+  width: var(--g-table-cell-density-min-height, 24px);
+  height: var(--g-table-cell-density-min-height, 24px);
+}
+:deep(.g-datatable__group-toggler) {
+  width: var(--g-table-cell-density-min-height, 20px);
+  height: var(--g-table-cell-density-min-height, 20px);
+  margin-right: var(--g-table-cell-density-gap, 4px);
+}
+:deep(.g-datatable__row-editor-button),
+:deep(.g-datatable__filter-menu-button),
+:deep(.g-datatable__filter-remove) {
+  box-sizing: border-box;
+  min-height: var(--g-table-cell-density-min-height, 0px);
+  min-width: var(--g-table-cell-density-min-height, 0px);
+  padding: var(--g-table-control-density-py, 4px) var(--g-table-control-density-px, 4px);
+}
+:deep(.g-datatable__filter-input),
+:deep(.g-datatable__filter-select) {
+  box-sizing: border-box;
+  min-height: var(--g-table-cell-density-min-height, 0px);
+  padding: var(--g-table-control-density-py, 4px) var(--g-table-control-density-px, 8px);
+}
+:deep(.g-datatable__filter-menu) {
+  padding: var(--g-table-cell-density-py, 12px) var(--g-table-cell-density-px, 12px);
+}
+:deep(.g-datatable__filter-menu-row),
+:deep(.g-datatable__filter-menu-rule),
+:deep(.g-datatable__filter-menu-footer) { gap: var(--g-table-cell-density-gap, 8px); }
+:deep(.g-datatable__filter-clear),
+:deep(.g-datatable__filter-apply) {
+  min-height: var(--g-table-cell-density-min-height, 0px);
+  padding: var(--g-table-control-density-py, 4px) var(--g-table-control-density-px, 12px);
+}
+:deep(.g-datatable__filter-add) {
+  min-height: var(--g-table-cell-density-min-height, 0px);
+  gap: var(--g-table-cell-density-gap, 4px);
 }

@@ -95,3 +95,71 @@
 .g-number-input__input[type=number] {
   -moz-appearance: textfield;
 }
+
+/* Arbitrary-width affixes participate in layout instead of covering editable text. */
+.g-number-input--framed {
+  @apply border border-gray-300 rounded-md shadow-sm;
+  min-width: 0;
+}
+.g-number-input--framed.g-number-input--bordered { border-width: 2px; }
+.g-number-input--framed.g-number-input--filled { @apply bg-gray-50 border-transparent; }
+.g-number-input--framed:focus-within { @apply ring-2 ring-blue-500 border-blue-500; }
+.g-number-input--framed .g-number-input__input {
+  flex: 1 1 0%;
+  min-width: 0;
+  width: 0;
+  border: 0;
+  box-shadow: none;
+  padding-right: 12px;
+}
+.g-number-input--framed.g-number-input--small .g-number-input__input { padding-right: 8px; }
+.g-number-input--framed.g-number-input--large .g-number-input__input { padding-right: 16px; }
+.g-number-input--framed .g-number-input__prefix,
+.g-number-input--framed .g-number-input__suffix {
+  position: static;
+  transform: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.g-number-input--framed .g-number-input__prefix { margin-left: 12px; }
+.g-number-input--framed .g-number-input__suffix { margin-right: 12px; }
+.g-number-input--framed .g-number-input__controls {
+  position: static;
+  align-self: stretch;
+  flex-shrink: 0;
+}
+.g-number-input--framed > .g-number-input__control {
+  flex: 0 0 28px;
+  align-self: stretch;
+  border-right: 1px solid #d1d5db;
+  border-radius: 5px 0 0 5px;
+}
+.g-number-input--both .g-number-input__control--up { border-bottom: 0; }
+
+.g-number-input[data-density] {
+  --g-number-input-control-width: max(20px, calc(var(--g-number-input-density-px) * 2 + 12px));
+  gap: var(--g-number-input-density-gap);
+}
+.g-number-input[data-density] .g-number-input__input {
+  box-sizing: border-box;
+  min-height: var(--g-number-input-density-min-height);
+  padding: var(--g-number-input-density-py) var(--g-number-input-density-px);
+}
+.g-number-input[data-density].g-number-input--with-controls .g-number-input__input {
+  min-height: max(var(--g-number-input-density-min-height), 28px);
+  padding-right: calc(var(--g-number-input-control-width) + var(--g-number-input-density-gap));
+}
+.g-number-input[data-density] .g-number-input__control {
+  width: var(--g-number-input-control-width);
+  min-height: 13px;
+  flex-shrink: 0;
+}
+.g-number-input[data-density].g-number-input--framed .g-number-input__input {
+  padding-right: var(--g-number-input-density-px);
+}
+.g-number-input[data-density].g-number-input--framed > .g-number-input__control {
+  flex-basis: var(--g-number-input-control-width);
+}
+.g-number-input[data-density] .g-number-input__prefix { margin-left: var(--g-number-input-density-px); }
+.g-number-input[data-density] .g-number-input__suffix { margin-right: var(--g-number-input-density-px); }

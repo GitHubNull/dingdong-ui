@@ -1,5 +1,5 @@
 <template>
-  <div class="column-list">
+  <div class="column-list" :style="densityStyle" :data-density="density">
     <div
       v-for="column in columns"
       :key="column.key"
@@ -35,6 +35,8 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 
 const { t } = useI18n()
 
@@ -45,6 +47,7 @@ interface ColumnConfigItem {
 }
 
 interface Props {
+  density?: ControlDensity
   columns: readonly ColumnConfigItem[]
   visibleColumns: Readonly<Record<string, boolean>>
   requiredColumns: readonly string[]
@@ -56,6 +59,7 @@ interface Emits {
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-column-config-editor')
 
 const isRequired = (key: string) => props.requiredColumns.includes(key)
 </script>
@@ -137,6 +141,15 @@ const isRequired = (key: string) => props.requiredColumns.includes(key)
 .visibility-toggle.disabled .toggle-text {
   color: #9ca3af;
   font-weight: 500;
+}
+
+.column-list[data-density] .column-item {
+  padding: var(--g-column-config-editor-density-py) var(--g-column-config-editor-density-px);
+  gap: var(--g-column-config-editor-density-gap);
+}
+
+.column-list[data-density] .visibility-toggle {
+  gap: var(--g-column-config-editor-density-gap);
 }
 
 .required-badge {

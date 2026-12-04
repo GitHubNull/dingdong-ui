@@ -7,7 +7,10 @@
 }
 
 .g-speeddial__button {
-  @apply relative z-20 inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:opacity-50 disabled:cursor-not-allowed;
+  box-sizing: border-box;
+  width: var(--g-speeddial-button-size, 48px);
+  height: var(--g-speeddial-button-size, 48px);
+  @apply relative z-20 inline-flex items-center justify-center rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:opacity-50 disabled:cursor-not-allowed;
 }
 
 .g-speeddial__button-icon {
@@ -42,7 +45,8 @@
 /* 线性：菜单沿方向排布。UL 常驻 pointer-events-none：收起时 item 透明但占据几何区域，
  * 不拦截点击（遮挡下层/相邻控件）；展开时由 item 自身 pointer-events:auto 恢复可点。 */
 .g-speeddial--linear .g-speeddial__menu {
-  @apply absolute flex gap-2 z-10 pointer-events-none;
+  gap: var(--g-speeddial-gap, 8px);
+  @apply absolute flex z-10 pointer-events-none;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -50,7 +54,7 @@
 
 .g-speeddial--linear.g-speeddial--up .g-speeddial__menu {
   flex-direction: column-reverse;
-  bottom: calc(100% + 0.5rem);
+  bottom: calc(100% + var(--g-speeddial-gap, 8px));
   top: auto;
   left: 50%;
   transform: translateX(-50%);
@@ -58,14 +62,14 @@
 
 .g-speeddial--linear.g-speeddial--down .g-speeddial__menu {
   flex-direction: column;
-  top: calc(100% + 0.5rem);
+  top: calc(100% + var(--g-speeddial-gap, 8px));
   left: 50%;
   transform: translateX(-50%);
 }
 
 .g-speeddial--linear.g-speeddial--left .g-speeddial__menu {
   flex-direction: row-reverse;
-  right: calc(100% + 0.5rem);
+  right: calc(100% + var(--g-speeddial-gap, 8px));
   left: auto;
   top: 50%;
   transform: translateY(-50%);
@@ -73,13 +77,17 @@
 
 .g-speeddial--linear.g-speeddial--right .g-speeddial__menu {
   flex-direction: row;
-  left: calc(100% + 0.5rem);
+  left: calc(100% + var(--g-speeddial-gap, 8px));
   top: 50%;
   transform: translateY(-50%);
 }
 
 .g-speeddial__item {
-  @apply inline-flex items-center justify-center w-10 h-10 rounded-full bg-white text-gray-600 shadow-md border border-gray-200 hover:bg-gray-50 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-200;
+  position: relative;
+  box-sizing: border-box;
+  width: var(--g-speeddial-item-size, 40px);
+  height: var(--g-speeddial-item-size, 40px);
+  @apply inline-flex items-center justify-center rounded-full bg-white text-gray-600 shadow-md border border-gray-200 hover:bg-gray-50 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-200;
   opacity: 0;
   transform: scale(0.4);
   pointer-events: none;
@@ -113,4 +121,29 @@
 
 .g-speeddial__separator {
   @apply w-6 border-t border-gray-300 my-1;
+}
+
+.g-speeddial__tooltip {
+  @apply absolute z-30 rounded bg-gray-900 text-white text-xs font-normal whitespace-nowrap pointer-events-none;
+  padding: var(--g-speed-dial-density-py, 4px) var(--g-speed-dial-density-px, 8px);
+}
+.g-speeddial__tooltip--right {
+  left: calc(100% + var(--g-speeddial-gap, 8px));
+  top: 50%;
+  transform: translateY(-50%);
+}
+.g-speeddial__tooltip--left {
+  right: calc(100% + var(--g-speeddial-gap, 8px));
+  top: 50%;
+  transform: translateY(-50%);
+}
+.g-speeddial__tooltip--top {
+  bottom: calc(100% + var(--g-speeddial-gap, 8px));
+  left: 50%;
+  transform: translateX(-50%);
+}
+.g-speeddial__tooltip--bottom {
+  top: calc(100% + var(--g-speeddial-gap, 8px));
+  left: 50%;
+  transform: translateX(-50%);
 }

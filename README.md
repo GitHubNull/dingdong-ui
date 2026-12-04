@@ -60,6 +60,23 @@ import {
 
 > 当前 `exports` 映射不支持省略 `index.ts` 的目录导入（`dingdong-ui/components/layout` 会解析失败），请使用上面的完整路径，或直接导入具体文件（如 `dingdong-ui/components/basic/GButton.vue`）。建议按目录深路径导入，避免根 barrel 引入不需要的重型组件。
 
+## 紧凑度（density）
+
+所有组件支持独立 `density`，通过 padding、gap 与必要盒模型几何调整紧凑度；普通文字字号不变，未设置时保持旧外观。
+
+- 容器五档：`tight / compact / normal / relaxed / loose`（瘦皱 / 瘦小 / 健壮 / 丰满 / 丰硕）。
+- 功能与图标七档：`xxs / xs / sm / md / lg / xl / xxl`（超小 / 特小 / 小 / 中 / 大 / 特大 / 超大）。
+- 容器沿组件树自动继承（含 Teleport 浮层），子组件可局部覆盖；精确设置的 padding/gap/尺寸优先于 density。
+
+```vue
+<GCard density="compact">
+  <GInput />
+  <GButton density="xl">局部宽松按钮</GButton>
+</GCard>
+```
+
+完整契约见 [doc/参考/README.md](doc/参考/README.md#紧凑度density契约)，可运行矩阵见 showcase「紧凑度」专题。
+
 环形右键菜单（多级同心环，中心可配置高频操作入口）：
 
 ```vue

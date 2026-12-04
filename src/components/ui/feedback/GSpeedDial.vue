@@ -42,6 +42,7 @@
       :class="{ 'g-speeddial__menu--visible': isVisible, 'g-speeddial__menu--linear': isLinear }"
       :style="menuStyle"
       role="menu"
+      :aria-hidden="!isVisible || undefined"
       @keydown="onMenuKeydown"
     >
       <li v-for="(item, index) in model ?? []" :key="index" role="none" class="g-speeddial__menu-item">
@@ -51,32 +52,41 @@
           :href="item.url"
           :target="item.target"
           class="g-speeddial__item"
-          :class="{ 'g-speeddial__item--disabled': item.disabled }"
+          :class="{ 'g-speeddial__item--disabled': isItemDisabled(item) }"
+          :aria-disabled="isItemDisabled(item) || undefined"
+          :tabindex="!isVisible || isItemDisabled(item) ? -1 : 0"
           role="menuitem"
           :style="itemStyle(index)"
           :aria-label="item.label"
-          :title="tooltipOptions ? item.label : undefined"
+          :aria-describedby="tooltipIndex === index ? tooltipId : undefined"
+          v-on="tooltipEvents(index)"
           @click="onItemClick(item, $event)"
         >
           <slot name="item" :item="item" :index="index">
             <component :is="resolveItemIcon(item.icon)" v-if="resolveItemIcon(item.icon)" size="18" />
           </slot>
+          <span v-if="tooltipIndex === index" :id="tooltipId" role="tooltip"
+            class="g-speeddial__tooltip" :class="tooltipClass">{{ item.label }}</span>
         </a>
         <button
           v-else
           type="button"
           class="g-speeddial__item"
           role="menuitem"
-          :disabled="item.disabled"
+          :disabled="isItemDisabled(item)"
+          :tabindex="!isVisible || isItemDisabled(item) ? -1 : 0"
           :style="itemStyle(index)"
           :aria-label="item.label"
-          :title="tooltipOptions ? item.label : undefined"
+          :aria-describedby="tooltipIndex === index ? tooltipId : undefined"
+          v-on="tooltipEvents(index)"
           v-bind="actionButtonProps"
           @click="onItemClick(item, $event)"
         >
           <slot name="item" :item="item" :index="index">
             <component :is="resolveItemIcon(item.icon)" v-if="resolveItemIcon(item.icon)" size="18" />
           </slot>
+          <span v-if="tooltipIndex === index" :id="tooltipId" role="tooltip"
+            class="g-speeddial__tooltip" :class="tooltipClass">{{ item.label }}</span>
         </button>
       </li>
     </ul>
@@ -84,7 +94,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RiAddLine, RiCloseLine } from '@remixicon/vue'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
@@ -93,13 +103,22 @@ import {
   calculatePointStyle,
   calculateTransitionDelay,
   directionFlex,
+  densityRadius,
   isLinearType
 } from './speedDialUtils'
 import type { SpeedDialItem, SpeedDialProps } from '../types'
+import { useSpeedDialTooltip } from './speedDialTooltip'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
+
+interface Props extends SpeedDialProps {
+  density?: ControlDensity
+  buttonSpacing?: number
+}
 
 const { t } = useI18n()
 
-const props = withDefaults(defineProps<SpeedDialProps>(), {
+const props = withDefaults(defineProps<Props>(), {
   model: undefined,
   visible: undefined,
   direction: 'up',
@@ -135,22 +154,23 @@ const innerVisible = ref(props.visible ?? false)
 watch(() => props.visible, value => {
   if (value !== undefined) innerVisible.value = value
 })
-const isVisible = computed(() => innerVisible.value)
+const isVisible = computed(() => props.visible ?? innerVisible.value)
+const { tooltipIndex, tooltipId, tooltipClass, tooltipEvents, clearTooltip } = useSpeedDialTooltip(props, isVisible)
 
 function setVisible(value: boolean): void {
-  if (innerVisible.value === value) return
-  innerVisible.value = value
+  if (isVisible.value === value) return
+  if (props.visible === undefined) innerVisible.value = value
   emit('update:visible', value)
 }
 
 function show(focusFirst = false): void {
   if (props.disabled) return
   setVisible(true)
-  // 菜单项常驻 DOM（CSS 控制可见性），可同步聚焦
-  if (focusFirst) focusItemAt(0)
+  if (focusFirst) nextTick(() => { if (isVisible.value) focusItemAt(0) })
 }
 
 function hide(restoreFocus = false): void {
+  clearTooltip()
   setVisible(false)
   if (restoreFocus) buttonEl.value?.focus()
 }
@@ -188,13 +208,20 @@ const rootClasses = computed(() => [
   { 'g-speeddial--open': isVisible.value, 'g-speeddial--disabled': props.disabled }
 ])
 
+const { tokens, densityStyle } = useDensity(() => props.density, 'control', 'g-speed-dial')
+const buttonSize = computed(() => tokens.value ? tokens.value.minHeight! + 8 : 48)
+const itemSize = computed(() => tokens.value?.minHeight ?? 40)
+const buttonSpacing = computed(() => props.buttonSpacing ?? tokens.value?.gap ?? 8)
 const rootStyle = computed(() => {
-  if (!isLinear.value) return undefined
-  const flex = directionFlex(props.direction ?? 'up')
+  const flex = isLinear.value ? directionFlex(props.direction ?? 'up') : undefined
   return {
-    flexDirection: flex.root,
-    alignItems: flex.alignItems,
-    justifyContent: flex.justifyContent
+    ...densityStyle.value,
+    '--g-speeddial-button-size': `${buttonSize.value}px`,
+    '--g-speeddial-item-size': `${itemSize.value}px`,
+    '--g-speeddial-gap': `${buttonSpacing.value}px`,
+    flexDirection: flex?.root,
+    alignItems: flex?.alignItems,
+    justifyContent: flex?.justifyContent
   }
 })
 
@@ -205,12 +232,15 @@ const menuStyle = computed(() => {
 })
 
 const itemCount = computed(() => (props.model ?? []).length)
+const radius = computed(() => props.radius ?? (tokens.value || props.buttonSpacing !== undefined
+  ? densityRadius(itemCount.value, props.type, buttonSize.value, itemSize.value, buttonSpacing.value)
+  : itemCount.value * 20))
 
 function itemStyle(index: number): Record<string, string> {
   const delay = `${calculateTransitionDelay(index, itemCount.value, props.transitionDelay ?? 30, isVisible.value)}ms`
   if (isLinear.value) return { transitionDelay: delay }
   return {
-    ...calculatePointStyle(index, itemCount.value, props.type ?? 'linear', props.direction ?? 'up', props.radius ?? 0),
+    ...calculatePointStyle(index, itemCount.value, props.type ?? 'linear', props.direction ?? 'up', radius.value),
     transitionDelay: delay
   }
 }
@@ -226,8 +256,12 @@ function resolveItemIcon(icon?: string) {
 }
 
 // ---------- 交互 ----------
+function isItemDisabled(item: SpeedDialItem): boolean {
+  return !!(props.disabled || item.disabled || props.actionButtonProps?.disabled)
+}
+
 function onItemClick(item: SpeedDialItem, event: MouseEvent): void {
-  if (item.disabled) {
+  if (!isVisible.value || isItemDisabled(item)) {
     event.preventDefault()
     event.stopPropagation()
     return
@@ -245,11 +279,16 @@ function onButtonKeydown(event: KeyboardEvent): void {
   }
 }
 
+function enabledItems(): HTMLElement[] {
+  return Array.from(menuEl.value?.querySelectorAll<HTMLElement>('.g-speeddial__item') ?? [])
+    .filter(item => !item.hasAttribute('disabled') && item.getAttribute('aria-disabled') !== 'true')
+}
+
 function focusItemAt(index: number): void {
-  const items = menuEl.value?.querySelectorAll<HTMLElement>('.g-speeddial__item:not(:disabled)')
-  if (!items || items.length === 0) return
-  const clamped = Math.max(0, Math.min(index, items.length - 1))
-  items[clamped]?.focus()
+  const items = enabledItems()
+  if (items.length === 0) return
+  const wrapped = (index % items.length + items.length) % items.length
+  items[wrapped]?.focus()
 }
 
 function onMenuKeydown(event: KeyboardEvent): void {
@@ -265,7 +304,7 @@ function onMenuKeydown(event: KeyboardEvent): void {
   const action = arrowKeyAction(props.direction ?? 'up', event.key)
   if (!action) return
   event.preventDefault()
-  const items = Array.from(menuEl.value?.querySelectorAll<HTMLElement>('.g-speeddial__item:not(:disabled)') ?? [])
+  const items = enabledItems()
   const current = items.findIndex(el => el === document.activeElement)
   const next = action === 'next' ? current + 1 : current - 1
   focusItemAt(next < 0 ? items.length - 1 : next)

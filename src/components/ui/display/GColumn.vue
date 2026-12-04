@@ -13,6 +13,7 @@ import {
   type GColumnInstance
 } from './columnRegistry'
 import type { ColumnProps } from '../types'
+import { useDensity } from '../../../composables/useDensity'
 
 // 不用 defineProps：Boolean 断言会把未传入的可选布尔 prop 变成 false，
 // 破坏「未设置 = 默认」的三态语义（showFilterMenu/exportable 等）。attrs 原样保留，
@@ -25,10 +26,12 @@ const registry = inject(G_COLUMN_REGISTRY, null)
 const groupUid = inject(G_COLUMN_GROUP, undefined)
 const rowUid = inject(G_COLUMN_ROW, undefined)
 
+const stableProps = stabilizeColumnAttrs(attrs as Record<string, unknown>)
+const columnProps = normalizeColumnProps(stableProps as Readonly<ColumnProps>)
+const density = useDensity(() => columnProps.density, 'container', 'g-column')
 let instance: GColumnInstance | null = null
 if (registry) {
-  const stableProps = stabilizeColumnAttrs(attrs as Record<string, unknown>)
-  instance = registry.registerColumn(normalizeColumnProps(stableProps as Readonly<ColumnProps>), slots, groupUid, rowUid)
+  instance = registry.registerColumn(columnProps, slots, groupUid, rowUid, density.level)
 } else {
   // eslint-disable-next-line no-console
   console.warn('[dingdong-ui] GColumn 必须作为 GDataTable / GTreeTable 的子组件使用')

@@ -1,136 +1,40 @@
 .g-tree {
   @apply relative text-sm text-gray-700;
-  /* 超长不可断行标签不撑破页面：容器内部横向滚动（对齐 PrimeVue 树容器滚动行为） */
   overflow-x: auto;
 }
-
-/* 头部 / 底部 */
-:deep(.g-tree__header) {
-  @apply px-3.5 py-2 text-slate-700 border-b border-slate-200;
+.g-tree__header, .g-tree__footer {
+  @apply text-slate-700 border-slate-200;
+  padding: var(--g-tree-density-py, 8px) var(--g-tree-density-px, 14px);
 }
-
-:deep(.g-tree__footer) {
-  @apply px-3.5 py-2 text-slate-700 border-t border-slate-200;
+.g-tree__header { @apply border-b; }
+.g-tree__footer { @apply border-t; }
+.g-tree__filter-container {
+  @apply relative bg-white;
+  padding: var(--g-tree-density-gap, 14px);
 }
-
-/* 筛选：官方口径 14px 衬距、35px 输入框、右侧放大镜 */
-:deep(.g-tree__filter-container) {
-  @apply relative p-3.5 bg-white;
-}
-
-:deep(.g-tree__filter-input) {
-  @apply w-full h-9 pl-2.5 pr-9 text-sm border border-slate-300 rounded-md bg-white;
+.g-tree__filter-input {
+  @apply w-full text-sm border border-slate-300 rounded-md bg-white;
   @apply focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500;
+  box-sizing: border-box;
+  min-height: var(--g-tree-density-min-height, 36px);
+  padding: var(--g-tree-density-py, 0px) 36px var(--g-tree-density-py, 0px) var(--g-tree-density-px, 10px);
 }
-
-:deep(.g-tree__filter-icon) {
-  @apply absolute right-5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none;
+.g-tree__filter-icon {
+  @apply absolute top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none;
+  right: calc(var(--g-tree-density-gap, 14px) + 6px);
 }
-
-/* 根/子列表 */
-:deep(.g-tree__root),
-:deep(.g-tree__children) {
-  @apply m-0 p-0 list-none;
+.g-tree__root { @apply m-0 p-0 list-none; }
+.g-tree__empty {
+  @apply text-sm text-gray-400 text-center;
+  padding: var(--g-tree-density-py, 16px) var(--g-tree-density-px, 12px);
 }
-
-/* 节点：官方 32px 行高、4px×8px 内边距、6px 圆角、6px 图标间距 */
-:deep(.g-tree__node-content) {
-  @apply flex items-center gap-1.5 px-2 py-1 min-h-8 rounded-md select-none;
-}
-
-:deep(.g-tree__node-content--draggable) {
-  @apply cursor-grab;
-}
-
-:deep(.g-tree__node-content--selected) {
-  @apply bg-blue-600 text-white;
-}
-
-.g-tree--highlight :deep(.g-tree__node-content--selected) {
-  @apply bg-blue-50 text-blue-700;
-}
-
-:deep(.g-tree__node-content--drop-inside) {
-  @apply ring-2 ring-blue-400 ring-inset;
-}
-
-:deep(.g-tree__toggler) {
-  @apply inline-flex items-center justify-center w-6 h-6 rounded-full text-slate-500 shrink-0;
-  @apply hover:bg-slate-100 cursor-pointer;
-  @apply focus:outline-none focus:ring-2 focus:ring-blue-500;
-}
-
-:deep(.g-tree__node-content--selected .g-tree__toggler) {
-  @apply text-white hover:bg-blue-500;
-}
-
-.g-tree--highlight :deep(.g-tree__node-content--selected .g-tree__toggler) {
-  @apply text-blue-700 hover:bg-blue-100;
-}
-
-:deep(.g-tree__toggler--leaf) {
-  @apply inline-block w-6 h-6;
-}
-
-:deep(.g-tree__toggler-spinner) {
-  @apply animate-spin;
-}
-
-:deep(.g-tree__checkbox) {
-  /* 原生复选框忽略 padding；加宽与展开钮间距，走 WCAG 2.5.8 间距豁免 */
-  @apply w-4 h-4 accent-blue-600 cursor-pointer shrink-0;
-  margin-left: 4px;
-}
-
-:deep(.g-tree__node-body) {
-  @apply flex items-center gap-1 min-w-0;
-}
-
-:deep(.g-tree__node-icon) {
-  @apply shrink-0 text-gray-500;
-}
-
-:deep(.g-tree__node-content--selected .g-tree__node-icon) {
-  @apply text-white;
-}
-
-.g-tree--highlight :deep(.g-tree__node-content--selected .g-tree__node-icon) {
-  @apply text-blue-600;
-}
-
-:deep(.g-tree__node-label) {
-  @apply truncate;
-}
-
-/* 拖放落点 */
-:deep(.g-tree__drop-point) {
-  @apply h-0.5 mx-1 my-0.5 rounded bg-blue-500;
-}
-
-/* 空态 / 加载 */
-:deep(.g-tree__empty) {
-  @apply px-3 py-4 text-sm text-gray-400 text-center;
-}
-
-:deep(.g-tree__loading-mask) {
+.g-tree__loading-mask {
   @apply absolute inset-0 z-10 flex items-center justify-center bg-white/70;
+  gap: var(--g-tree-density-gap, 0px);
 }
-
-:deep(.g-tree__loading-indicator) {
-  @apply flex items-center justify-center border-t border-gray-200 py-2;
+.g-tree__loading-indicator {
+  @apply flex items-center justify-center border-t border-gray-200;
+  padding: var(--g-tree-density-py, 8px) var(--g-tree-density-px, 0px);
+  gap: var(--g-tree-density-gap, 0px);
 }
-
-:deep(.g-tree__loading-icon) {
-  @apply animate-spin text-blue-600;
-}
-
-/* 键盘导航焦点环（焦点在节点根 li 上，样式落在内容行） */
-:deep(.g-tree__node:focus-visible) {
-  outline: none;
-}
-
-:deep(.g-tree__node:focus-visible > .g-tree__node-content) {
-  outline: 2px solid rgb(37 99 235);
-  outline-offset: -2px;
-  border-radius: 4px;
-}
+.g-tree__loading-icon { @apply animate-spin text-blue-600; }

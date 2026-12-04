@@ -1,8 +1,20 @@
 <template>
-  <div class="g-number-input" :class="numberInputClasses">
+  <div class="g-number-input" :class="numberInputClasses" :style="densityStyle" :data-density="density">
+    <button
+      v-if="controls && controlsPosition === 'both'"
+      type="button"
+      class="g-number-input__control g-number-input__control--down"
+      aria-label="−"
+      :disabled="disabled || readonly || (min !== undefined && Number(inputValue) <= min)"
+      @click="decrement"
+      @mousedown="startRepeat(decrement)"
+      @mouseup="stopRepeat"
+      @mouseleave="stopRepeat"
+    ><RiSubtractLine size="12" /></button>
+    <div v-if="$slots.prefix" class="g-number-input__prefix"><slot name="prefix" /></div>
     <input
       ref="inputRef"
-      v-model="inputValue"
+      :value="inputValue"
       type="number"
       :class="inputClasses"
       :placeholder="placeholder"
@@ -18,11 +30,13 @@
       @keydown="handleKeydown"
     />
     
+    <div v-if="$slots.suffix" class="g-number-input__suffix"><slot name="suffix" /></div>
     <!-- 控制按钮 -->
     <div v-if="controls" class="g-number-input__controls">
       <button
         type="button"
         class="g-number-input__control g-number-input__control--up"
+        aria-label="+"
         :disabled="disabled || readonly || (max !== undefined && Number(inputValue) >= max)"
         @click="increment"
         @mousedown="startRepeat(increment)"
@@ -32,7 +46,9 @@
         <RiAddLine size="12" />
       </button>
       <button
+        v-if="controlsPosition === 'right'"
         type="button"
+        aria-label="−"
         class="g-number-input__control g-number-input__control--down"
         :disabled="disabled || readonly || (min !== undefined && Number(inputValue) <= min)"
         @click="decrement"
@@ -44,20 +60,12 @@
       </button>
     </div>
 
-    <!-- 前缀插槽 -->
-    <div v-if="$slots.prefix" class="g-number-input__prefix">
-      <slot name="prefix"></slot>
-    </div>
 
-    <!-- 后缀插槽 -->
-    <div v-if="$slots.suffix" class="g-number-input__suffix">
-      <slot name="suffix"></slot>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, useSlots } from 'vue'
+import { ref, computed, watch, nextTick, useSlots, getCurrentInstance } from 'vue'
 import { RiAddLine, RiSubtractLine } from '@remixicon/vue'
 import {
   buildNumberInputClasses,
@@ -67,8 +75,12 @@ import {
   parseNumericValue
 } from './numberInputUtils'
 import { useRepeatAction } from './composables/useRepeatAction'
+import { isControlDisabled } from './controlState'
+import type { ControlDensity } from '../types/density'
+import { useDensity } from '../../../composables/useDensity'
 
 interface Props {
+  density?: ControlDensity
   modelValue?: number | string
   placeholder?: string
   disabled?: boolean
@@ -96,6 +108,8 @@ const props = withDefaults(defineProps<Props>(), {
   controlsPosition: 'right'
 })
 
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-number-input')
+
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
   focus: [event: FocusEvent]
@@ -122,6 +136,8 @@ const numberInputClasses = computed(() => {
     controls: props.controls
   })
   if (slots.suffix) classes.push('g-number-input--with-suffix')
+  if (props.controlsPosition === 'both') classes.push('g-number-input--both')
+  if (slots.prefix || slots.suffix || (props.controls && props.controlsPosition === 'both')) classes.push('g-number-input--framed')
   return classes
 })
 
@@ -148,9 +164,23 @@ watch(
   { immediate: true }
 )
 
+const instance = getCurrentInstance()!
+const syncControlledValue = () => {
+  const rawProps = instance.vnode.props ?? {}
+  if (!('modelValue' in rawProps) && !('model-value' in rawProps)) return
+  nextTick(() => {
+    inputValue.value = formatValue(props.modelValue)
+    if (inputRef.value) inputRef.value.value = inputValue.value
+  })
+}
+
 // 事件处理
 const handleInput = (event: Event) => {
   const target = event.target as HTMLInputElement
+  if (props.disabled || props.readonly || isControlDisabled(target)) {
+    target.value = inputValue.value
+    return
+  }
   inputValue.value = target.value
   
   const parsedValue = parseValue(target.value)
@@ -159,6 +189,10 @@ const handleInput = (event: Event) => {
 
 const handleChange = (event: Event) => {
   const target = event.target as HTMLInputElement
+  if (props.disabled || props.readonly || isControlDisabled(target)) {
+    target.value = inputValue.value
+    return
+  }
   const parsedValue = parseValue(target.value)
   
   // 格式化显示值
@@ -166,6 +200,7 @@ const handleChange = (event: Event) => {
   
   emit('update:modelValue', parsedValue)
   emit('change', parsedValue)
+  syncControlledValue()
 }
 
 const handleFocus = (event: FocusEvent) => {
@@ -198,7 +233,7 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 // 数值增减
 const stepValue = (delta: number) => {
-  if (props.disabled || props.readonly) return
+  if (props.disabled || props.readonly || (inputRef.value && isControlDisabled(inputRef.value))) return
 
   const formattedValue = getSteppedInputValue(inputValue.value, delta, {
     step: props.step || 1,
@@ -213,6 +248,7 @@ const stepValue = (delta: number) => {
   const parsedValue = parseValue(formattedValue)
   emit('update:modelValue', parsedValue)
   emit('change', parsedValue)
+  syncControlledValue()
 }
 
 const increment = () => stepValue(props.step || 1)

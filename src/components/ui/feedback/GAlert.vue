@@ -8,6 +8,7 @@
     <div
       v-if="visible"
       :class="alertClasses"
+      :style="densityStyle"
       role="alert"
       :aria-live="type === 'error' ? 'assertive' : 'polite'"
     >
@@ -41,7 +42,8 @@
         @click="handleClose"
         :aria-label="displayCloseText"
       >
-        <RiCloseLine size="14" />
+        <span v-if="closeText">{{ closeText }}</span>
+        <component v-else :is="resolveFasIcon(closeIcon) || RiCloseLine" size="14" />
       </button>
     </div>
   </Transition>
@@ -51,10 +53,13 @@
 import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
 import { RiCloseLine } from '@remixicon/vue'
-import { feedbackIconMap } from '../../../utils/fasIconMap'
+import { feedbackIconMap, resolveFasIcon } from '../../../utils/fasIconMap'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 import type { Component } from 'vue'
 
 export interface AlertProps {
+  density?: ControlDensity
   type?: 'success' | 'info' | 'warning' | 'error'
   title?: string
   description?: string
@@ -85,6 +90,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: boolean]
 }>()
 
+const { densityStyle, isActive } = useDensity(() => props.density, 'control', 'g-alert')
 const visible = ref(props.modelValue)
 
 watch(() => props.modelValue, (newVal) => {
@@ -99,7 +105,8 @@ const alertClasses = computed(() => {
       'g-alert--center': props.center,
       'g-alert--banner': props.banner,
       'g-alert--with-icon': props.showIcon,
-      'g-alert--closable': props.closable
+      'g-alert--closable': props.closable,
+      'g-alert--flow': isActive.value || !!props.closeText
     }
   ]
   
@@ -211,6 +218,21 @@ const onLeave = () => {
 
 .g-alert__close svg {
   @apply text-sm opacity-60 hover:opacity-100;
+}
+
+.g-alert--flow {
+  padding: var(--g-alert-density-py, 16px) var(--g-alert-density-px, 16px);
+  gap: var(--g-alert-density-gap, 12px);
+  min-height: var(--g-alert-density-min-height, auto);
+}
+.g-alert--flow > .g-alert__icon, .g-alert--flow > .g-alert__close {
+  position: static;
+  flex-shrink: 0;
+}
+.g-alert--flow .g-alert__title { margin-bottom: var(--g-alert-density-gap, 4px); }
+.g-alert--flow .g-alert__action {
+  margin-top: var(--g-alert-density-gap, 12px);
+  gap: var(--g-alert-density-gap, 8px);
 }
 
 /* 动画 */

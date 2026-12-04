@@ -24,8 +24,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
 
 interface Props {
+  density?: ContainerDensity
   /** 工具栏变体 */
   variant?: 'default' | 'compact' | 'dense' | 'spacious'
   /** 背景样式 */
@@ -49,14 +52,10 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  variant: 'default',
   background: 'light',
   height: 'auto',
   bordered: true,
   shadow: false,
-  gap: 16,
-  buttonSpacing: 8,
-  padding: '12px 16px',
   sticky: false,
   position: 'top'
 })
@@ -69,7 +68,7 @@ const toolbarClasses = computed(() => {
   const classes = ['g-toolbar']
   
   // 变体样式
-  classes.push(`g-toolbar--${props.variant}`)
+  classes.push(`g-toolbar--${props.variant ?? 'default'}`)
   
   // 背景样式
   classes.push(`g-toolbar--${props.background}`)
@@ -93,11 +92,16 @@ const toolbarClasses = computed(() => {
   return classes
 })
 
+const { tokens, densityStyle, isExplicit } = useDensity(() => props.density, 'container', 'g-toolbar')
+const spacing = computed(() => isExplicit.value || props.variant === undefined ? tokens.value : undefined)
 const toolbarStyle = computed(() => ({
+  ...densityStyle.value,
   height: formatSize(props.height),
-  padding: formatSize(props.padding),
-  gap: props.gap > 0 ? `${props.gap}px` : undefined,
-  '--button-spacing': `${props.buttonSpacing}px`
+  minHeight: props.height !== 'auto' ? '0px' : spacing.value ? `${spacing.value.minHeight}px` : undefined,
+  padding: props.padding !== undefined ? formatSize(props.padding)
+    : spacing.value ? `${spacing.value.py}px ${spacing.value.px}px` : '12px 16px',
+  gap: `${props.gap ?? spacing.value?.gap ?? 16}px`,
+  '--button-spacing': props.buttonSpacing !== undefined ? `${props.buttonSpacing}px` : spacing.value ? `${spacing.value.gap}px` : undefined
 }))
 </script>
 
@@ -125,7 +129,7 @@ const toolbarStyle = computed(() => ({
 
 /* 背景样式 */
 .g-toolbar--light {
-  @apply bg-gray-50 text-gray-900 border-b border-gray-200;
+  @apply bg-gray-50 text-gray-900;
 }
 
 .g-toolbar--dark {
@@ -188,18 +192,8 @@ const toolbarStyle = computed(() => ({
   @apply flex-1;
 }
 
-/* 子元素间距 - 使用CSS变量控制 */
-.toolbar-section > :deep(*:not(:last-child)) {
-  margin-right: var(--button-spacing, 8px);
-}
-
-.toolbar-section > :deep(.g-button:not(:last-child)) {
-  margin-right: var(--button-spacing, 8px);
-}
-
-/* 按钮组容器间距 */
-.toolbar-section > :deep(.button-group:not(:last-child)) {
-  margin-right: calc(var(--button-spacing, 8px) * 2);
+.toolbar-section {
+  gap: var(--button-spacing, 8px);
 }
 
 /* 分隔符样式 */
@@ -227,8 +221,8 @@ const toolbarStyle = computed(() => ({
     @apply gap-1;
   }
   
-  .toolbar-section > :deep(*:not(:last-child)) {
-    @apply mr-1;
+  .toolbar-section {
+    gap: var(--button-spacing, 4px);
   }
 }
 </style>

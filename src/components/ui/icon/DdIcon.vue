@@ -1,16 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 import { DD_ICON_INNER, DD_ICON_SOLID_INNER, type DdIconName } from './ddIconRegistry'
 
 const props = withDefaults(
   defineProps<{
     name: DdIconName
     size?: number | string
+    density?: ControlDensity
     /** line=线性（默认，RemixIcon 兼容）；solid=实心剪影 */
     variant?: 'line' | 'solid'
   }>(),
-  { size: 24, variant: 'line' }
+  { variant: 'line' }
 )
+
+const { tokens, densityStyle } = useDensity(() => props.density, 'control', 'dd-icon')
+const effectiveSize = computed(() => props.size ?? tokens.value?.iconSize ?? 24)
 
 const inner = computed(
   () =>
@@ -22,8 +28,9 @@ const inner = computed(
   <svg
     v-if="variant === 'solid'"
     class="dd-icon dd-icon--solid"
-    :width="size"
-    :height="size"
+    :width="effectiveSize"
+    :height="effectiveSize"
+    :style="densityStyle"
     viewBox="0 0 24 24"
     fill="currentColor"
     xmlns="http://www.w3.org/2000/svg"
@@ -33,8 +40,9 @@ const inner = computed(
   <svg
     v-else
     class="dd-icon"
-    :width="size"
-    :height="size"
+    :width="effectiveSize"
+    :height="effectiveSize"
+    :style="densityStyle"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"

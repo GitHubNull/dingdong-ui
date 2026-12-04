@@ -1,9 +1,9 @@
 <template>
-  <div class="g-input-wrapper">
+  <div class="g-input-wrapper" :style="densityStyle" :data-density="density">
     <label v-if="label" :for="inputId" class="g-input__label">
       {{ label }}
     </label>
-    <div class="g-input__container">
+    <div class="g-input__container" :class="{ 'g-input__container--clear-and-suffix': clearable && modelValue && suffixIcon }">
       <component :is="resolveFasIcon(prefixIcon)" v-if="prefixIcon" size="16" class="g-input__prefix-icon" />
       <input
         :id="inputId"
@@ -36,6 +36,7 @@
         :title="t('ui.input.clear')"
         :aria-label="t('ui.input.clear')"
         type="button"
+        :disabled="disabled || readonly"
         @click="clearValue"
       >
         <RiCloseLine size="14" />
@@ -50,35 +51,24 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import { RiCloseLine } from '@remixicon/vue'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
-
-interface Props {
-  modelValue?: string
-  type?: 'text' | 'password' | 'email' | 'number' | 'tel' | 'url' | 'search'
-  label?: string
-  placeholder?: string
-  disabled?: boolean
-  readonly?: boolean
-  error?: string
-  prefixIcon?: string
-  suffixIcon?: string
-  clearable?: boolean
-  size?: 'sm' | 'md' | 'lg'
-  min?: number
-  max?: number
-}
+import { isControlDisabled } from './controlState'
+import type { InputProps as Props } from '../types/basic'
+import { useDensity } from '../../../composables/useDensity'
 
 const { t } = useI18n()
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   type: 'text',
   disabled: false,
   readonly: false,
   clearable: false,
   size: 'md'
 })
+
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-input')
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
@@ -92,7 +82,14 @@ const inputId = computed(() => `g-input-${Math.random().toString(36).substr(2, 9
 
 const handleInput = (event: Event) => {
   const target = event.target as HTMLInputElement
+  if (props.disabled || props.readonly || isControlDisabled(target)) {
+    target.value = props.modelValue ?? ''
+    return
+  }
   emit('update:modelValue', target.value)
+  nextTick(() => {
+    if (target.value !== (props.modelValue ?? '')) target.value = props.modelValue ?? ''
+  })
 }
 
 const handleFocus = (event: FocusEvent) => {
@@ -108,6 +105,7 @@ const handleEnter = (event: KeyboardEvent) => {
 }
 
 const clearValue = () => {
+  if (props.disabled || props.readonly || (inputRef.value && isControlDisabled(inputRef.value))) return
   emit('update:modelValue', '')
   inputRef.value?.focus()
 }
@@ -191,5 +189,37 @@ defineExpose({ focus })
 
 .g-input__error-message {
   @apply text-xs text-danger-500;
+}
+.g-input__container--clear-and-suffix .g-input { padding-right: 66px; }
+.g-input__container--clear-and-suffix .g-input__suffix-icon { right: 38px; }
+.g-input-wrapper[data-density] {
+  gap: var(--g-input-density-gap);
+  --g-input-clear-size: calc(var(--g-input-density-min-height) - 2px);
+}
+.g-input-wrapper[data-density] .g-input {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--g-input-density-min-height);
+  padding: var(--g-input-density-py) var(--g-input-density-px);
+}
+.g-input-wrapper[data-density] .g-input--with-prefix {
+  padding-left: calc(var(--g-input-density-px) + 16px + var(--g-input-density-gap));
+}
+.g-input-wrapper[data-density] .g-input--with-suffix {
+  padding-right: calc(var(--g-input-density-px) + var(--g-input-clear-size) + var(--g-input-density-gap));
+}
+.g-input-wrapper[data-density] .g-input__prefix-icon { left: var(--g-input-density-px); }
+.g-input-wrapper[data-density] .g-input__suffix-icon { right: var(--g-input-density-px); }
+.g-input-wrapper[data-density] .g-input__clear {
+  right: var(--g-input-density-px);
+  width: var(--g-input-clear-size);
+  height: var(--g-input-clear-size);
+  padding: 0;
+}
+.g-input-wrapper[data-density] .g-input__container--clear-and-suffix .g-input {
+  padding-right: calc(var(--g-input-density-px) + var(--g-input-clear-size) + 16px + var(--g-input-density-gap) * 2);
+}
+.g-input-wrapper[data-density] .g-input__container--clear-and-suffix .g-input__suffix-icon {
+  right: calc(var(--g-input-density-px) + var(--g-input-clear-size) + var(--g-input-density-gap));
 }
 </style>

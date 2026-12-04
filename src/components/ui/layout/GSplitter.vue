@@ -1,17 +1,20 @@
 <template>
   <div 
     :class="splitterClasses"
+    :style="densityStyle"
     ref="splitterRef"
   >
     <div 
       class="g-splitter__panel"
       :style="firstPanelStyle"
+      v-show="!isSmallScreen"
     >
       <slot name="first"></slot>
     </div>
     
     <div
       :class="resizerClasses"
+      v-show="!isSmallScreen"
       @mousedown="startResize"
       @touchstart="startResize"
     >
@@ -30,25 +33,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useSplitterDrag } from './composables/useSplitterDrag'
+import { useDensity } from '../../../composables/useDensity'
+import type { SplitterProps } from '../types/layout'
 
-interface Props {
-  layout?: 'horizontal' | 'vertical'
-  split?: number  // 分割比例 0-100
-  minSize?: number // 最小尺寸 px
-  maxSize?: number // 最大尺寸 px
-  disabled?: boolean
-  resizerWidth?: number
-  /** 是否保存分割状态到localStorage */
-  persistent?: boolean
-  /** localStorage键名 */
-  persistentKey?: string
-  /** 是否响应式（小屏幕自动收起） */
-  responsive?: boolean
-  /** 响应式断点 */
-  breakpoint?: number
-}
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<SplitterProps>(), {
   layout: 'horizontal',
   split: 50,
   minSize: 50,
@@ -67,9 +55,10 @@ const emit = defineEmits<{
   resize: [split: number]
 }>()
 
+const { densityStyle } = useDensity(() => props.density, 'container', 'g-splitter')
 const splitterRef = ref<HTMLElement>()
 
-const { currentSplit, isResizing, startResize } = useSplitterDrag(props, splitterRef, emit)
+const { currentSplit, isResizing, isSmallScreen, startResize } = useSplitterDrag(props, splitterRef, emit)
 
 const splitterClasses = computed(() => {
   const baseClasses = ['g-splitter']
@@ -112,6 +101,7 @@ const firstPanelStyle = computed(() => {
 })
 
 const secondPanelStyle = computed(() => {
+  if (isSmallScreen.value) return props.layout === 'vertical' ? { height: '100%' } : { width: '100%' }
   if (props.layout === 'vertical') {
     return { height: `${100 - currentSplit.value}%` }
   } else {

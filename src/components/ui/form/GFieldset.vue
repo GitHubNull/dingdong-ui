@@ -1,5 +1,5 @@
 <template>
-  <fieldset :class="fieldsetClasses" :disabled="disabled">
+  <fieldset :class="fieldsetClasses" :disabled="disabled" :style="densityStyle">
     <!-- 图例/标题 -->
     <legend v-if="legend || $slots.legend" :class="legendClasses">
       <slot name="legend">
@@ -20,7 +20,8 @@
     </div>
     
     <!-- 底部帮助信息 -->
-    <div v-if="help || $slots.help" class="g-fieldset__help">
+    <div v-if="error && errorMessage" class="g-fieldset__error" role="alert">{{ errorMessage }}</div>
+    <div v-else-if="help || $slots.help" class="g-fieldset__help">
       <slot name="help">
         {{ help }}
       </slot>
@@ -30,8 +31,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
 
 export interface FieldsetProps {
+  density?: ContainerDensity
   legend?: string
   description?: string
   help?: string
@@ -52,6 +56,7 @@ const props = withDefaults(defineProps<FieldsetProps>(), {
   variant: 'default',
   layout: 'vertical'
 })
+const { densityStyle } = useDensity(() => props.density, 'container', 'g-fieldset')
 
 const fieldsetClasses = computed(() => {
   return [
@@ -171,6 +176,20 @@ const legendClasses = computed(() => {
   @apply space-y-4;
 }
 
+.g-fieldset[data-density] .g-fieldset__content > * + * {
+  margin-top: var(--g-fieldset-density-gap);
+}
+
+.g-fieldset[data-density].g-fieldset--horizontal .g-fieldset__content,
+.g-fieldset[data-density].g-fieldset--inline .g-fieldset__content {
+  gap: var(--g-fieldset-density-gap);
+}
+
+.g-fieldset[data-density].g-fieldset--horizontal .g-fieldset__content > * + *,
+.g-fieldset[data-density].g-fieldset--inline .g-fieldset__content > * + * {
+  margin-top: 0;
+}
+
 .g-fieldset--small .g-fieldset__content {
   @apply space-y-3;
 }
@@ -197,6 +216,8 @@ const legendClasses = computed(() => {
 .g-fieldset--inline.g-fieldset--large .g-fieldset__content {
   @apply gap-6;
 }
+
+.g-fieldset__error { @apply text-red-600 text-sm mt-2; }
 
 /* 帮助信息 */
 .g-fieldset__help {

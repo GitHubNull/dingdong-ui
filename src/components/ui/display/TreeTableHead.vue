@@ -6,13 +6,13 @@
         :key="column.uid"
         scope="col"
         :class="headerCellClasses(column)"
-        :style="[column.props.style as any, column.props.headerStyle as any, ctx.resize.columnWidthStyle(column, ctx.columnKey(column.props, column.uid)), headerFrozenStyle(column)]"
+        :style="[columnDensityStyle(column), column.props.style as any, column.props.headerStyle as any, ctx.resize.columnWidthStyle(column, ctx.columnKey(column.props, column.uid)), headerFrozenStyle(column)]"
         :aria-sort="ariaSort(column)"
         @click="onHeaderClick($event, column)"
       >
         <span v-if="column.props.selectionMode" class="g-treetable__selection-cell" />
         <div v-else class="g-treetable__header-content" :class="{ 'g-treetable__header-content--sortable': column.props.sortable }">
-          <ColumnSlot v-if="column.slots.header" :slot="column.slots.header" :scope="headerScope(column)" />
+          <ColumnSlot v-if="column.slots.header" :density="column.density?.value" :slot="column.slots.header" :scope="headerScope(column)" />
           <span v-else>{{ column.props.header }}</span>
           <span v-if="column.props.sortable" class="g-treetable__sort-icon">
             <RiArrowUpLine v-if="sortOrderOf(column) === 1" size="14" />
@@ -35,10 +35,11 @@
       </th>
     </tr>
     <tr v-if="hasFilterRow" class="g-treetable__filter-row">
-      <th v-for="column in filterCells" :key="column.uid" class="g-treetable__filter-cell">
+      <th v-for="column in filterCells" :key="column.uid" class="g-treetable__filter-cell" :style="[columnDensityStyle(column), column.props.style as any, column.props.headerStyle as any]">
         <template v-if="filterFieldKey(column)">
           <ColumnSlot
             v-if="column.slots.filter"
+            :density="column.density?.value"
             :slot="column.slots.filter"
             :scope="{ filterModel: filterModelFor(column), filterCallback: () => commitFilter(column) }"
           />
@@ -60,12 +61,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, reactive, useId } from 'vue'
+import { computed, inject, reactive, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RiArrowDownLine, RiArrowUpDownLine, RiArrowUpLine } from '@remixicon/vue'
 import ColumnSlot from './ColumnSlot'
 import { G_TREE_TABLE_CONTEXT } from './treeTableContext'
-import type { GColumnInstance } from './columnRegistry'
+import { columnDensityStyle, type GColumnInstance } from './columnRegistry'
 import { cloneFilters, defaultMatchMode, isFilterMeta } from './dataTableFilter'
 
 const { t } = useI18n()
@@ -73,6 +74,9 @@ const ctx = inject(G_TREE_TABLE_CONTEXT)!
 const filterIdBase = useId()
 
 const filterModels = reactive<Record<number, { value: any; matchMode: string }>>({})
+watch(() => ctx.filters.value, () => {
+  for (const key of Object.keys(filterModels)) delete filterModels[Number(key)]
+}, { deep: true })
 
 // 筛选行与表头列一一对应：选择列等无 field 的特殊列渲染为空单元格
 const filterCells = computed<GColumnInstance[]>(() => ctx.bodyColumns.value)

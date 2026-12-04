@@ -1,12 +1,15 @@
 <template>
-  <tbody ref="tbodyEl" class="g-datatable__tbody">
-    <!-- 冻结行 -->
+  <!-- 冻结行独立 tbody：scrollable 时整段 sticky 吸附在表头下方 -->
+  <tbody v-if="frozenRows.length > 0" ref="frozenTbodyEl" class="g-datatable__frozen-tbody">
     <DataTableRow
-      v-for="(row, index) in ctx.props.frozenValue ?? []"
+      v-for="(row, index) in frozenRows"
       :key="`frozen-${index}`"
       :flat-row="{ type: 'data', row, index, dataIndex: index, level: 0 }"
       frozen
+      :item-size="itemSize"
     />
+  </tbody>
+  <tbody ref="tbodyEl" class="g-datatable__tbody">
     <tr v-if="virtualRange && virtualRange.paddingStart > 0" class="g-datatable__spacer-row" aria-hidden="true">
       <td :colspan="ctx.totalColspan.value" :style="{ height: `${virtualRange.paddingStart}px` }" />
     </tr>
@@ -14,19 +17,20 @@
       <DataTableRow
         v-if="flatRow.type === 'data'"
         :flat-row="flatRow"
+        :item-size="itemSize"
         :focus-index="ctx.keyboard.focusIndexFor(flatRow)"
       />
       <tr v-else-if="flatRow.type === 'expansion'" class="g-datatable__expansion-row">
-        <td :colspan="ctx.totalColspan.value">
+        <DataTableCell :colspan="ctx.totalColspan.value" :density="ctx.density.level.value" :item-size="itemSize" :gridlines="ctx.props.showGridlines">
           <ColumnSlot
             v-if="ctx.slots.expansion"
             :slot="ctx.slots.expansion"
             :scope="{ data: flatRow.row, index: flatRow.dataIndex }"
           />
-        </td>
+        </DataTableCell>
       </tr>
       <tr v-else-if="flatRow.type === 'group'" class="g-datatable__group-header-row">
-        <td :colspan="ctx.totalColspan.value">
+        <DataTableCell :colspan="ctx.totalColspan.value" :density="ctx.density.level.value" :item-size="itemSize" :gridlines="ctx.props.showGridlines">
           <button
             v-if="flatRow.expandable"
             type="button"
@@ -43,40 +47,41 @@
             :scope="{ data: flatRow.row, value: flatRow.groupValue, field: groupFieldName }"
           />
           <span v-else>{{ flatRow.groupValue }}</span>
-        </td>
+        </DataTableCell>
       </tr>
       <tr v-else-if="flatRow.type === 'groupFooter'" class="g-datatable__group-footer-row">
-        <td :colspan="ctx.totalColspan.value">
+        <DataTableCell :colspan="ctx.totalColspan.value" :density="ctx.density.level.value" :item-size="itemSize" :gridlines="ctx.props.showGridlines">
           <ColumnSlot
             v-if="ctx.slots.groupfooter"
             :slot="ctx.slots.groupfooter"
             :scope="{ data: flatRow.row, value: flatRow.groupValue, field: groupFieldName }"
           />
-        </td>
+        </DataTableCell>
       </tr>
     </template>
     <tr v-if="virtualRange && virtualRange.paddingEnd > 0" class="g-datatable__spacer-row" aria-hidden="true">
       <td :colspan="ctx.totalColspan.value" :style="{ height: `${virtualRange.paddingEnd}px` }" />
     </tr>
     <tr v-if="ctx.flatRows.value.length === 0" class="g-datatable__empty-row">
-      <td :colspan="ctx.totalColspan.value">
+      <DataTableCell :colspan="ctx.totalColspan.value" :density="ctx.density.level.value" :item-size="itemSize" :gridlines="ctx.props.showGridlines">
         <ColumnSlot v-if="ctx.slots.empty" :slot="ctx.slots.empty" :scope="{}" />
         <span v-else>{{ ctx.props.emptyMessage ?? t('ui.dataTable.empty') }}</span>
-      </td>
+      </DataTableCell>
     </tr>
   </tbody>
 </template>
 
 <script setup lang="ts">
-import { computed, inject, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, onUpdated, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RiArrowDownSLine, RiArrowRightSLine } from '@remixicon/vue'
 import ColumnSlot from './ColumnSlot'
 import DataTableRow from './DataTableRow.vue'
+import DataTableCell from './DataTableCell.vue'
 import { G_DATA_TABLE_CONTEXT } from './dataTableContext'
 import type { FlatRow } from './dataTableRows'
 import { getItemKey } from './listUtils'
-import { alignRangeToStep, computeVirtualRange, type VirtualRange } from './virtualRange'
+import { useDataTableVirtual } from './dataTableVirtual'
 
 const { t } = useI18n()
 const ctx = inject(G_DATA_TABLE_CONTEXT)!
@@ -98,61 +103,21 @@ watch(
   }
 )
 
-// ---------- 虚拟滚动（固定行高 + 上下 spacer，保留表格语义） ----------
-const virtualOptions = computed(() => ctx.props.virtualScrollerOptions)
-const virtualEnabled = computed(() => !!virtualOptions.value && !!ctx.props.scrollable)
+const { itemSize, virtualRange, visibleFlatRows, scrollToIndex } = useDataTableVirtual(ctx)
+defineExpose({ scrollToIndex })
 
-const itemSize = computed(() => {
-  const size = virtualOptions.value?.itemSize
-  const value = Array.isArray(size) ? size[1] : size
-  return typeof value === 'number' && value > 0 ? value : 0
-})
-
-const scrollTop = ref(0)
-const viewportHeight = ref(0)
-let detachScroll: (() => void) | null = null
-
-onMounted(() => {
-  const el = ctx.scrollEl.value
-  if (!el || !virtualEnabled.value) return
-  viewportHeight.value = el.clientHeight
-  const onScroll = () => {
-    scrollTop.value = el.scrollTop
-    viewportHeight.value = el.clientHeight
-  }
-  el.addEventListener('scroll', onScroll, { passive: true })
-  detachScroll = () => el.removeEventListener('scroll', onScroll)
-})
-
-onUnmounted(() => detachScroll?.())
-
-const virtualRange = computed<VirtualRange | null>(() => {
-  if (!virtualEnabled.value || itemSize.value <= 0) return null
-  return computeVirtualRange({
-    scrollOffset: scrollTop.value,
-    viewportSize: viewportHeight.value,
-    itemSize: itemSize.value,
-    numItems: ctx.flatRows.value.length,
-    numToleratedItems: virtualOptions.value?.numToleratedItems
-  })
-})
-
-const visibleFlatRows = computed<FlatRow[]>(() => {
-  const range = virtualRange.value
-  if (!range) return ctx.flatRows.value
-  return ctx.flatRows.value.slice(range.first, range.last + 1)
-})
-
-let lastLazyRange = ''
-watch(virtualRange, range => {
-  if (!range || !virtualOptions.value?.lazy) return
-  const step = ctx.state.rows.value > 0 ? ctx.state.rows.value : Math.max(1, range.last - range.first + 1)
-  const aligned = alignRangeToStep(range, step, ctx.flatRows.value.length)
-  const signature = `${aligned.first}-${aligned.last}`
-  if (signature === lastLazyRange) return
-  lastLazyRange = signature
-  ctx.emitEvent('lazy-load', aligned)
-})
+// 冻结行段吸附位置：top = 表头实测高度（对齐 PrimeVue updateFrozenRowStickyPosition，
+// 仅在 mounted/updated 同步，表头高度随渲染变化时随之更新）
+const frozenRows = computed(() => ctx.props.frozenValue ?? [])
+const frozenTbodyEl = ref<HTMLElement | null>(null)
+function syncFrozenStickyTop() {
+  const el = frozenTbodyEl.value
+  if (!el) return
+  const thead = el.previousElementSibling
+  el.style.top = thead?.classList.contains('g-datatable__thead') ? `${(thead as HTMLElement).offsetHeight}px` : '0px'
+}
+onMounted(syncFrozenStickyTop)
+onUpdated(syncFrozenStickyTop)
 
 function keyFor(flatRow: FlatRow): string {
   if (flatRow.type === 'data' || flatRow.type === 'expansion') {

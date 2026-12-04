@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <div class="toast-container">
+    <div class="toast-container" :style="densityStyle" v-bind="$attrs">
       <Transition
         v-for="toast in toasts"
         :key="toast.id"
@@ -44,6 +44,12 @@ import { RiCloseLine } from '@remixicon/vue'
 import { useToast } from '../../../composables/useToast'
 import { feedbackIconMap } from '../../../utils/fasIconMap'
 import type { Component } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
+
+defineOptions({ inheritAttrs: false })
+const props = defineProps<{ density?: ControlDensity }>()
+const { densityStyle } = useDensity(() => props.density, 'control', 'g-toast')
 
 export interface ToastOptions {
   id?: string
@@ -82,8 +88,12 @@ defineExpose({
   max-width: 420px;
 }
 
+.toast-container { gap: var(--g-toast-density-gap, 8px); }
 .toast {
-  @apply flex items-start gap-3 p-4 bg-white rounded-lg shadow-lg border pointer-events-auto;
+  padding: var(--g-toast-density-py, 16px) var(--g-toast-density-px, 16px);
+  gap: var(--g-toast-density-gap, 12px);
+  min-height: var(--g-toast-density-min-height, auto);
+  @apply flex items-start bg-white rounded-lg shadow-lg border pointer-events-auto;
   @apply transition-all duration-300 ease-out;
   min-width: 300px;
 }

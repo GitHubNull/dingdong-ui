@@ -25,7 +25,8 @@ describe('speedDialUtils', () => {
   })
 
   it('effectiveRadius 缺省回退 count*20', () => {
-    expect(effectiveRadius(0, 5)).toBe(100)
+    // 显式 0 是精确半径，不再等同于未传（density 优先级契约）。
+    expect(effectiveRadius(0, 5)).toBe(0)
     expect(effectiveRadius(undefined, 4)).toBe(80)
     expect(effectiveRadius(120, 5)).toBe(120)
   })

@@ -57,6 +57,7 @@
         </template>
         <ColumnSlot
           v-if="column.slots.body"
+          :density="column.density?.value"
           :slot="column.slots.body"
           :scope="bodyScope(column)"
         />
@@ -74,7 +75,7 @@ import ColumnSlot from './ColumnSlot'
 import { G_TREE_TABLE_CONTEXT } from './treeTableContext'
 import type { FlatTreeNode } from './treeUtils'
 import { resolveFieldValue } from './listUtils'
-import type { GColumnInstance } from './columnRegistry'
+import { columnDensityStyle, type GColumnInstance } from './columnRegistry'
 
 const { t } = useI18n()
 const props = withDefaults(defineProps<{ flat: FlatTreeNode; focusIndex?: number | null }>(), {
@@ -100,7 +101,8 @@ const hasChildren = computed(() => (props.flat.node.children?.length ?? 0) > 0)
 const rowClasses = computed(() => ({
   'g-treetable__row--selected': ctx.props.selectionMode !== undefined && selected.value,
   'g-treetable__row--partial': ctx.props.selectionMode !== undefined && partialSelected.value,
-  'g-treetable__row--hoverable': ctx.props.rowHover
+  'g-treetable__row--hoverable': ctx.props.rowHover,
+  'g-treetable__row--context-selected': ctx.isContextSelected(props.flat)
 }))
 
 function bodyCellClasses(column: GColumnInstance) {
@@ -123,7 +125,7 @@ function frozenStyle(column: GColumnInstance): Record<string, string> | undefine
 }
 
 function bodyCellStyle(column: GColumnInstance): any {
-  return [column.props.style as any, column.props.bodyStyle as any, frozenStyle(column)]
+  return [columnDensityStyle(column), column.props.style as any, column.props.bodyStyle as any, frozenStyle(column)]
 }
 
 function contentStyle(column: GColumnInstance): Record<string, string> | undefined {

@@ -42,11 +42,18 @@ export function useDataTableEditing(
   watch(
     () => props.editingRows,
     value => {
-      if (value === undefined) return
       if (Array.isArray(value)) {
-        editingRowKeys.value = value.map((row, i) => rowKey(row, i))
+        // update:editingRows 的历史输出为键数组，同时继续接收公开的行对象数组。
+        editingRowKeys.value = value.map((row, i) => typeof row === 'string' ? row : rowKey(row, i))
       } else {
-        editingRowKeys.value = Object.keys(value).filter(key => (value as Record<string, boolean>)[key])
+        editingRowKeys.value = Object.keys(value ?? {}).filter(key => value?.[key])
+      }
+      for (const key of rowEditCopies.keys()) {
+        if (!editingRowKeys.value.includes(key)) rowEditCopies.delete(key)
+      }
+      for (const [index, row] of (props.value ?? []).entries()) {
+        const key = rowKey(row, index)
+        if (editingRowKeys.value.includes(key) && !rowEditCopies.has(key)) rowEditCopies.set(key, { ...row })
       }
     },
     { immediate: true, deep: true }

@@ -1,5 +1,5 @@
 <template>
-  <div class="g-dataview" :class="layoutClass">
+  <div class="g-dataview" :class="layoutClass" :style="densityStyle">
     <GPaginator
       v-if="showTopPaginator"
       :first="first"
@@ -17,7 +17,7 @@
       <slot name="header" />
     </div>
 
-    <div class="g-dataview__items" :class="itemsClass">
+    <div class="g-dataview__items" :class="[itemsClass, { 'g-dataview__items--empty': isActive && pagedItems.length === 0 }]">
       <slot v-if="layout === 'grid'" name="grid" :items="pagedItems" :first="first" :last="lastIndex" />
       <slot v-else name="list" :items="pagedItems" :first="first" :last="lastIndex" />
       <div v-if="pagedItems.length === 0" class="g-dataview__empty">
@@ -49,8 +49,9 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GPaginator from '../navigation/GPaginator.vue'
 import { applySort } from './dataTableSort'
-import { paginateSlice } from './listUtils'
+import { clampFirst, paginateSlice } from './listUtils'
 import type { DataViewProps, PageEvent } from '../types'
+import { useDensity } from '../../../composables/useDensity'
 
 const { t } = useI18n()
 
@@ -72,24 +73,28 @@ const props = withDefaults(defineProps<DataViewProps>(), {
   lazy: false
 })
 
+const { densityStyle, isActive } = useDensity(() => props.density, 'container', 'g-dataview')
+
 const emit = defineEmits<{
   'update:first': [first: number]
   'update:rows': [rows: number]
   page: [event: PageEvent]
 }>()
 
-const first = ref(props.first ?? 0)
+const internalFirst = ref(props.first ?? 0)
+const first = computed(() => props.paginator
+  ? clampFirst(internalFirst.value, rows.value, totalRecordsComputed.value) : 0)
 const rows = ref(props.rows ?? 0)
 
 watch(() => props.first, value => {
-  first.value = value ?? 0
+  internalFirst.value = value ?? 0
 })
 watch(() => props.rows, value => {
   rows.value = value ?? 0
 })
 
 function onPage(event: PageEvent): void {
-  first.value = event.first
+  internalFirst.value = event.first
   rows.value = event.rows
   emit('update:first', event.first)
   emit('update:rows', event.rows)

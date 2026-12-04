@@ -42,6 +42,18 @@
   @apply px-2 text-gray-600 whitespace-nowrap;
 }
 
+.g-paginator[data-density],
+.g-paginator[data-density] .g-paginator__pages {
+  gap: var(--g-paginator-density-gap);
+}
+
+.g-paginator[data-density] .g-paginator__button {
+  min-width: var(--g-paginator-density-min-height);
+  height: auto;
+  min-height: var(--g-paginator-density-min-height);
+  padding: var(--g-paginator-density-py) var(--g-paginator-density-px);
+}
+
 /* 响应式 */
 @media (max-width: 640px) {
   .g-paginator {

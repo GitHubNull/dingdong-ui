@@ -1,7 +1,7 @@
 <template>
-  <div class="g-panel">
+  <div class="g-panel" :style="densityStyle" :data-density="density">
     <div 
-      v-if="header || $slots.header || collapsible"
+      v-if="header || $slots.header || $slots.actions || collapsible"
       class="g-panel__header"
       @click="collapsible && toggleCollapse()"
     >
@@ -10,11 +10,13 @@
           {{ header }}
         </slot>
       </div>
-      <div class="g-panel__actions">
+      <div class="g-panel__actions" @click.stop>
         <slot name="actions" />
         <button
           v-if="collapsible"
           class="g-panel__toggle"
+          type="button"
+          :aria-expanded="!collapsed"
           :title="collapsed ? t('ui.panel.expand') : t('ui.panel.collapse')"
           :aria-label="collapsed ? t('ui.panel.expand') : t('ui.panel.collapse')"
           @click.stop="toggleCollapse"
@@ -35,9 +37,12 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
 import { RiArrowDownLine } from '@remixicon/vue'
 
 interface Props {
+  density?: ContainerDensity
   header?: string
   collapsible?: boolean
   defaultCollapsed?: boolean
@@ -54,6 +59,7 @@ const emit = defineEmits<{
   'toggle': [collapsed: boolean]
 }>()
 
+const { density, densityStyle } = useDensity(() => props.density, 'container', 'g-panel')
 const collapsed = ref(props.defaultCollapsed)
 
 const toggleCollapse = () => {
@@ -128,5 +134,14 @@ const toggleCollapse = () => {
 .chevron-right::before {
   content: '▶';
   font-size: 0.75rem;
+}
+.g-panel[data-density] > .g-panel__header,
+.g-panel[data-density] > .g-panel__content {
+  padding: var(--g-panel-density-py) var(--g-panel-density-px);
+}
+
+.g-panel[data-density] > .g-panel__header,
+.g-panel[data-density] > .g-panel__header > .g-panel__actions {
+  gap: var(--g-panel-density-gap);
 }
 </style>

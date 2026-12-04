@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
 import type { CSSProperties } from 'vue'
 
 import type { SpacerProps } from '../types'
@@ -10,7 +11,11 @@ const props = withDefaults(defineProps<SpacerProps>(), {
 })
 
 const growValue = computed(() => (Number.isFinite(props.grow) && props.grow >= 0 ? props.grow : 1))
-const spacerStyle = computed<CSSProperties>(() => ({ flex: `${growValue.value} 1 0%` }))
+const { tokens, densityStyle } = useDensity(() => props.density, 'container', 'g-spacer')
+const spacerStyle = computed<CSSProperties>(() => ({
+  ...densityStyle.value,
+  flex: tokens.value ? `${growValue.value} 0 ${tokens.value.spacer}px` : `${growValue.value} 1 0%`
+}))
 </script>
 
 <template>

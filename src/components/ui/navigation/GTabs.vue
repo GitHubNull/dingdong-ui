@@ -1,7 +1,8 @@
 <template>
-  <div class="g-tabs">
+  <div class="g-tabs" :class="{ 'g-tabs--density-spacing': applySpacing }" :style="densityStyle" :data-density="density">
     <div class="g-tabs__nav">
       <button
+        type="button"
         v-for="tab in tabs"
         :key="tab.name"
         :class="[
@@ -34,6 +35,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Component } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
 
 interface Tab {
   name: string
@@ -51,6 +54,7 @@ const isIconComponent = (icon: Tab['icon']): icon is Component => {
 }
 
 interface Props {
+  density?: ContainerDensity
   tabs: Tab[]
   modelValue?: string
   /** 紧凑模式：减小标签内边距，用于顶部主标签栏 */
@@ -58,6 +62,9 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+const { density, tokens, densityStyle, isExplicit } = useDensity(() => props.density, 'container', 'g-tabs')
+// 显式 compact（含 false）在其作用区域优先于继承密度；本地 density 最优先
+const applySpacing = computed(() => tokens.value !== undefined && (isExplicit.value || props.compact === undefined))
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
@@ -65,7 +72,7 @@ const emit = defineEmits<{
 }>()
 
 const activeTab = computed({
-  get: () => props.modelValue || (props.tabs[0]?.name || ''),
+  get: () => props.modelValue ?? (props.tabs[0]?.name ?? ''),
   set: (value) => emit('update:modelValue', value)
 })
 
@@ -106,6 +113,19 @@ const setActiveTab = (tabName: string) => {
 .g-tabs__nav-item:hover {
   color: #374151;
   background-color: #f3f4f6;
+}
+
+.g-tabs--density-spacing .g-tabs__nav-item {
+  padding: var(--g-tabs-density-py) var(--g-tabs-density-px);
+  gap: var(--g-tabs-density-gap);
+}
+
+.g-tabs--density-spacing .g-tabs__nav-actions {
+  gap: var(--g-tabs-density-gap);
+}
+
+.g-tabs--density-spacing .g-tabs__content {
+  padding: var(--g-tabs-density-py) var(--g-tabs-density-px);
 }
 
 .g-tabs__nav-item--compact {

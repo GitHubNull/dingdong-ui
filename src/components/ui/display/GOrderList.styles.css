@@ -58,6 +58,31 @@
   @apply px-3 py-4 text-sm text-gray-400 text-center;
 }
 
+/* 仅实际内容区消费 token；根与列表不叠加 padding。 */
+.g-orderlist { gap: var(--g-orderlist-density-gap, 8px); }
+.g-orderlist__controls { gap: var(--g-orderlist-density-gap, 4px); }
+.g-orderlist__control {
+  width: var(--g-orderlist-density-min-height, 36px);
+  height: var(--g-orderlist-density-min-height, 36px);
+}
+.g-orderlist__header {
+  padding: var(--g-orderlist-density-py, 8px) var(--g-orderlist-density-px, 12px);
+}
+.g-orderlist__filter {
+  padding: var(--g-orderlist-density-gap, 8px);
+}
+.g-orderlist__filter-input {
+  box-sizing: border-box;
+  min-height: var(--g-orderlist-density-min-height, 0px);
+  padding: var(--g-orderlist-density-py, 4px) var(--g-orderlist-density-px, 8px);
+}
+.g-orderlist__item {
+  padding: var(--g-orderlist-density-py, 4px) var(--g-orderlist-density-px, 10px);
+}
+.g-orderlist__empty {
+  padding: var(--g-orderlist-density-py, 16px) var(--g-orderlist-density-px, 12px);
+}
+
 /* 窄屏堆叠：断点由组件 matchMedia（responsive/breakpoint props）切换 --stacked */
 .g-orderlist--stacked {
   @apply flex-col;

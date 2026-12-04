@@ -4,6 +4,8 @@
       <div
         v-if="visible"
         class="g-confirm"
+        :style="[densityStyle, { zIndex }]"
+        v-bind="$attrs"
         role="dialog"
         aria-modal="true"
         :aria-labelledby="titleId"
@@ -13,7 +15,7 @@
         <div class="g-confirm__overlay" @click="handleOverlayClick"></div>
         
         <!-- 对话框 -->
-        <div class="g-confirm__dialog">
+        <div ref="dialogRef" class="g-confirm__dialog" tabindex="-1">
           <!-- 图标 -->
           <div v-if="showIcon" class="g-confirm__icon">
             <component :is="confirmIcon" size="28" />
@@ -44,6 +46,8 @@
             </button>
             
             <button
+              ref="confirmRef"
+              type="button"
               class="g-confirm__button g-confirm__button--confirm"
               :class="confirmButtonClass"
               @click="handleConfirm"
@@ -61,12 +65,18 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed, ref, watch, nextTick, onUnmounted } from 'vue'
+import { computed, ref, watch, getCurrentInstance, onBeforeUnmount } from 'vue'
+import { useFeedbackDialog } from './useFeedbackDialog'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
+
+defineOptions({ inheritAttrs: false })
 import GSpinner from './GSpinner.vue'
 import { feedbackIconMap } from '../../../utils/fasIconMap'
 import type { Component } from 'vue'
 
 export interface ConfirmProps {
+  density?: ContainerDensity
   modelValue?: boolean
   title?: string
   content?: string
@@ -113,25 +123,16 @@ const displayContent = computed(() => props.content || t('ui.confirm.content'))
 const displayConfirmText = computed(() => props.confirmText || t('ui.confirm.confirm'))
 const displayCancelText = computed(() => props.cancelText || t('ui.confirm.cancel'))
 
-// 生成唯一ID
-const titleId = `g-confirm-title-${Date.now()}`
-const contentId = `g-confirm-content-${Date.now()}`
-
-watch(() => props.modelValue, (newVal) => {
-  visible.value = newVal
-})
-
-watch(visible, (newVal) => {
-  if (newVal) {
-    // 聚焦到确认按钮
-    nextTick(() => {
-      const confirmButton = document.querySelector('.g-confirm__button--confirm') as HTMLButtonElement
-      if (confirmButton) {
-        confirmButton.focus()
-      }
-    })
-  }
-})
+const { densityStyle } = useDensity(() => props.density, 'container', 'g-confirm')
+const uid = getCurrentInstance()!.uid
+const titleId = `g-confirm-title-${uid}`
+const contentId = `g-confirm-content-${uid}`
+const dialogRef = ref<HTMLElement>()
+const confirmRef = ref<HTMLButtonElement>()
+let generation = 0
+let disposed = false
+const invalidate = () => { generation++; loading.value = false }
+watch(() => props.modelValue, value => { invalidate(); visible.value = value }, { flush: 'sync' })
 
 const confirmIcon = computed<Component>(() => {
   return feedbackIconMap[props.type] ?? feedbackIconMap.warning
@@ -144,77 +145,49 @@ const confirmButtonClass = computed(() => {
 })
 
 const close = () => {
+  if (!visible.value || disposed) return
+  invalidate()
   visible.value = false
   emit('update:modelValue', false)
-  emit('close')
 }
-
-const handleOverlayClick = () => {
-  if (props.closeOnClickOverlay && props.closable) {
-    handleCancel()
-  }
-}
-
-const handleConfirm = async () => {
-  if (loading.value) return
-  
+const runAction = async (action: 'confirm' | 'cancel') => {
+  if (!visible.value || loading.value || disposed) return
+  const current = ++generation
+  const guard = action === 'confirm' ? props.beforeConfirm : props.beforeCancel
   try {
-    if (props.beforeConfirm) {
+    if (guard) {
       loading.value = true
-      const result = await props.beforeConfirm()
-      if (!result) {
-        loading.value = false
-        return
-      }
+      const allowed = await guard()
+      if (!allowed || current !== generation || disposed || !visible.value) return
     }
-    
-    loading.value = false
-    emit('confirm')
+    if (action === 'confirm') emit('confirm'); else emit('cancel')
     close()
   } catch (error) {
-    loading.value = false
-    console.error('Confirm error:', error)
+    if (!disposed && current === generation) console.error(`${action} error:`, error)
+  } finally {
+    if (current === generation) loading.value = false
   }
 }
-
-const handleCancel = async () => {
-  if (loading.value) return
-  
-  try {
-    if (props.beforeCancel) {
-      const result = await props.beforeCancel()
-      if (!result) return
-    }
-    
-    emit('cancel')
-    close()
-  } catch (error) {
-    console.error('Cancel error:', error)
-  }
-}
-
-// 键盘事件处理
-const handleKeydown = (event: KeyboardEvent) => {
-  if (!visible.value) return
-  
-  if (event.key === 'Escape' && props.closable) {
-    handleCancel()
-  } else if (event.key === 'Enter') {
+const handleConfirm = () => runAction('confirm')
+const handleCancel = () => runAction('cancel')
+const { zIndex, isTop } = useFeedbackDialog({
+  visible: () => visible.value,
+  root: dialogRef,
+  initialFocus: () => confirmRef.value,
+  escape: () => { if (props.closable) handleCancel() },
+  enter: event => {
+    // 原生按钮的 Enter 由 click 处理；文本输入不能误提交确认。
+    const target = event.target as HTMLElement | null
+    if (target?.closest?.('button, input, textarea, select, a, [contenteditable]')) return
+    event.preventDefault()
     handleConfirm()
-  }
-}
-
-// 添加键盘事件监听
-if (typeof window !== 'undefined') {
-  document.addEventListener('keydown', handleKeydown)
-}
-
-// 清理事件监听器
-onUnmounted(() => {
-  if (typeof window !== 'undefined') {
-    document.removeEventListener('keydown', handleKeydown)
-  }
+  },
+  changed: value => { if (!value) emit('close') }
 })
+const handleOverlayClick = () => {
+  if (props.closeOnClickOverlay && props.closable && isTop()) handleCancel()
+}
+onBeforeUnmount(() => { disposed = true; invalidate() })
 
 // 暴露方法
 defineExpose({
@@ -285,6 +258,13 @@ defineExpose({
   @apply bg-red-600 text-white border-red-600;
   @apply hover:bg-red-700 focus:ring-red-500;
 }
+
+.g-confirm__dialog { padding: var(--g-confirm-density-py, 24px) var(--g-confirm-density-px, 24px); }
+.g-confirm__icon { margin-bottom: var(--g-confirm-density-gap, 16px); }
+.g-confirm__content { margin-bottom: var(--g-confirm-density-gap, 24px); }
+.g-confirm__title { margin-bottom: var(--g-confirm-density-gap, 8px); }
+.g-confirm__actions { gap: var(--g-confirm-density-gap, 12px); }
+.g-confirm__button { padding: var(--g-confirm-density-py, 8px) var(--g-confirm-density-px, 16px); }
 
 /* 动画 */
 .g-confirm-enter-active {

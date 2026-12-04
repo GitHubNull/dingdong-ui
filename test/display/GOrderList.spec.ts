@@ -59,6 +59,26 @@ describe('orderListUtils.moveSelected', () => {
 })
 
 describe('GOrderList', () => {
+  it('autoOptionFocus gives an entry point and keyboard can select and reorder', async () => {
+    const wrapper = mount(GOrderList, { attachTo: document.body, props: { modelValue: cities, autoOptionFocus: true }, global: { plugins: [i18n] } })
+    const options = wrapper.findAll('.g-orderlist__item')
+    expect(options[0].attributes('tabindex')).toBe('0')
+    ;(options[0].element as HTMLElement).focus()
+    await options[0].trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(options[1].element)
+    await options[1].trigger('keydown', { key: ' ' })
+    expect(wrapper.emitted('update:selection')?.[0]).toEqual([['Shanghai']])
+    await wrapper.findAll('button')[0].trigger('click')
+    expect(wrapper.emitted('update:modelValue')?.[0]?.[0]).toEqual(['Shanghai', 'Beijing', 'Guangzhou', 'Shenzhen'])
+    wrapper.unmount()
+  })
+  it('applies filterMatchMode to primitive options without filterFields', async () => {
+    const wrapper = mountOrderList({ modelValue: ['ab', 'ba', 'cab'], filter: true, filterMatchMode: 'startsWith' })
+    await wrapper.find('input').setValue('a')
+    expect(wrapper.findAll('.g-orderlist__item').map(n => n.text())).toEqual(['ab'])
+    await wrapper.setProps({ filterMatchMode: 'endsWith' })
+    expect(wrapper.findAll('.g-orderlist__item').map(n => n.text())).toEqual(['ba'])
+  })
   it('渲染列表项与四个控制按钮', () => {
     const wrapper = mountOrderList()
     expect(wrapper.findAll('.g-orderlist__item')).toHaveLength(4)

@@ -1,6 +1,6 @@
 <template>
-  <div :class="cardClasses">
-    <div v-if="$slots.header || title" class="g-card__header">
+  <div :class="cardClasses" :style="densityStyle" :data-density="density">
+    <div v-if="$slots.header || title || $slots.extra" class="g-card__header">
       <slot name="header">
         <h3 v-if="title" class="g-card__title">{{ title }}</h3>
       </slot>
@@ -9,7 +9,7 @@
       </div>
     </div>
     
-    <div class="g-card__body">
+    <div class="g-card__body" :class="{ 'g-card__body--flush': !bodyPadding }">
       <slot></slot>
     </div>
     
@@ -21,8 +21,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
 
 interface Props {
+  density?: ContainerDensity
   title?: string
   shadow?: 'none' | 'small' | 'medium' | 'large'
   bordered?: boolean
@@ -39,9 +42,12 @@ const props = withDefaults(defineProps<Props>(), {
   bodyPadding: true
 })
 
+const { density, densityStyle } = useDensity(() => props.density, 'container', 'g-card')
+
 const cardClasses = computed(() => {
   const baseClasses = [
     'g-card',
+    `g-card--${props.size}`,
     'bg-white rounded-lg transition-all duration-200'
   ]
 
@@ -102,5 +108,19 @@ const cardClasses = computed(() => {
 .g-card--large .g-card__body,
 .g-card--large .g-card__footer {
   @apply px-8 py-6;
+}
+.g-card[data-density] > .g-card__header,
+.g-card[data-density] > .g-card__body,
+.g-card[data-density] > .g-card__footer {
+  padding: var(--g-card-density-py) var(--g-card-density-px);
+}
+
+.g-card[data-density] > .g-card__header,
+.g-card[data-density] > .g-card__header > .g-card__extra {
+  gap: var(--g-card-density-gap);
+}
+
+.g-card > .g-card__body.g-card__body--flush {
+  padding: 0;
 }
 </style>

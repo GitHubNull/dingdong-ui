@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
 import { mount } from '@vue/test-utils'
-import { RiFolderLine, RiGlobalLine, RiSettingsLine } from '@remixicon/vue'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { RiSettingsLine } from '@remixicon/vue'
+import { describe, expect, it, vi } from 'vitest'
 import { nextTick, h } from 'vue'
-import type { VueWrapper } from '@vue/test-utils'
 
 import { i18n } from '@/i18n'
 import GRadialMenu from '@/components/ui/feedback/GRadialMenu.vue'
@@ -14,87 +13,10 @@ vi.mock('vue', async () => {
   return createRequire(import.meta.url)('vue') as typeof import('vue')
 })
 
-const defaultViewport = { width: window.innerWidth, height: window.innerHeight }
-const wrappers: VueWrapper[] = []
-
-function setViewport(width: number, height: number) {
-  Object.defineProperty(window, 'innerWidth', { configurable: true, value: width })
-  Object.defineProperty(window, 'innerHeight', { configurable: true, value: height })
-}
-
-function track<T extends VueWrapper>(wrapper: T): T {
-  wrappers.push(wrapper)
-  return wrapper
-}
-
-function baseItems(): RadialMenuItem[] {
-  return [
-    {
-      id: 'file',
-      label: '文件',
-      icon: RiFolderLine,
-      children: [
-        { id: 'open', label: '打开', icon: RiFolderLine },
-        { id: 'copy', label: '复制', icon: RiFolderLine }
-      ]
-    },
-    {
-      id: 'edit',
-      label: '编辑',
-      icon: RiGlobalLine,
-      children: [{ id: 'cut', label: '剪切', icon: RiGlobalLine }]
-    },
-    { id: 'view', label: '视图', icon: RiSettingsLine }
-  ]
-}
-
-function chainItems(): RadialMenuItem[] {
-  let child: RadialMenuItem = { id: 'leaf', label: '叶子' }
-  for (let level = 5; level >= 1; level--) {
-    child = { id: `l${level}`, label: `第${level}层`, children: [child] }
-  }
-  return [child]
-}
-
-function mountMenu(
-  props: Record<string, unknown> = {},
-  slots: Record<string, unknown> = { default: '右键区域' }
-) {
-  return track(
-    mount(GRadialMenu, {
-      global: { plugins: [i18n], stubs: { teleport: true } },
-      props: { items: baseItems(), ...props },
-      slots: slots as never
-    })
-  )
-}
-
-async function openAt(wrapper: VueWrapper, x = 300, y = 200) {
-  const root = wrapper.find('.g-radial-menu')
-  const event = new MouseEvent('contextmenu', {
-    bubbles: true,
-    cancelable: true,
-    clientX: x,
-    clientY: y
-  })
-  root.element.dispatchEvent(event)
-  await nextTick()
-  return event
-}
-
-function anchorStyle(wrapper: VueWrapper): CSSStyleDeclaration {
-  return (wrapper.find('.g-radial-menu__anchor').element as HTMLElement).style
-}
-
-function fitStyle(wrapper: VueWrapper): CSSStyleDeclaration {
-  return (wrapper.find('.g-radial-menu__fit').element as HTMLElement).style
-}
-
-afterEach(() => {
-  while (wrappers.length) wrappers.pop()?.unmount()
-  document.body.innerHTML = ''
-  setViewport(defaultViewport.width, defaultViewport.height)
-})
+import {
+  anchorStyle, baseItems, chainItems, fitStyle, mountMenu, openAt,
+  setViewport, track, wrappers
+} from './radialMenuTestUtils'
 
 describe('GRadialMenu trigger and positioning', () => {
   it('opens at the contextmenu position and prevents the native menu', async () => {

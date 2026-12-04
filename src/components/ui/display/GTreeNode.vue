@@ -14,10 +14,11 @@
       class="g-tree__node-content"
       :class="{
         'g-tree__node-content--selected': selected,
+        'g-tree__node-content--highlight': ctx.props.highlightOnSelect,
         'g-tree__node-content--drop-inside': insideDropActive,
         'g-tree__node-content--draggable': draggable
       }"
-      :style="{ paddingLeft: `${level * 1.25}rem` }"
+      :style="{ paddingLeft: `calc(${level * 1.25}rem + var(--g-tree-density-px, 0px))` }"
       :draggable="draggable"
       @click="ctx.onNodeClick($event, node, key)"
       @dragstart="onDragStart"
@@ -193,3 +194,41 @@ function onDragEnd(): void {
   ctx.onDragEnd()
 }
 </script>
+
+<style scoped>
+.g-tree__children { @apply m-0 p-0 list-none; }
+.g-tree__node-content {
+  @apply flex items-center rounded-md select-none;
+  gap: var(--g-tree-density-gap, 6px);
+  padding: var(--g-tree-density-py, 4px) var(--g-tree-density-px, 8px);
+  min-height: var(--g-tree-density-min-height, 32px);
+}
+.g-tree__node-content--draggable { @apply cursor-grab; }
+.g-tree__node-content--selected { @apply bg-blue-600 text-white; }
+.g-tree__node-content--highlight.g-tree__node-content--selected { @apply bg-blue-50 text-blue-700; }
+.g-tree__node-content--drop-inside { @apply ring-2 ring-blue-400 ring-inset; }
+.g-tree__toggler {
+  @apply inline-flex items-center justify-center rounded-full text-slate-500 shrink-0;
+  @apply hover:bg-slate-100 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500;
+  width: var(--g-tree-density-min-height, 24px);
+  height: var(--g-tree-density-min-height, 24px);
+}
+.g-tree__node-content--selected > .g-tree__toggler { @apply text-white hover:bg-blue-500; }
+.g-tree__node-content--highlight.g-tree__node-content--selected > .g-tree__toggler { @apply text-blue-700 hover:bg-blue-100; }
+.g-tree__toggler--leaf { @apply inline-block; }
+.g-tree__toggler-spinner { @apply animate-spin; }
+.g-tree__checkbox { @apply w-4 h-4 accent-blue-600 cursor-pointer shrink-0; margin-left: 4px; }
+.g-tree__node-body {
+  @apply flex items-center min-w-0;
+  gap: var(--g-tree-density-gap, 4px);
+}
+.g-tree__node-icon { @apply shrink-0 text-gray-500; }
+.g-tree__node-content--selected .g-tree__node-icon { @apply text-white; }
+.g-tree__node-content--highlight.g-tree__node-content--selected .g-tree__node-icon { @apply text-blue-600; }
+.g-tree__node-label { @apply truncate; }
+.g-tree__drop-point { @apply h-0.5 mx-1 my-0.5 rounded bg-blue-500; }
+.g-tree__node:focus-visible { outline: none; }
+.g-tree__node:focus-visible > .g-tree__node-content {
+  outline: 2px solid rgb(37 99 235); outline-offset: -2px; border-radius: 4px;
+}
+</style>

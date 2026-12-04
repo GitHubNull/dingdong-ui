@@ -2,7 +2,7 @@
 
 本目录是组件公共 API 的**唯一事实源**：props、默认值、emits、slots、类型与已登记的限制以这里为准。教程与 README 只给结论和链接，不重复完整表格。
 
-> 最后核对：2026-12-01（`dingdong-ui@0.4.0` 源码 + PrimeVue 复刻批次；复刻批次组件尚未发布 npm，见各页说明）。
+> 最后核对：2026-12-04（`dingdong-ui@0.5.0` 源码 + 全库紧凑度与缺陷修复批次；该批次尚未发布 npm）。
 
 ## 通用约定
 
@@ -13,7 +13,37 @@
 - **i18n**：使用文案的组件要求项目已安装并 provide `vue-i18n`；词条来自 `dingdong-ui/i18n`。
 - **类型**：公共类型从 `dingdong-ui/components/<分包>/index.ts` 或 `dingdong-ui` 根 barrel 导入；类型与组件实际 props 有差异时，以组件源码为准。
 - **可访问性**：组件只提供基础语义；业务侧需补充 `aria-label`、焦点管理与键盘路径。
-- **版本**：`0.4.0` 是当前 npm 版本，已包含新布局组件；PrimeVue 复刻批次（`GDataTable` 等 12 组件）在源码中可用、尚未发布。
+- **版本**：`0.5.0` 是当前 npm 版本；全库紧凑度（density）与缺陷修复批次在源码中可用、尚未发布。
+
+## 紧凑度（density）契约
+
+所有公共组件接受独立 `density`，通过 padding、gap 与必要盒模型几何调整紧凑度；**不使用 transform/zoom 整体缩放，普通文字字号不随 density 改变**（纯图标图形尺寸除外）。未设置且无祖先密度时保持旧外观。
+
+| 容器值 | 中文名 | 后代功能组件映射 |
+| --- | --- | --- |
+| `tight` | 瘦皱 | `xxs` |
+| `compact` | 瘦小 | `sm` |
+| `normal` | 健壮 | `md` |
+| `relaxed` | 丰满 | `lg` |
+| `loose` | 丰硕 | `xxl` |
+
+功能/图标七档：`xxs / xs / sm / md / lg / xl / xxl`（超小/特小/小/中/大/特大/超大）。
+
+- **继承**：容器沿 Vue 逻辑树向内部组件提供密度（Teleport 浮层同样继承）；内部传递原始七档等级，不会在容器边界丢档（如 `xs` 不会被映射成 `sm`）；动态修改/移除 density 响应式恢复继承或旧外观；非法运行时输入回退到继承值。
+- **逐属性优先级**：调用方精确设置（padding/gap/宽高/rowHeight/itemSize 等）＞ 本组件显式 density ＞ 显式旧空间选项（compact/compactHeader/空间 variant，仅限其作用区域）＞ 继承 density ＞ 原默认。显式 `false`/`0`/`none` 与未传严格区分。
+- **size 职责保留**：size 继续控制字体、Modal 外宽等原有职责；没有 density 时其旧间距行为完整保留。
+- **分类**：容器五档——GCard、GPanel、GAccordion、GToolbar、GStatusBar、GTable、GPanelHeader、GTimeline、GForm、GFormItem、GFieldset、GValidation、GModal、GDropdown、GConfirm、GTabs、GTabPanel、GDrawer、GSplitter、GStack、GGrid、GPageLayout、GViewStack、GViewStackItem、GSpacer、GVirtualList、GVirtualScroller、GOrderList、GDataView、GDataTable、GTree、GTreeTable、GPickList、GOrganizationChart（GColumn/GColumnGroup/GRow 落实至实际单元格）。功能/图标七档——其余组件与 DdIcon。
+- **特殊几何**：GSpacer 五档为 flex 主轴最小占位（2/4/8/12/16px），空间充裕时仍按 grow 分配；虚拟滚动未显式步长且启用密度时按 32/44/64/76/100px 有效行高；GSpeedDial/GRadialMenu 的按钮盒、半径与间距同步使用有效几何，显式 radius 等优先。
+
+```vue
+<GCard density="compact">
+  <GInput />
+  <GButton density="xl">局部宽松按钮</GButton>
+</GCard>
+<GSpinner density="sm" />
+```
+
+可运行矩阵见 showcase「紧凑度」专题（`#/density`）。
 
 ## 分包索引
 
@@ -39,15 +69,7 @@
 
 ## 类型差异警告
 
-以下类型与实际组件不一致，写代码时以组件 `defineProps` 为准：
-
-| 类型 | 差异 |
-| --- | --- |
-| `ButtonProps` | 组件实际是 `variant` + `xs~xl`，与类型字段不同 |
-| `SplitterProps` | 与 `GSplitter.vue` 的 props/emits 不一致 |
-| `BreadcrumbItem` | 类型是 `title/path`，组件实际用 `label/to/href` |
-| `TableProps` | 落后于 `GTable` 实际 props |
-| `AccordionItem` | 类型版 `key` 必填，SFC 内部版可选 |
+以下历史差异已在紧凑度批次修正：`ButtonProps`（variant + xs~xl）、`SplitterProps`、`BreadcrumbItem`（label/to/href）、`TableProps`（含真实分页字段）、`AccordionItem`（key 可选）。`TreeProps`（display.ts 旧 Ant 风格）/`DescriptionItem`/`StepItem`/`MenuItem` 仍有类型无对应组件实现，不要按类型臆造用法。
 
 ## 分区参考
 

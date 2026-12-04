@@ -45,6 +45,7 @@ export interface TreeTableContext {
   onRowClick: (event: MouseEvent, flat: FlatTreeNode) => void
   onRowDblClick: (event: MouseEvent, flat: FlatTreeNode) => void
   onRowContextMenu: (event: MouseEvent, flat: FlatTreeNode) => void
+  isContextSelected: (flat: FlatTreeNode) => boolean
   onCheckToggle: (event: Event, flat: FlatTreeNode) => void
   emitEvent: (event: string, ...args: any[]) => void
   columnKey: (column: { columnKey?: string; field?: any }, uid: number) => string

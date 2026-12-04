@@ -3,6 +3,8 @@
     ref="containerEl"
     class="g-inputtags"
     :class="rootClasses"
+    :style="densityStyle"
+    :data-density="density"
     @click="focusInput"
   >
     <ul class="g-inputtags__chips">
@@ -50,7 +52,7 @@
         />
       </li>
     </ul>
-    <input v-if="name" type="hidden" :name="name" :value="tags.join(',')" />
+    <input v-if="name" type="hidden" :disabled="disabled" :name="name" :value="tags.join(',')" />
     <TagsOverlay
       v-if="typeahead && overlayOpen"
       :groups="suggestionGroups"
@@ -85,6 +87,7 @@ import {
   type SuggestionItem
 } from './inputTagsUtils'
 import type { InputTagsProps } from '../types'
+import { useDensity } from '../../../composables/useDensity'
 
 const { t } = useI18n()
 
@@ -150,11 +153,12 @@ watch(
 )
 
 function commitTags(next: string[]): void {
-  tags.value = next
+  if (props.modelValue === undefined) tags.value = next
   emit('update:modelValue', [...next])
 }
 
 function addValues(values: string[]): number {
+  if (props.disabled || inputEl.value?.closest('fieldset[disabled]')) return 0
   const result = addTags(tags.value, values, {
     max: props.max,
     allowDuplicate: props.allowDuplicate,
@@ -179,6 +183,7 @@ const containerEl = ref<HTMLElement | null>(null)
 const inputEl = ref<HTMLInputElement | null>(null)
 const inputValue = ref('')
 
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-inputtags')
 const rootClasses = computed(() => [
   {
     'g-inputtags--invalid': props.invalid,
@@ -239,11 +244,18 @@ function openOverlay(): void {
 }
 
 function closeOverlay(): void {
+  if (debounceTimer) clearTimeout(debounceTimer)
+  debounceTimer = null
   overlayOpen.value = false
   focusedIndex.value = -1
 }
 
+watch(() => [props.disabled, props.typeahead], () => {
+  if (props.disabled || !props.typeahead) closeOverlay()
+})
+
 function addSuggestion(item: SuggestionItem): void {
+  if (props.disabled || item.disabled || inputEl.value?.closest('fieldset[disabled]')) return
   addValues([item.value])
   inputValue.value = ''
   debouncedQuery.value = ''
@@ -263,7 +275,16 @@ function focusChip(index: number): void {
   chipRefs.value[clamped]?.focus()
 }
 
+function moveOption(step: 1 | -1): void {
+  const options = flatOptions.value
+  let index = focusedIndex.value < 0 ? (step === 1 ? 0 : options.length - 1) : focusedIndex.value + step
+  while (index >= 0 && index < options.length) {
+    if (!options[index].disabled) { focusedIndex.value = index; return }
+    index += step
+  }
+}
 function onKeydown(event: KeyboardEvent): void {
+  if (props.disabled || event.isComposing || inputEl.value?.closest('fieldset[disabled]')) return
   if (event.key === 'Enter') {
     event.preventDefault()
     if (overlayOpen.value && focusedIndex.value >= 0) {
@@ -294,12 +315,12 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'ArrowDown' && props.typeahead) {
     event.preventDefault()
     openOverlay()
-    focusedIndex.value = Math.min(focusedIndex.value + 1, flatOptions.value.length - 1)
+    moveOption(1)
     return
   }
   if (event.key === 'ArrowUp' && props.typeahead) {
     event.preventDefault()
-    focusedIndex.value = Math.max(focusedIndex.value - 1, 0)
+    moveOption(-1)
     return
   }
   if (event.key === 'Escape') {

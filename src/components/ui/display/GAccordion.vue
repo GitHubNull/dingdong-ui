@@ -1,14 +1,20 @@
 <template>
-  <div class="g-accordion">
+  <div class="g-accordion" :style="densityStyle" :data-density="density">
     <div
       v-for="(item, index) in items"
-      :key="item.key || index"
+      :key="item.key ?? index"
       :class="getItemClasses(item, index)"
     >
       <!-- Header -->
       <div
         :class="getHeaderClasses(item, index)"
+        role="button"
+        :tabindex="item.disabled ? -1 : 0"
+        :aria-expanded="isActive(index)"
+        :aria-disabled="item.disabled || undefined"
         @click="toggleItem(index)"
+        @keydown.enter.self.prevent="toggleItem(index)"
+        @keydown.space.self.prevent="toggleItem(index)"
       >
         <div class="g-accordion__header-content">
           <slot 
@@ -22,10 +28,12 @@
           </slot>
         </div>
         
-        <i 
-          :class="getArrowClasses(index)"
+        <component
+          :is="resolveFasIcon(isActive(index) ? collapseIcon : expandIcon)"
+          size="16"
           class="g-accordion__arrow"
-        ></i>
+          aria-hidden="true"
+        />
       </div>
       
       <!-- Content -->
@@ -51,6 +59,9 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import { resolveFasIcon } from '../../../utils/fasIconMap'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
 
 export interface AccordionItem {
   key?: string | number
@@ -61,6 +72,7 @@ export interface AccordionItem {
 }
 
 interface Props {
+  density?: ContainerDensity
   items: AccordionItem[]
   modelValue?: (string | number)[]
   accordion?: boolean  // 手风琴模式，同时只能展开一个
@@ -83,6 +95,7 @@ const emit = defineEmits<{
   change: [activeKeys: (string | number)[]]
 }>()
 
+const { density, densityStyle } = useDensity(() => props.density, 'container', 'g-accordion')
 const activeKeys = ref<(string | number)[]>([])
 
 const normalizedActiveKeys = computed(() => {
@@ -128,11 +141,6 @@ const getHeaderClasses = (item: AccordionItem, index: number): string => {
   }
   
   return classes.join(' ')
-}
-
-const getArrowClasses = (index: number): string => {
-  const baseIcon = isActive(index) ? props.collapseIcon : props.expandIcon
-  return `${baseIcon} transition-transform duration-200`
 }
 
 const toggleItem = (index: number) => {
@@ -269,5 +277,17 @@ watch(() => props.modelValue, (newValue) => {
 .accordion-content-leave-from {
   max-height: 500px;
   opacity: 1;
+}
+.g-accordion[data-density] > .g-accordion__item > .g-accordion__header,
+.g-accordion[data-density] > .g-accordion__item > .g-accordion__content > .g-accordion__body {
+  padding: var(--g-accordion-density-py) var(--g-accordion-density-px);
+}
+
+.g-accordion[data-density] > .g-accordion__item--bordered:not(:last-child) {
+  margin-bottom: var(--g-accordion-density-gap);
+}
+
+.g-accordion[data-density] > .g-accordion__item > .g-accordion__header {
+  gap: var(--g-accordion-density-gap);
 }
 </style>

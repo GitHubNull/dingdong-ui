@@ -1,5 +1,5 @@
 <template>
-  <ol :class="rootClasses">
+  <ol :class="rootClasses" :style="densityStyle" :data-density="density">
     <li
       v-for="(item, index) in value ?? []"
       :key="String(getItemKey(item, index, dataKey))"
@@ -31,15 +31,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { TimelineProps } from '../types'
+import type { ContainerDensity } from '../types/density'
+import { useDensity } from '../../../composables/useDensity'
 import { getItemKey } from './listUtils'
 import { resolveTimelineAlign, type ResolvedTimelineAlign } from './timelineUtils'
 
-const props = withDefaults(defineProps<TimelineProps>(), {
+const props = withDefaults(defineProps<TimelineProps & { density?: ContainerDensity }>(), {
   value: () => [],
   align: 'left',
   layout: 'vertical',
   dataKey: undefined
 })
+
+const { density, densityStyle } = useDensity(() => props.density, 'container', 'g-timeline')
 
 const rootClasses = computed(() => [
   'g-timeline',

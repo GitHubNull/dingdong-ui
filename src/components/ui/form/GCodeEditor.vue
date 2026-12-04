@@ -1,5 +1,5 @@
 <template>
-  <div class="g-code-editor">
+  <div class="g-code-editor" :class="{ 'g-code-editor--dark': theme === 'dark' }" :style="densityStyle" :data-density="density">
     <textarea
       ref="textareaRef"
       :class="editorClasses"
@@ -12,6 +12,9 @@
       @blur="handleBlur"
       @keydown="handleKeydown"
       @scroll="handleScroll"
+      @keyup="updateActiveLine"
+      @click="updateActiveLine"
+      @select="updateActiveLine"
     ></textarea>
     
     <!-- Line numbers -->
@@ -28,9 +31,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, watch } from 'vue'
+import { ref, computed, nextTick, watch, onMounted } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 
 interface Props {
+  density?: ControlDensity
   modelValue: string
   language?: string
   theme?: 'light' | 'dark'
@@ -59,6 +65,7 @@ const props = withDefaults(defineProps<Props>(), {
   minHeight: '120px'
 })
 
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-code-editor')
 const emit = defineEmits<{
   'update:modelValue': [value: string]
   focus: [event: FocusEvent]
@@ -100,7 +107,17 @@ const editorClasses = computed(() => {
   return baseClasses.join(' ')
 })
 
+let activeLine = 1
+const updateActiveLine = () => {
+  const input = textareaRef.value
+  if (!input) return
+  const caret = input.selectionDirection === 'backward' ? input.selectionStart : input.selectionEnd
+  const line = input.value.slice(0, caret).split('\n').length
+  if (line !== activeLine) { activeLine = line; emit('line-change', line) }
+}
 const handleInput = (event: Event) => {
+  if (props.disabled || props.readonly || textareaRef.value?.closest('fieldset[disabled]')) return
+  updateActiveLine()
   const target = event.target as HTMLTextAreaElement
   emit('update:modelValue', target.value)
   
@@ -120,6 +137,7 @@ const handleBlur = (event: FocusEvent) => {
 }
 
 const handleKeydown = (event: KeyboardEvent) => {
+  if (props.disabled || props.readonly || textareaRef.value?.closest('fieldset[disabled]')) return
   // Tab handling
   if (event.key === 'Tab') {
     event.preventDefault()
@@ -133,6 +151,7 @@ const handleKeydown = (event: KeyboardEvent) => {
     
     nextTick(() => {
       target.selectionStart = target.selectionEnd = start + spaces.length
+      updateActiveLine()
     })
   }
 }
@@ -145,7 +164,7 @@ const handleScroll = () => {
 
 const autoResizeTextarea = () => {
   if (!textareaRef.value) return
-  
+  if (!props.autoResize) { textareaRef.value.style.height = ''; return }
   textareaRef.value.style.height = 'auto'
   const scrollHeight = textareaRef.value.scrollHeight
   
@@ -165,12 +184,9 @@ const autoResizeTextarea = () => {
 }
 
 // Watch for content changes
-watch(() => props.modelValue, () => {
-  if (props.autoResize) {
-    nextTick(() => {
-      autoResizeTextarea()
-    })
-  }
+onMounted(autoResizeTextarea)
+watch(() => [props.modelValue, props.autoResize, props.minHeight, props.maxHeight, props.lineHeight, props.fontSize], () => {
+  void nextTick(() => { autoResizeTextarea(); updateActiveLine() })
 })
 
 // Focus method
@@ -188,6 +204,8 @@ defineExpose({ focus })
 
 .g-code-editor__textarea {
   @apply block w-full min-h-[120px] font-mono text-sm leading-5 whitespace-pre;
+  min-height: v-bind('props.minHeight');
+  max-height: v-bind('props.maxHeight || "none"');
   tab-size: v-bind('props.tabSize');
   line-height: v-bind('props.lineHeight + "px"');
   font-size: v-bind('props.fontSize + "px"');
@@ -201,6 +219,15 @@ defineExpose({ focus })
 
 .g-code-editor__line-number {
   @apply text-gray-400 font-mono text-sm;
+}
+
+.g-code-editor[data-density] .g-code-editor__textarea {
+  padding-top: var(--g-code-editor-density-py);
+  padding-bottom: var(--g-code-editor-density-py);
+}
+
+.g-code-editor[data-density] .g-code-editor__line-numbers {
+  padding-top: var(--g-code-editor-density-py);
 }
 
 /* Dark theme */

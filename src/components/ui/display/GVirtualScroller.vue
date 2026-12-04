@@ -54,13 +54,13 @@ import { useI18n } from 'vue-i18n'
 import { RiLoader4Line } from '@remixicon/vue'
 import type { VirtualScrollerLazyLoadEvent, VirtualScrollerProps } from '../types'
 import { alignRangeToStep, computeVirtualRange, type VirtualRange } from './virtualRange'
+import { useDensity } from '../../../composables/useDensity'
 
 const { t } = useI18n()
 const slots = useSlots()
 
 const props = withDefaults(defineProps<VirtualScrollerProps>(), {
   items: null,
-  itemSize: 0,
   orientation: 'vertical',
   delay: 0,
   resizeDelay: 10,
@@ -89,9 +89,14 @@ let delayTimer: ReturnType<typeof setTimeout> | undefined
 let resizeTimer: ReturnType<typeof setTimeout> | undefined
 let lastLazyRange: { first: number; last: number } | null = null
 
+const { tokens, densityStyle } = useDensity(() => props.density, 'container', 'g-virtual-scroller')
 const isBoth = computed(() => props.orientation === 'both')
-const mainSize = computed(() => (Array.isArray(props.itemSize) ? props.itemSize[0] : props.itemSize) || 0)
-const crossSize = computed(() => (Array.isArray(props.itemSize) ? props.itemSize[1] : 0) || 0)
+const effectiveSize = computed(() => props.itemSize ?? tokens.value?.rowHeight ?? 0)
+// 二维元组始终为 [height, width]，横向虚拟化以 width 为主轴。
+const mainSize = computed(() => (Array.isArray(effectiveSize.value)
+  ? effectiveSize.value[props.orientation === 'horizontal' ? 1 : 0] : effectiveSize.value) || 0)
+const crossSize = computed(() => (Array.isArray(effectiveSize.value)
+  ? effectiveSize.value[props.orientation === 'horizontal' ? 0 : 1] : effectiveSize.value) || 0)
 const numItems = computed(() => props.items?.length ?? 0)
 
 const rootClasses = computed(() => [
@@ -118,7 +123,7 @@ const rootStyle = computed(() => {
   if (props.scrollHeight) style.height = props.autoSize ? 'auto' : props.scrollHeight
   if (props.autoSize && props.scrollHeight) style.maxHeight = props.scrollHeight
   if (props.scrollWidth) style.width = props.scrollWidth
-  return [style, props.style]
+  return [densityStyle.value, style, props.style]
 })
 
 const range = computed<VirtualRange>(() => {
@@ -135,7 +140,7 @@ const range = computed<VirtualRange>(() => {
   }
   const computedRange = computeVirtualRange({
     scrollOffset: scrollOffset.value,
-    viewportSize: viewportSize.value || parseSize(props.scrollHeight),
+    viewportSize: viewportSize.value || parseSize(props.orientation === 'horizontal' ? props.scrollWidth : props.scrollHeight),
     itemSize: mainSize.value,
     numItems: numItems.value,
     numToleratedItems: props.numToleratedItems
@@ -197,7 +202,10 @@ function optionsFor(index: number) {
     last: range.value.last,
     count: numItems.value,
     even: index % 2 === 0,
-    odd: index % 2 !== 0
+    odd: index % 2 !== 0,
+    itemSize: effectiveSize.value,
+    rowHeight: props.orientation === 'horizontal' ? crossSize.value : mainSize.value,
+    rowStyle: itemStyle.value
   }
 }
 
@@ -210,6 +218,7 @@ function measureViewport(): void {
 function applyScroll(): void {
   const el = containerRef.value
   if (!el) return
+  measureViewport()
   scrollOffset.value = props.orientation === 'horizontal' ? el.scrollLeft : el.scrollTop
   emitLazyLoad()
 }
@@ -243,12 +252,33 @@ function emitLazyLoad(): void {
   emit('lazy-load', { first, last })
 }
 
-watch(
-  () => [props.items, props.itemSize, props.numToleratedItems],
-  () => {
-    emitLazyLoad()
-  }
-)
+const effectiveViewport = computed(() => viewportSize.value || parseSize(
+  props.orientation === 'horizontal' ? props.scrollWidth : props.scrollHeight
+))
+function setOffset(offset: number): void {
+  const el = containerRef.value
+  if (!el) return
+  scrollOffset.value = Math.max(0, Math.min(offset, numItems.value * mainSize.value - effectiveViewport.value))
+  if (props.orientation === 'horizontal') el.scrollLeft = scrollOffset.value
+  else el.scrollTop = scrollOffset.value
+  emitLazyLoad()
+}
+function scrollToIndex(index: number): void {
+  setOffset(Math.max(0, index) * mainSize.value)
+}
+defineExpose({ scrollToIndex })
+
+watch([numItems, mainSize], ([, size], [oldCount, oldSize]) => {
+  const oldMax = Math.max(0, oldCount * oldSize - effectiveViewport.value)
+  const atBottom = oldMax > 0 && scrollOffset.value >= oldMax - 1
+  const first = oldSize > 0 ? Math.floor(scrollOffset.value / oldSize) : 0
+  setOffset(atBottom ? numItems.value * size : first * size)
+}, { flush: 'post' })
+watch(() => [props.items, props.numToleratedItems, props.lazy, props.step], emitLazyLoad)
+watch(() => [props.orientation, props.scrollHeight, props.scrollWidth], () => {
+  measureViewport()
+  setOffset(scrollOffset.value)
+}, { flush: 'post' })
 
 onMounted(() => {
   measureViewport()
@@ -275,9 +305,24 @@ onUnmounted(() => {
   @apply flex flex-row;
 }
 
+.g-virtual-scroller__content,
+.g-virtual-scroller__row,
 .g-virtual-scroller__item,
 .g-virtual-scroller__cell {
   @apply box-border;
+}
+
+.g-virtual-scroller__item,
+.g-virtual-scroller__cell {
+  flex-shrink: 0;
+  padding: var(--g-virtual-scroller-density-py, 0px) var(--g-virtual-scroller-density-px, 0px);
+}
+
+.g-virtual-scroller--horizontal .g-virtual-scroller__content {
+  display: flex;
+}
+.g-virtual-scroller__loader {
+  gap: var(--g-virtual-scroller-density-gap, 0px);
 }
 
 .g-virtual-scroller__skeleton {

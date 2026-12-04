@@ -4,6 +4,10 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { i18n } from '@/i18n'
 import GButton from '@/components/ui/basic/GButton.vue'
+import source from '../../src/components/ui/basic/GButton.vue?raw'
+import { densityCases } from './densityCases'
+
+densityCases(GButton, 'g-button', source)
 
 vi.mock('vue', async () => {
   const { createRequire } = await import('node:module')

@@ -1,5 +1,5 @@
 <template>
-  <div class="g-orgchart-wrap">
+  <div class="g-orgchart-wrap" :style="densityStyle">
     <ul class="g-orgchart" role="tree" :style="gapVars">
       <OrgChartNode v-for="(node, index) in roots" :key="rootKey(node, index)" :node="node" :path="[index]">
         <template v-if="$slots.default" #default="scope">
@@ -22,7 +22,10 @@ import type { OrganizationChartProps, TreeNode } from '../types'
 
 const slots = useSlots()
 
-const props = withDefaults(defineProps<OrganizationChartProps>(), {
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
+
+const props = withDefaults(defineProps<OrganizationChartProps & { density?: ContainerDensity }>(), {
   value: undefined,
   selectionKeys: undefined,
   selectionMode: undefined,
@@ -31,6 +34,8 @@ const props = withDefaults(defineProps<OrganizationChartProps>(), {
   selectable: false,
   gap: undefined
 })
+
+const { tokens, densityStyle } = useDensity(() => props.density, 'container', 'g-orgchart')
 
 const emit = defineEmits<{
   'update:selectionKeys': [keys: any]
@@ -87,8 +92,8 @@ function applySelection(next: Record<string, { checked?: boolean; partialChecked
 }
 
 function toggleSelection(node: TreeNode, key: string, _event?: Event): void {
-  const mode = props.selectionMode
-  if (!mode) return
+  const mode = props.selectionMode ?? (props.selectable ? 'single' : undefined)
+  if (!mode || node.selectable === false || node.disabled) return
   if (mode === 'checkbox') {
     const checked = !isSelected(key)
     applySelection(toggleCheckState(selection.value, roots.value, key, checked))
@@ -130,7 +135,8 @@ function toggleCollapse(key: string): void {
 
 // ---------- 间距 ----------
 const gapVars = computed(() => {
-  const gap = props.gap ?? [40, 56]
+  const token = tokens.value
+  const gap = props.gap ?? (token ? [token.px * 2, token.minHeight + token.gap * 2] : [40, 56])
   const [x, y] = Array.isArray(gap) ? [gap[0] ?? 40, gap[1] ?? 56] : [gap, gap]
   return { '--g-orgchart-gap-x': `${x}px`, '--g-orgchart-gap-y': `${y}px` }
 })

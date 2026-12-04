@@ -1,5 +1,5 @@
 <template>
-  <li class="g-orgchart__item" role="treeitem" :aria-expanded="collapsible && hasChildren ? !collapsed : undefined">
+  <li class="g-orgchart__item" :class="{ 'g-orgchart__item--root': path.length === 1 }" role="treeitem" :aria-expanded="collapsible && hasChildren ? !collapsed : undefined">
     <div
       class="g-orgchart__node"
       :class="{
@@ -15,6 +15,7 @@
           type="checkbox"
           class="g-orgchart__checkbox"
           :checked="selected"
+          :disabled="!selectable"
           :indeterminate.prop="partialSelected && !selected"
           :aria-label="String(node.label ?? '')"
           @click.stop
@@ -70,7 +71,7 @@ const hasChildren = computed(() => (props.node.children?.length ?? 0) > 0)
 const selected = computed(() => api.isSelected(nodeKey.value))
 const partialSelected = computed(() => api.isPartialSelected(nodeKey.value))
 const collapsed = computed(() => api.isCollapsed(nodeKey.value))
-const selectable = computed(() => !!api.props.selectionMode || !!api.props.selectable)
+const selectable = computed(() => !props.node.disabled && props.node.selectable !== false && (!!api.props.selectionMode || !!api.props.selectable))
 const checkboxMode = computed(() => api.props.selectionMode === 'checkbox')
 const collapsible = computed(() => !!api.props.collapsible)
 
@@ -84,6 +85,50 @@ function childKey(child: TreeNode, index: number): string {
 }
 
 function onToggleSelection(event?: Event): void {
+  event?.stopPropagation()
   api.toggleSelection(props.node, nodeKey.value, event)
 }
 </script>
+
+<style scoped>
+.g-orgchart__children {
+  @apply relative flex justify-center m-0 p-0 list-none;
+  padding-top: calc(var(--g-orgchart-gap-y) / 2);
+}
+.g-orgchart__children::before {
+  content: '';
+  @apply absolute left-1/2 top-0 border-l border-slate-200;
+  height: calc(var(--g-orgchart-gap-y) / 2);
+}
+.g-orgchart__item {
+  @apply relative list-none text-center;
+  padding: calc(var(--g-orgchart-gap-y) / 2) calc(var(--g-orgchart-gap-x) / 2) 0;
+}
+.g-orgchart__item::before, .g-orgchart__item::after {
+  content: '';
+  @apply absolute top-0 border-t border-slate-200;
+  width: 50%; height: calc(var(--g-orgchart-gap-y) / 2);
+}
+.g-orgchart__item::before { right: 50%; @apply border-r border-slate-200; }
+.g-orgchart__item::after { left: 50%; }
+.g-orgchart__item:first-child::before, .g-orgchart__item:last-child::after { border-top: 0; }
+.g-orgchart__item:only-child::after,
+.g-orgchart__item--root::before, .g-orgchart__item--root::after { display: none; }
+.g-orgchart__node {
+  @apply relative inline-flex flex-col items-center rounded-md border border-slate-200 bg-white;
+  gap: var(--g-orgchart-density-gap, 6px);
+  padding: var(--g-orgchart-density-py, 10px) var(--g-orgchart-density-px, 14px);
+}
+.g-orgchart__node--selectable { @apply cursor-pointer hover:border-blue-400; }
+.g-orgchart__node--selected { @apply border-blue-500 bg-blue-50; }
+.g-orgchart__node--partial { @apply border-blue-300 bg-blue-50/40; }
+.g-orgchart__checkbox { @apply w-4 h-4 accent-blue-600 cursor-pointer shrink-0 mr-1 align-middle; }
+.g-orgchart__label { @apply whitespace-nowrap; }
+.g-orgchart__label--selected { @apply text-blue-900 font-medium; }
+.g-orgchart__toggler {
+  @apply absolute left-1/2 -translate-x-1/2 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white text-slate-500 hover:text-slate-700;
+  width: var(--g-orgchart-density-min-height, 24px);
+  height: var(--g-orgchart-density-min-height, 24px);
+  bottom: calc(var(--g-orgchart-density-min-height, 24px) / -2);
+}
+</style>

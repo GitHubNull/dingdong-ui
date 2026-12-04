@@ -1,5 +1,5 @@
 <template>
-  <div class="g-checkbox-wrapper">
+  <div class="g-checkbox-wrapper" :class="`g-checkbox--${size}`" :style="densityStyle" :data-density="density">
     <label :class="labelClasses">
       <input
         :id="checkboxId"
@@ -28,8 +28,12 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
+import { isControlDisabled } from './controlState'
+import type { ControlDensity } from '../types/density'
+import { useDensity } from '../../../composables/useDensity'
 
 interface Props {
+  density?: ControlDensity
   modelValue?: boolean
   label?: string
   disabled?: boolean
@@ -46,6 +50,8 @@ const props = withDefaults(defineProps<Props>(), {
   variant: 'primary',
   indeterminate: false
 })
+
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-checkbox')
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
@@ -119,6 +125,9 @@ const checkboxClasses = computed(() => {
 const handleChange = (event: Event) => {
   const target = event.target as HTMLInputElement
   const value = target.checked
+  target.checked = props.modelValue
+  target.indeterminate = props.indeterminate
+  if (props.disabled || isControlDisabled(target)) return
   emit('update:modelValue', value)
   emit('change', value)
 }
@@ -149,5 +158,19 @@ defineExpose({ focus })
 
 .g-checkbox__error-message {
   @apply text-xs text-danger-500 ml-7;
+}
+.g-checkbox-wrapper[data-density] { gap: var(--g-checkbox-density-gap); --g-checkbox-box-size: 20px; }
+.g-checkbox--small[data-density] { --g-checkbox-box-size: 16px; }
+.g-checkbox--large[data-density] { --g-checkbox-box-size: 24px; }
+.g-checkbox-wrapper[data-density] > label {
+  box-sizing: border-box;
+  min-height: var(--g-checkbox-density-min-height);
+  padding: var(--g-checkbox-density-py) var(--g-checkbox-density-px);
+  gap: var(--g-checkbox-density-gap);
+  align-items: center;
+}
+.g-checkbox-wrapper[data-density] input { flex-shrink: 0; }
+.g-checkbox-wrapper[data-density] .g-checkbox__error-message {
+  margin-left: calc(var(--g-checkbox-density-px) + var(--g-checkbox-box-size) + var(--g-checkbox-density-gap));
 }
 </style>

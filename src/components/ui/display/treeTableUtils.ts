@@ -6,6 +6,7 @@ import type { DataTableFilterMeta, DataTableSortMeta, TreeFilterMode, TreeNode }
 import { defaultMatchMode, isEmptyFilterValue, isFilterMeta, type ColumnFilterConfig } from './dataTableFilter'
 import { compareValues, matchValue, resolveFieldValue } from './listUtils'
 import type { SortState } from './dataTableSort'
+import { treeTableSourceNode } from './treeTableIdentity'
 
 function columnField(key: string, columns: ColumnFilterConfig[] | undefined): string | ((data: any) => any) {
   const column = columns?.find(c => c.columnKey === key || (typeof c.field === 'string' && c.field === key))
@@ -23,7 +24,7 @@ function nodeMatchesFilters(
     const meta = filters[key]
     if (!meta) return true
     const field = columnField(key, columns)
-    const value = resolveFieldValue(node, field)
+    const value = resolveFieldValue(treeTableSourceNode(node), field)
     if (isFilterMeta(meta)) {
       const constraints = (meta.constraints ?? []).filter(c => !isEmptyFilterValue(c.value))
       if (constraints.length === 0) return true
@@ -65,7 +66,7 @@ export function filterTreeTableNodes(
       }
       const children = node.children?.length ? visit(node.children) : []
       if (matched || children.length > 0) {
-        result.push(matched ? node : { ...node, children })
+        result.push({ ...node, children })
       }
     }
     return result
@@ -74,8 +75,8 @@ export function filterTreeTableNodes(
 }
 
 function compareByField(a: TreeNode, b: TreeNode, meta: DataTableSortMeta, locale?: string): number {
-  const va = resolveFieldValue(a, meta.field)
-  const vb = resolveFieldValue(b, meta.field)
+  const va = resolveFieldValue(treeTableSourceNode(a), meta.field)
+  const vb = resolveFieldValue(treeTableSourceNode(b), meta.field)
   return compareValues(va, vb, locale) * (meta.order ?? 0)
 }
 

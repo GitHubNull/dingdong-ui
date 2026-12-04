@@ -11,6 +11,7 @@ import type { useDataTableSelection } from './composables/useDataTableSelection'
 import type { UseDataTableKeyboard } from './composables/useDataTableKeyboard'
 import type { UseDataTableState } from './composables/useDataTableState'
 import type { FlatRow } from './dataTableRows'
+import type { useDensity } from '../../../composables/useDensity'
 
 export interface HeaderRowModel {
   uid: number
@@ -19,6 +20,7 @@ export interface HeaderRowModel {
 
 export interface DataTableContext {
   props: DataTableProps
+  density: ReturnType<typeof useDensity<'container'>>
   state: UseDataTableState
   selectionApi: ReturnType<typeof useDataTableSelection>
   keyboard: UseDataTableKeyboard
@@ -44,6 +46,7 @@ export interface DataTableContext {
   handleRowClick: (event: MouseEvent, row: any, index: number) => void
   handleRowDblClick: (event: MouseEvent, row: any, index: number) => void
   handleRowContextMenu: (event: MouseEvent, row: any, index: number) => void
+  isContextSelected: (row: any) => boolean
 }
 
 export const G_DATA_TABLE_CONTEXT: InjectionKey<DataTableContext> = Symbol('g-data-table-context')

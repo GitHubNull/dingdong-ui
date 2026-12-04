@@ -1,5 +1,5 @@
 <template>
-  <nav v-if="visible" class="g-paginator" :aria-label="ariaLabel ?? t('ui.paginator.label')">
+  <nav v-if="visible" class="g-paginator" :aria-label="ariaLabel ?? t('ui.paginator.label')" :style="densityStyle" :data-density="density">
     <template v-for="(token, index) in tokens" :key="`${token}-${index}`">
       <button
         v-if="token === 'FirstPageLink'"
@@ -102,6 +102,7 @@ import { RiArrowLeftDoubleLine, RiArrowLeftLine, RiArrowRightDoubleLine, RiArrow
 import GSelect from '../basic/GSelect.vue'
 import GInput from '../basic/GInput.vue'
 import type { PageEvent, PaginatorProps } from '../types'
+import { useDensity } from '../../../composables/useDensity'
 import {
   buildPageLinks,
   formatPageReport,
@@ -130,6 +131,7 @@ const emit = defineEmits<{
   page: [event: PageEvent]
 }>()
 
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-paginator')
 const firstRef = ref(props.first)
 const rowsRef = ref(props.rows)
 const jumpValue = ref('')

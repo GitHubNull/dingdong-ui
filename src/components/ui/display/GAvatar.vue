@@ -22,6 +22,7 @@
     <span
       v-else-if="displayText"
       class="g-avatar__text"
+      :style="textStyle"
     >
       {{ displayText }}
     </span>
@@ -36,12 +37,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 import { RiUserLine } from '@remixicon/vue'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
 import type { Component } from 'vue'
 
 interface Props {
+  density?: ControlDensity
   src?: string
   alt?: string
   icon?: string
@@ -54,14 +58,22 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  size: 'medium',
   shape: 'circle',
-  gap: 4,
   backgroundColor: '#f3f4f6',
   color: '#6b7280'
 })
 
+const { tokens, densityStyle } = useDensity(() => props.density, 'control', 'g-avatar')
+const effectiveSize = computed(() => props.size ?? 'medium')
+const sideLength = computed(() => typeof props.size === 'number' ? props.size
+  : props.size === undefined && tokens.value ? tokens.value.minHeight + 2 * tokens.value.py
+  : { small: 24, medium: 32, large: 48 }[effectiveSize.value as 'small' | 'medium' | 'large'])
+const textStyle = computed(() => {
+  const gap = `${props.gap ?? Math.min(tokens.value?.py ?? 4, Math.max(0, (sideLength.value - 20) / 2))}px`
+  return { paddingLeft: gap, paddingRight: gap }
+})
 const imageError = ref(false)
+watch(() => props.src, () => { imageError.value = false })
 
 // icon 属性（'fas fa-xxx' 或短名）→ Remix Icon 组件
 const avatarIcon = computed<Component | null>(() => {
@@ -88,8 +100,8 @@ const avatarClasses = computed(() => {
     large: 'w-12 h-12 text-lg'
   }
 
-  if (typeof props.size === 'string') {
-    baseClasses.push(sizeClasses[props.size])
+  if (typeof effectiveSize.value === 'string') {
+    baseClasses.push(sizeClasses[effectiveSize.value])
   }
 
   return baseClasses.join(' ')
@@ -97,8 +109,17 @@ const avatarClasses = computed(() => {
 
 const avatarStyle = computed(() => {
   const style: Record<string, string> = {
+    ...densityStyle.value,
     backgroundColor: props.backgroundColor,
     color: props.color
+  }
+  if (tokens.value) {
+    style.boxSizing = 'border-box'
+    style.padding = `${tokens.value.py}px`
+    if (props.size === undefined) {
+      style.width = `${sideLength.value}px`
+      style.height = `${sideLength.value}px`
+    }
   }
 
   if (typeof props.size === 'number') {

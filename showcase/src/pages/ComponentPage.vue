@@ -72,6 +72,7 @@
           <p>
             {{ t('组件文档', 'Component doc') }}：<code class="rounded bg-gray-100 px-1">doc/组件/{{ entry.name }}.md</code>
             · {{ t('参考', 'Reference') }}：<code class="rounded bg-gray-100 px-1">doc/参考/</code>
+            · {{ t('紧凑度（density）示例', 'Density examples') }}：<a href="#/density" class="text-blue-600 hover:underline">#/density</a>
           </p>
         </footer>
       </article>

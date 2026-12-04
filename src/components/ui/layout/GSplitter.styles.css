@@ -12,6 +12,8 @@
 
 .g-splitter__panel {
   @apply overflow-hidden;
+  box-sizing: border-box;
+  padding: var(--g-splitter-density-py, 0) var(--g-splitter-density-px, 0);
 }
 
 .g-splitter__resizer {

@@ -1,5 +1,5 @@
 <template>
-  <div class="g-search-input-wrapper">
+  <div class="g-search-input-wrapper" :style="densityStyle" :data-density="density">
     <label v-if="label" :for="inputId" class="g-search-input__label">
       {{ label }}
     </label>
@@ -33,6 +33,7 @@
           :title="t('ui.search.clear')"
           :aria-label="t('ui.search.clear')"
           @click="clearValue"
+          :disabled="disabled || readonly"
           type="button"
         >
           <RiCloseLine size="14" />
@@ -47,6 +48,7 @@
           :aria-label="t('ui.search.options')"
           :aria-expanded="settingsVisible"
           @click="toggleSettings"
+          :disabled="disabled || readonly"
           type="button"
         >
           <RiSettingsLine size="14" />
@@ -56,13 +58,13 @@
       <!-- 搜索设置面板 -->
       <div v-if="showSettings && settingsVisible" class="g-search-input__settings">
         <div class="space-y-2">
-          <GCheckbox v-model="searchOptions.regex" size="small">
+          <GCheckbox :model-value="searchOptions.regex" @update:model-value="updateOption('regex', $event)" size="small">
             {{ t('ui.search.regex') }}
           </GCheckbox>
-          <GCheckbox v-model="searchOptions.caseSensitive" size="small">
+          <GCheckbox :model-value="searchOptions.caseSensitive" @update:model-value="updateOption('caseSensitive', $event)" size="small">
             {{ t('ui.search.caseSensitive') }}
           </GCheckbox>
-          <GCheckbox v-model="searchOptions.wholeWord" size="small">
+          <GCheckbox :model-value="searchOptions.wholeWord" @update:model-value="updateOption('wholeWord', $event)" size="small">
             {{ t('ui.search.wholeWord') }}
           </GCheckbox>
         </div>
@@ -77,9 +79,11 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { ref, computed, reactive, watch } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { RiCloseLine, RiSearchLine, RiSettingsLine } from '@remixicon/vue'
 import GCheckbox from '../basic/GCheckbox.vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 
 interface SearchOptions {
   regex: boolean
@@ -88,6 +92,8 @@ interface SearchOptions {
 }
 
 interface Props {
+  density?: ControlDensity
+  searchOptions?: SearchOptions
   modelValue?: string
   label?: string
   placeholder?: string
@@ -121,24 +127,32 @@ const emit = defineEmits<{
   clear: []
 }>()
 
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-search-input')
 const inputRef = ref<HTMLInputElement>()
 const inputId = computed(() => `g-search-input-${Math.random().toString(36).substr(2, 9)}`)
 const settingsVisible = ref(false)
 
-const searchOptions = reactive<SearchOptions>({
-  regex: false,
-  caseSensitive: false,
-  wholeWord: false
-})
-
-// 监听搜索选项变化
-watch(searchOptions, (newOptions) => {
-  emit('update:searchOptions', { ...newOptions })
-  // 当选项变化时重新执行搜索
+const internalOptions = ref<SearchOptions>({ regex: false, caseSensitive: false, wholeWord: false })
+const searchOptions = computed(() => props.searchOptions ?? internalOptions.value)
+let lastOptionSearch = ''
+const optionSignature = (options: SearchOptions) => [options.regex, options.caseSensitive, options.wholeWord].join(',')
+const updateOption = (key: keyof SearchOptions, value: boolean) => {
+  if (props.disabled || props.readonly || inputRef.value?.closest('fieldset[disabled]')) return
+  const next = { ...searchOptions.value, [key]: value }
+  cancelSearch()
+  if (props.searchOptions === undefined) internalOptions.value = next
+  emit('update:searchOptions', next)
   if (props.modelValue) {
-    emit('search', props.modelValue, { ...newOptions })
+    lastOptionSearch = optionSignature(next)
+    emit('search', props.modelValue, { ...next })
   }
-}, { deep: true })
+}
+watch(() => props.searchOptions && optionSignature(props.searchOptions), () => {
+  cancelSearch()
+  const signature = optionSignature(searchOptions.value)
+  if (props.modelValue && signature !== lastOptionSearch) emit('search', props.modelValue, { ...searchOptions.value })
+  lastOptionSearch = signature
+})
 
 const inputClasses = computed(() => {
   const baseClasses = [
@@ -179,9 +193,12 @@ const inputClasses = computed(() => {
   return baseClasses
 })
 
-let debounceTimer: NodeJS.Timeout | null = null
+let debounceTimer: ReturnType<typeof setTimeout> | undefined
+const cancelSearch = () => { clearTimeout(debounceTimer); debounceTimer = undefined }
+onBeforeUnmount(cancelSearch)
 
 const handleInput = (event: Event) => {
+  if (props.disabled || props.readonly || inputRef.value?.closest('fieldset[disabled]')) return
   const target = event.target as HTMLInputElement
   const value = target.value
   emit('update:modelValue', value)
@@ -192,7 +209,7 @@ const handleInput = (event: Event) => {
   }
   
   debounceTimer = setTimeout(() => {
-    emit('search', value, { ...searchOptions })
+    emit('search', value, { ...searchOptions.value })
   }, props.debounce)
 }
 
@@ -210,17 +227,20 @@ const handleEnter = (event: KeyboardEvent) => {
   if (debounceTimer) {
     clearTimeout(debounceTimer)
   }
-  emit('search', props.modelValue || '', { ...searchOptions })
+  emit('search', props.modelValue || '', { ...searchOptions.value })
 }
 
 const clearValue = () => {
+  if (props.disabled || props.readonly || inputRef.value?.closest('fieldset[disabled]')) return
+  cancelSearch()
   emit('update:modelValue', '')
   emit('clear')
-  emit('search', '', { ...searchOptions })
+  emit('search', '', { ...searchOptions.value })
   inputRef.value?.focus()
 }
 
 const toggleSettings = () => {
+  if (props.disabled || props.readonly || inputRef.value?.closest('fieldset[disabled]')) return
   settingsVisible.value = !settingsVisible.value
 }
 
@@ -258,5 +278,30 @@ defineExpose({ focus })
 
 .g-search-input__error-message {
   @apply text-xs text-danger-500;
+}
+
+.g-search-input-wrapper[data-density] {
+  gap: var(--g-search-input-density-gap);
+}
+
+.g-search-input-wrapper[data-density] .g-search-input__container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--g-search-input-density-gap);
+}
+
+.g-search-input-wrapper[data-density] .g-search-input__container > * + * {
+  margin-top: 0;
+}
+
+.g-search-input-wrapper[data-density] input {
+  padding-top: var(--g-search-input-density-py);
+  padding-bottom: var(--g-search-input-density-py);
+  min-height: var(--g-search-input-density-min-height);
+  box-sizing: border-box;
+}
+
+.g-search-input-wrapper[data-density] .g-search-input__settings {
+  padding: var(--g-search-input-density-py) var(--g-search-input-density-px);
 }
 </style>

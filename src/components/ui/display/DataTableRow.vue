@@ -16,11 +16,16 @@
   >
     <template v-for="column in ctx.bodyColumns.value" :key="column.uid">
       <!-- rowspan 分组：非首行跳过组字段列 -->
-      <td
+      <DataTableCell
         v-if="!skipCell(column.props)"
         :rowspan="cellRowspan(column.props)"
         :class="bodyCellClasses(column.props)"
-        :style="bodyCellStyle(column.props)"
+        :cell-style="bodyCellStyle(column.props)"
+        :density="column.density?.value"
+        :item-size="itemSize ? itemSize * (cellRowspan(column.props) ?? 1) : undefined"
+        :gridlines="ctx.props.showGridlines"
+        :size="ctx.props.size"
+        :editing="isCellInEdit(column.props)"
         @click="onCellClick(column.props)"
         @keydown.enter="onCellEnter(column.props)"
         @keydown.esc="onCellEsc(column.props)"
@@ -35,7 +40,7 @@
             :checked="ctx.selectionApi.isSelected(flatRow.row)"
             :aria-label="t('ui.dataTable.selectRow')"
             @click.stop
-            @change="ctx.selectionApi.onRowToggle($event, flatRow.row, flatRow.dataIndex)"
+            @change="ctx.selectionApi.onRowToggle($event, flatRow.row, flatRow.dataIndex, column.props.selectionMode)"
           />
         </span>
         <!-- 展开列 -->
@@ -100,17 +105,19 @@
         <!-- 编辑态单元格 -->
         <ColumnSlot
           v-else-if="isCellInEdit(column.props) && column.slots.editor"
+          :density="column.density?.value"
           :slot="column.slots.editor"
           :scope="editorScope(column.props)"
         />
         <!-- 普通单元格 -->
         <ColumnSlot
           v-else-if="column.slots.body"
+          :density="column.density?.value"
           :slot="column.slots.body"
           :scope="bodyScope(column.props)"
         />
         <template v-else>{{ cellText(column.props) }}</template>
-      </td>
+      </DataTableCell>
     </template>
   </tr>
 </template>
@@ -120,6 +127,7 @@ import { computed, inject } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RiArrowDownSLine, RiArrowRightSLine, RiCheckLine, RiCloseLine, RiDraggable, RiPencilLine } from '@remixicon/vue'
 import ColumnSlot from './ColumnSlot'
+import DataTableCell from './DataTableCell.vue'
 import { G_DATA_TABLE_CONTEXT } from './dataTableContext'
 import type { FlatRow } from './dataTableRows'
 import { resolveFieldValue } from './listUtils'
@@ -127,7 +135,7 @@ import type { ColumnProps } from '../types'
 
 const { t } = useI18n()
 const props = withDefaults(
-  defineProps<{ flatRow: FlatRow; frozen?: boolean; focusIndex?: number | null }>(),
+  defineProps<{ flatRow: FlatRow; frozen?: boolean; focusIndex?: number | null; itemSize?: number }>(),
   { frozen: false, focusIndex: null }
 )
 const ctx = inject(G_DATA_TABLE_CONTEXT)!
@@ -154,7 +162,8 @@ const rowClasses = computed(() => [
     'g-datatable__row--frozen': props.frozen,
     'g-datatable__row--editing': isRowEditing.value,
     'g-datatable__row--dragging': ctx.reorder.rowDragIndex.value === props.flatRow.dataIndex,
-    'g-datatable__row--drop-target': ctx.reorder.rowDropIndex.value === props.flatRow.dataIndex
+    'g-datatable__row--drop-target': ctx.reorder.rowDropIndex.value === props.flatRow.dataIndex,
+    'g-datatable__row--context-selected': ctx.isContextSelected(props.flatRow.row)
   }
 ])
 

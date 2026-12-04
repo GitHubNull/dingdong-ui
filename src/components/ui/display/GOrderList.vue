@@ -1,5 +1,5 @@
 <template>
-  <div :class="rootClasses" :aria-label="ariaLabel" :aria-labelledby="ariaLabelledby">
+  <div :class="rootClasses" :style="densityStyle" :aria-label="ariaLabel" :aria-labelledby="ariaLabelledby">
     <div class="g-orderlist__controls">
       <button
         v-for="control in controls"
@@ -31,6 +31,7 @@
       </div>
       <ul
         class="g-orderlist__list"
+        @keydown="onKeydown"
         :style="[listStyle as any, { maxHeight: scrollHeight }]"
         role="listbox"
         :aria-label="listAriaLabel ?? t('ui.orderList.listLabel')"
@@ -47,7 +48,7 @@
           }"
           role="option"
           :aria-selected="isSelected(item)"
-          :tabindex="autoOptionFocus ? -1 : undefined"
+          :tabindex="autoOptionFocus && index === 0 ? 0 : -1"
           @click="onItemClick(item, $event)"
           @mouseenter="focusOnHover ? ($event.currentTarget as HTMLElement).focus() : undefined"
         >
@@ -77,6 +78,7 @@ import { useListSelection } from './composables/useListSelection'
 import { useResponsiveStack } from './composables/useResponsiveStack'
 import { filterList, getItemKey } from './listUtils'
 import { moveSelected } from './orderListUtils'
+import { useDensity } from '../../../composables/useDensity'
 
 const { t } = useI18n()
 
@@ -111,6 +113,8 @@ const props = withDefaults(defineProps<OrderListProps>(), {
   ariaLabelledby: undefined
 })
 
+const { densityStyle } = useDensity(() => props.density, 'container', 'g-orderlist')
+
 const emit = defineEmits<{
   'update:modelValue': [items: any[]]
   'update:selection': [items: any[]]
@@ -138,17 +142,12 @@ const isSelected = selectionState.isSelected
 const visibleItems = computed(() => {
   const items = props.modelValue ?? []
   if (!props.filter || !filterQuery.value) return items
-  const fields = props.filterFields?.length ? props.filterFields : undefined
-  if (fields) {
-    return filterList(items, {
-      query: filterQuery.value,
-      fields,
-      matchMode: props.filterMatchMode,
-      locale: props.filterLocale
-    })
-  }
-  const q = filterQuery.value.toLocaleLowerCase(props.filterLocale)
-  return items.filter(item => String(item).toLocaleLowerCase(props.filterLocale).includes(q))
+  return filterList(items, {
+    query: filterQuery.value,
+    fields: props.filterFields?.length ? props.filterFields : [(item: any) => String(item)],
+    matchMode: props.filterMatchMode,
+    locale: props.filterLocale
+  })
 })
 
 const emptyText = computed(() => {
@@ -203,6 +202,22 @@ function onMove(event: MouseEvent, direction: OrderListMoveDirection): void {
   if (!moved) return
   emit('update:modelValue', next)
   emit('reorder', { originalEvent: event, items: next, direction })
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  const list = event.currentTarget as HTMLElement
+  const options = Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'))
+  const index = options.indexOf(document.activeElement as HTMLElement)
+  if (event.target !== list && event.target !== options[index]) return
+  const targets: Record<string, number> = { ArrowDown: Math.min(options.length - 1, index + 1), ArrowUp: Math.max(0, index - 1), Home: 0, End: options.length - 1 }
+  const target = targets[event.key]
+  if (target !== undefined) {
+    event.preventDefault()
+    options[target]?.focus()
+  } else if ((event.key === ' ' || event.key === 'Enter') && index >= 0) {
+    event.preventDefault()
+    options[index].click()
+  }
 }
 
 function onItemClick(item: any, event: MouseEvent): void {

@@ -2,15 +2,18 @@
   <Teleport to="body">
     <Transition name="modal" appear>
       <div
-        v-if="modelValue"
+        v-if="modelValue || (hasOpened && !destroyOnClose)"
+        v-show="modelValue"
+        :style="{ zIndex }"
+        v-bind="$attrs"
         class="g-modal-overlay"
         :class="{ 'g-modal-overlay--fullscreen': size === 'fullscreen' }"
         @click="handleOverlayClick"
       >
         <div class="g-modal-container">
-          <div :class="modalClasses" :style="modalStyle" @click.stop>
+          <div ref="dialogRef" :class="modalClasses" :style="modalStyle" role="dialog" aria-modal="true" :aria-label="title" tabindex="-1" @click.stop>
             <!-- Header -->
-            <div v-if="$slots.header || title || closable" class="g-modal__header">
+            <div v-if="$slots.header || title || closable" class="g-modal__header" :style="areaStyle('header')">
               <div class="g-modal__title">
                 <slot name="header">
                   <h3 v-if="title">{{ title }}</h3>
@@ -31,12 +34,12 @@
             </div>
 
             <!-- Body -->
-            <div class="g-modal__body" :class="bodyClass">
+            <div class="g-modal__body" :class="bodyClass" :style="areaStyle('body')">
               <slot></slot>
             </div>
 
             <!-- Footer -->
-            <div v-if="$slots.footer" class="g-modal__footer">
+            <div v-if="$slots.footer" class="g-modal__footer" :style="areaStyle('footer')">
               <slot name="footer"></slot>
             </div>
           </div>
@@ -48,10 +51,16 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RiCloseLine } from '@remixicon/vue'
+import { useFeedbackDialog } from './useFeedbackDialog'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
+
+defineOptions({ inheritAttrs: false })
 
 interface Props {
+  density?: ContainerDensity
   modelValue: boolean
   title?: string
   width?: string | number
@@ -75,8 +84,8 @@ const props = withDefaults(defineProps<Props>(), {
   closeOnEscape: true,
   destroyOnClose: false,
   size: 'medium',
-  compact: false,
-  compactHeader: false
+  compact: undefined,
+  compactHeader: undefined
 })
 
 const emit = defineEmits<{
@@ -84,6 +93,18 @@ const emit = defineEmits<{
   close: []
   open: []
 }>()
+
+const { densityStyle, tokens, isExplicit } = useDensity(() => props.density, 'container', 'g-modal')
+const areaStyle = (area: 'header' | 'body' | 'footer') => {
+  if (area === 'body' && props.bodyClass?.split(/\s+/).includes('g-modal__body--flush')) return { padding: '0px' }
+  const explicitLegacy = props.compact !== undefined || (area === 'header' && props.compactHeader !== undefined)
+  if (tokens.value && (isExplicit.value || !explicitLegacy)) {
+    return { padding: `${tokens.value.py}px ${tokens.value.px}px`, gap: `${tokens.value.gap}px` }
+  }
+  const compact = props.compact || (area === 'header' && props.compactHeader)
+  return { padding: compact ? (area === 'body' ? '12px 16px' : '8px 16px') : '16px 24px',
+    ...(area === 'footer' ? { gap: props.compact ? '8px' : '12px' } : {}) }
+}
 
 const modalClasses = computed(() => {
   const baseClasses = [
@@ -103,62 +124,34 @@ const modalClasses = computed(() => {
   }
 
   const classes = [...baseClasses]
-  if (!props.width && !props.height) {
-    classes.push(sizeClasses[props.size])
-    if (props.size === 'fullscreen') {
-      classes.push('g-modal--fullscreen')
-    }
-  }
+  if (props.width === undefined && props.height === undefined) classes.push(sizeClasses[props.size])
+  if (props.size === 'fullscreen') classes.push('g-modal--fullscreen')
   return classes.join(' ')
 })
 
 // 运行时动态宽高必须用内联样式；动态拼接的 Tailwind 任意值类不会被编译
 const modalStyle = computed(() => {
-  const style: Record<string, string> = {}
-  if (props.width) {
+  const style: Record<string, string | number> = { ...densityStyle.value }
+  if (props.width !== undefined) {
     style.width = typeof props.width === 'number' ? `${props.width}px` : props.width
     style.maxWidth = '95vw'
   }
-  if (props.height) style.height = typeof props.height === 'number' ? `${props.height}px` : props.height
+  if (props.height !== undefined) style.height = typeof props.height === 'number' ? `${props.height}px` : props.height
   return style
 })
 
-const handleClose = () => {
-  emit('update:modelValue', false)
-  emit('close')
-}
-
-const handleOverlayClick = () => {
-  if (props.maskClosable) {
-    handleClose()
-  }
-}
-
-// ESC key handling
-const handleEscape = (event: KeyboardEvent) => {
-  if (event.key === 'Escape' && props.modelValue && props.closeOnEscape) {
-    handleClose()
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('keydown', handleEscape)
-  if (props.modelValue) {
-    document.body.style.overflow = 'hidden'
-  }
+const dialogRef = ref<HTMLElement>()
+const hasOpened = ref(props.modelValue)
+watch(() => props.modelValue, value => { if (value) hasOpened.value = true })
+const handleClose = () => { if (props.modelValue) emit('update:modelValue', false) }
+const { zIndex, handleBodyScroll, isTop } = useFeedbackDialog({
+  visible: () => props.modelValue,
+  root: dialogRef,
+  escape: () => { if (props.closeOnEscape) handleClose() },
+  changed: visible => { if (visible) emit('open'); else emit('close') }
 })
+const handleOverlayClick = () => { if (props.maskClosable && isTop()) handleClose() }
 
-onUnmounted(() => {
-  document.removeEventListener('keydown', handleEscape)
-  document.body.style.overflow = ''
-})
-
-// Watch for modelValue changes to control body scroll
-const handleBodyScroll = (isOpen: boolean) => {
-  document.body.style.overflow = isOpen ? 'hidden' : ''
-}
-
-// Watch modelValue
 defineExpose({ handleBodyScroll })
 </script>
 

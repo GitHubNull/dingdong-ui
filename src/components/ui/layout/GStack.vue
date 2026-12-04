@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
 
 import type {
   LayoutGap,
@@ -11,7 +12,7 @@ import type {
 
 const props = withDefaults(defineProps<StackProps>(), {
   direction: 'row',
-  gap: 'md',
+
   align: 'stretch',
   justify: 'start',
   wrap: false,
@@ -50,10 +51,17 @@ const JUSTIFY_CLASS: Record<StackJustify, string> = {
   evenly: 'g-stack--justify-evenly'
 }
 
+const { densityStyle, tokens } = useDensity(() => props.density, 'container', 'g-stack')
+const effectiveGap = computed(() => props.gap ?? 'md')
+const stackStyle = computed(() => ({
+  ...densityStyle.value,
+  gap: props.gap === undefined && tokens.value ? `${tokens.value.gap}px` : undefined
+}))
+
 const stackClasses = computed(() => [
   'g-stack',
   DIRECTION_CLASS[props.direction] ?? DIRECTION_CLASS.row,
-  GAP_CLASS[props.gap] ?? GAP_CLASS.md,
+  GAP_CLASS[effectiveGap.value] ?? GAP_CLASS.md,
   ALIGN_CLASS[props.align] ?? ALIGN_CLASS.stretch,
   JUSTIFY_CLASS[props.justify] ?? JUSTIFY_CLASS.start,
   {
@@ -64,7 +72,7 @@ const stackClasses = computed(() => [
 </script>
 
 <template>
-  <component :is="as" :class="stackClasses">
+  <component :is="as" :class="stackClasses" :style="stackStyle">
     <slot />
   </component>
 </template>

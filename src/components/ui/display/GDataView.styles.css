@@ -24,6 +24,21 @@
   @apply grid gap-3 p-3;
 }
 
+.g-dataview__header,
+.g-dataview__footer {
+  padding: var(--g-dataview-density-py, 10px) var(--g-dataview-density-px, 14px);
+  gap: var(--g-dataview-density-gap, 0px);
+}
+.g-dataview__items--list {
+  gap: var(--g-dataview-density-gap, 0px);
+  padding: var(--g-dataview-density-py, 0px) var(--g-dataview-density-px, 0px);
+}
+.g-dataview__items--grid {
+  gap: var(--g-dataview-density-gap, 12px);
+  padding: var(--g-dataview-density-py, 12px) var(--g-dataview-density-px, 12px);
+}
+.g-dataview__items--empty { padding: 0; }
 .g-dataview__empty {
-  @apply px-3 py-8 text-center text-gray-400;
+  @apply text-center text-gray-400;
+  padding: var(--g-dataview-density-py, 32px) var(--g-dataview-density-px, 12px);
 }

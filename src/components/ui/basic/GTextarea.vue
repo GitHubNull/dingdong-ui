@@ -1,5 +1,5 @@
 <template>
-  <div class="g-textarea-wrapper">
+  <div class="g-textarea-wrapper" :style="densityStyle" :data-density="density">
     <label v-if="label" :for="textareaId" class="g-textarea__label">
       {{ label }}
     </label>
@@ -18,7 +18,7 @@
         @focus="handleFocus"
         @blur="handleBlur"
       ></textarea>
-      <div v-if="showCounter && maxlength" class="g-textarea__counter">
+      <div v-if="showCounter && maxlength !== undefined" class="g-textarea__counter">
         {{ (modelValue || '').length }} / {{ maxlength }}
       </div>
     </div>
@@ -29,9 +29,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
+import { isControlDisabled } from './controlState'
+import type { ControlDensity } from '../types/density'
+import { useDensity } from '../../../composables/useDensity'
 
 interface Props {
+  density?: ControlDensity
   modelValue?: string
   label?: string
   placeholder?: string
@@ -51,6 +55,8 @@ const props = withDefaults(defineProps<Props>(), {
   showCounter: false,
   resize: 'vertical'
 })
+
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-textarea')
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
@@ -99,9 +105,16 @@ const textareaClasses = computed(() => {
 
 const handleInput = (event: Event) => {
   const target = event.target as HTMLTextAreaElement
+  if (props.disabled || props.readonly || isControlDisabled(target)) {
+    target.value = props.modelValue ?? ''
+    return
+  }
   const value = target.value
   emit('update:modelValue', value)
   emit('input', value)
+  nextTick(() => {
+    if (target.value !== (props.modelValue ?? '')) target.value = props.modelValue ?? ''
+  })
 }
 
 const handleFocus = (event: FocusEvent) => {
@@ -133,10 +146,20 @@ defineExpose({ focus })
 }
 
 .g-textarea__counter {
-  @apply absolute bottom-2 right-2 text-xs text-gray-400 bg-white px-1 rounded;
+  @apply mt-1 text-right text-xs text-gray-400 px-1 rounded;
 }
 
 .g-textarea__error-message {
   @apply text-xs text-danger-500;
+}
+.g-textarea-wrapper[data-density] { gap: var(--g-textarea-density-gap); }
+.g-textarea-wrapper[data-density] textarea {
+  box-sizing: border-box;
+  min-height: var(--g-textarea-density-min-height);
+  padding: var(--g-textarea-density-py) var(--g-textarea-density-px);
+}
+.g-textarea-wrapper[data-density] .g-textarea__counter {
+  margin-top: var(--g-textarea-density-gap);
+  padding-inline: var(--g-textarea-density-px);
 }
 </style>

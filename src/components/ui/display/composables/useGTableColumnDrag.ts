@@ -44,7 +44,7 @@ export function useGTableColumnDrag(
     if (!dragging.value) return
 
     event.preventDefault()
-    event.dataTransfer!.dropEffect = 'move'
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
 
     if (index !== dragStartIndex.value) {
       dragOverIndex.value = index
@@ -80,8 +80,9 @@ export function useGTableColumnDrag(
       const draggedItem = newColumnOrder.splice(startIndex, 1)[0]
       newColumnOrder.splice(endIndex, 0, draggedItem)
 
-      emitColumnReorder(newColumnOrder)
+      emitColumnReorder([...newColumnOrder])
     }
+    handleDragEnd()
   }
 
   const handleDragEnd = () => {

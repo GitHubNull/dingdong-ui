@@ -1,49 +1,49 @@
-/**
- * DingdongUI 基础组件类型
- */
+/** Public contracts shared by the basic components and their type exports. */
+import type { ControlDensity } from './density'
 
 export interface ButtonProps {
-  type?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'ghost'
-  size?: 'small' | 'medium' | 'large'
+  density?: ControlDensity
+  variant?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'toolbar' | 'action' | 'icon'
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+  layout?: 'horizontal' | 'vertical'
   disabled?: boolean
   loading?: boolean
-  block?: boolean
-  round?: boolean
-  circle?: boolean
   icon?: string
-  htmlType?: 'button' | 'submit' | 'reset'
+  iconOnly?: boolean
+  title?: string
 }
 
 export interface InputProps {
-  modelValue?: string | number
-  type?: string
+  density?: ControlDensity
+  modelValue?: string
+  type?: 'text' | 'password' | 'email' | 'number' | 'tel' | 'url' | 'search'
+  label?: string
   placeholder?: string
   disabled?: boolean
   readonly?: boolean
-  clearable?: boolean
-  size?: 'small' | 'medium' | 'large'
+  error?: string
   prefixIcon?: string
   suffixIcon?: string
-  maxlength?: number
-  showWordLimit?: boolean
+  clearable?: boolean
+  size?: 'sm' | 'md' | 'lg'
+  min?: number
+  max?: number
 }
 
 export interface SelectOption {
   label: string
-  value: any
+  value: string | number
   disabled?: boolean
-  children?: SelectOption[]
 }
 
 export interface SelectProps {
-  modelValue?: any
-  options?: SelectOption[]
+  density?: ControlDensity
+  modelValue?: string | number
+  label?: string
   placeholder?: string
+  options: SelectOption[]
   disabled?: boolean
-  clearable?: boolean
-  filterable?: boolean
-  multiple?: boolean
+  error?: string
   size?: 'small' | 'medium' | 'large'
-  loading?: boolean
-  loadingText?: string
+  ariaLabel?: string
 }

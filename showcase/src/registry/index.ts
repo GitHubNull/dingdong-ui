@@ -58,6 +58,7 @@ import pageLayout from './page-layout'
 import viewStack from './view-stack'
 import spacer from './spacer'
 import ddIcon from './dd-icon'
+import density from './density'
 import { demoThumbs } from './catalog'
 import type { ThumbKind } from './thumbs'
 
@@ -122,7 +123,8 @@ const entries: ShowcaseEntry[] = [
   pageLayout,
   viewStack,
   spacer,
-  ddIcon
+  ddIcon,
+  density
 ]
 
 export const showcaseEntries: readonly ShowcaseEntry[] = entries
@@ -132,7 +134,7 @@ export function findEntry(route: string): ShowcaseEntry | undefined {
 }
 
 /** 侧栏分类顺序（沿用 doc/参考 分包语义） */
-export const categoryOrder = ['基础', '表单', '展示', '数据', '导航', '反馈', '布局', '图标'] as const
+export const categoryOrder = ['基础', '表单', '展示', '数据', '导航', '反馈', '布局', '图标', '专题'] as const
 
 export function groupedEntries(): Array<{ category: string; items: ShowcaseEntry[] }> {
   return categoryOrder

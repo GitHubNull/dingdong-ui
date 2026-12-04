@@ -1,5 +1,7 @@
 <template>
-  <div :class="skeletonClasses">
+  <div :class="skeletonClasses" :style="densityStyle" :data-density="density" :aria-busy="loading">
+    <slot v-if="!loading" />
+    <template v-else>
     <!-- 头像骨架 -->
     <div v-if="avatar" class="g-skeleton__avatar">
       <div :class="avatarClasses"></div>
@@ -9,7 +11,7 @@
     <div class="g-skeleton__content">
       <!-- 标题骨架 -->
       <div v-if="title" class="g-skeleton__title">
-        <div class="g-skeleton__line g-skeleton__line--title"></div>
+        <div class="g-skeleton__line g-skeleton__line--title" :style="titleStyle"></div>
       </div>
       
       <!-- 段落骨架 -->
@@ -27,13 +29,17 @@
         <slot></slot>
       </div>
     </div>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 
 export interface SkeletonProps {
+  density?: ControlDensity
   loading?: boolean
   avatar?: boolean | { size?: 'small' | 'medium' | 'large'; shape?: 'circle' | 'square' }
   title?: boolean | { width?: string }
@@ -52,6 +58,9 @@ const props = withDefaults(defineProps<SkeletonProps>(), {
   size: 'medium',
   direction: 'horizontal'
 })
+
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-skeleton')
+const titleStyle = computed(() => typeof props.title === 'object' ? { width: props.title.width } : {})
 
 const skeletonClasses = computed(() => {
   return [
@@ -81,7 +90,7 @@ const paragraphLines = computed(() => {
   if (!props.paragraph) return []
   
   const paragraphConfig = typeof props.paragraph === 'object' ? props.paragraph : {}
-  const rows = paragraphConfig.rows || 3
+  const rows = Math.max(0, paragraphConfig.rows ?? 3)
   const widths = paragraphConfig.widths || []
   
   // 如果没有指定宽度，使用默认宽度模式
@@ -261,6 +270,26 @@ const paragraphLines = computed(() => {
   background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
   background-size: 200px 100%;
   animation: g-skeleton-loading 1.5s infinite;
+}
+
+.g-skeleton[data-density] {
+  gap: var(--g-skeleton-density-gap);
+}
+
+.g-skeleton[data-density] .g-skeleton__title {
+  margin-bottom: var(--g-skeleton-density-gap);
+}
+
+.g-skeleton[data-density] .g-skeleton__custom {
+  margin-top: var(--g-skeleton-density-gap);
+}
+
+.g-skeleton[data-density] .g-skeleton__paragraph > .g-skeleton__line + .g-skeleton__line {
+  margin-top: var(--g-skeleton-density-gap);
+}
+
+.g-skeleton[data-density] .g-skeleton__line {
+  height: calc(8px + 2 * var(--g-skeleton-density-py));
 }
 
 /* 暗色模式 */

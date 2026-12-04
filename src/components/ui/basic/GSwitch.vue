@@ -1,15 +1,15 @@
 <template>
-  <label :class="wrapperClasses">
+  <label :class="wrapperClasses" :style="densityStyle" :data-density="density">
     <input
       type="checkbox"
       :checked="modelValue"
-      :disabled="disabled"
+      :disabled="disabled || loading"
       class="sr-only"
       @change="handleChange"
     />
     
-    <div :class="switchClasses">
-      <div :class="thumbClasses">
+    <div :class="switchClasses" :style="{ backgroundColor: modelValue ? checkedColor : uncheckedColor }">
+      <div :class="[thumbClasses, { 'g-switch__thumb--checked': modelValue }]">
         <!-- Loading icon -->
         <RiLoader4Line
           v-if="loading"
@@ -37,11 +37,15 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { isControlDisabled } from './controlState'
 import { RiLoader4Line } from '@remixicon/vue'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
 import type { Component } from 'vue'
+import type { ControlDensity } from '../types/density'
+import { useDensity } from '../../../composables/useDensity'
 
 interface Props {
+  density?: ControlDensity
   modelValue: boolean
   disabled?: boolean
   loading?: boolean
@@ -57,6 +61,8 @@ const props = withDefaults(defineProps<Props>(), {
   loading: false,
   size: 'medium'
 })
+
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-switch')
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
@@ -90,19 +96,7 @@ const switchClasses = computed(() => {
   }
 
   // State classes
-  if (props.modelValue) {
-    if (props.checkedColor) {
-      baseClasses.push(`bg-[${props.checkedColor}]`)
-    } else {
-      baseClasses.push('bg-primary-500')
-    }
-  } else {
-    if (props.uncheckedColor) {
-      baseClasses.push(`bg-[${props.uncheckedColor}]`)
-    } else {
-      baseClasses.push('bg-gray-300')
-    }
-  }
+  baseClasses.push(props.modelValue ? 'bg-primary-500' : 'bg-gray-300')
 
   if (props.disabled) {
     baseClasses.push('opacity-50')
@@ -150,9 +144,10 @@ const switchIcon = computed<Component | null>(() => {
 })
 
 const handleChange = (event: Event) => {
-  if (props.disabled || props.loading) return
-  
-  const checked = (event.target as HTMLInputElement).checked
+  const target = event.target as HTMLInputElement
+  const checked = target.checked
+  target.checked = props.modelValue
+  if (props.disabled || props.loading || isControlDisabled(target)) return
   emit('update:modelValue', checked)
   emit('change', checked)
 }
@@ -169,5 +164,30 @@ const handleChange = (event: Event) => {
 
 .g-switch__loading {
   @apply text-xs text-gray-400;
+}
+.g-switch-wrapper[data-density] {
+  min-height: var(--g-switch-density-min-height);
+  padding: var(--g-switch-density-py) var(--g-switch-density-px);
+  gap: var(--g-switch-density-gap);
+  box-sizing: border-box;
+  --g-switch-track-height: calc(var(--g-switch-density-min-height) - 8px);
+}
+.g-switch-wrapper[data-density] .g-switch {
+  height: var(--g-switch-track-height);
+  width: calc(var(--g-switch-track-height) * 2);
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+.g-switch-wrapper[data-density] .g-switch__thumb {
+  width: calc(var(--g-switch-track-height) - 4px);
+  height: calc(var(--g-switch-track-height) - 4px);
+  transform: translateX(0);
+}
+.g-switch-wrapper[data-density] .g-switch__thumb--checked {
+  transform: translateX(var(--g-switch-track-height));
+}
+.g-switch-wrapper input:focus-visible + .g-switch {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 </style>

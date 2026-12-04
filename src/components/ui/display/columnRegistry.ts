@@ -3,8 +3,26 @@
  * GColumn 不渲染自有 DOM，仅登记 props 与 slots；表格按注册顺序渲染表头/表体/表尾。
  * GColumnGroup > GRow > GColumn 定义多级表头/表尾单元格；组外 GColumn 是表体列。
  */
-import { shallowReactive, shallowRef, ref, watchEffect, type InjectionKey, type Ref, type ShallowRef, type Slots } from 'vue'
+import { shallowReactive, shallowRef, ref, watchEffect, type ComputedRef, type InjectionKey, type Ref, type ShallowRef, type Slots } from 'vue'
 import type { ColumnGroupType, ColumnProps } from '../types'
+import type { ControlDensity } from '../types/density'
+import { densityTokensOf, densityVariables } from '../densityTokens'
+
+type ColumnDensity = ComputedRef<ControlDensity | undefined>
+
+/** 每个实际单元格设置局部变量；精确的列样式由调用方排在此样式之后。 */
+export function densityCellStyle(level: ControlDensity | undefined) {
+  const tokens = densityTokensOf(level, 'container')
+  return {
+    ...densityVariables('g-table-cell', tokens),
+    ...densityVariables('g-table-control', densityTokensOf(level, 'control')),
+    ...(tokens ? { padding: `${tokens.py}px ${tokens.px}px` } : {})
+  }
+}
+
+export function columnDensityStyle(column: GColumnInstance) {
+  return densityCellStyle(column.density?.value)
+}
 
 export interface GColumnInstance {
   uid: number
@@ -12,6 +30,7 @@ export interface GColumnInstance {
   order: number
   props: Readonly<ColumnProps>
   slots: Slots
+  density?: ColumnDensity
   groupUid?: number
   rowUid?: number
 }
@@ -20,9 +39,11 @@ export interface GColumnGroupInstance {
   uid: number
   type: ColumnGroupType
   slots: Slots
+  density?: ColumnDensity
 }
 
 export interface GColumnRowInstance {
+  density?: ColumnDensity
   uid: number
   groupUid: number
   order: number
@@ -33,11 +54,11 @@ export interface GColumnRegistry {
   groups: ShallowRef<GColumnGroupInstance[]>
   rows: ShallowRef<GColumnRowInstance[]>
   revision: Ref<number>
-  registerColumn(props: Readonly<ColumnProps>, slots: Slots, groupUid?: number, rowUid?: number): GColumnInstance
+  registerColumn(props: Readonly<ColumnProps>, slots: Slots, groupUid?: number, rowUid?: number, density?: ColumnDensity): GColumnInstance
   unregisterColumn(uid: number): void
-  registerGroup(type: ColumnGroupType, slots: Slots): GColumnGroupInstance
+  registerGroup(type: ColumnGroupType | (() => ColumnGroupType), slots: Slots, density?: ColumnDensity): GColumnGroupInstance
   unregisterGroup(uid: number): void
-  registerRow(groupUid: number): GColumnRowInstance
+  registerRow(groupUid: number, density?: ColumnDensity): GColumnRowInstance
   unregisterRow(uid: number): void
   /** 列重排：把 fromUid 移动到 toUid 的位置 */
   reorder(fromUid: number, toUid: number): void
@@ -144,8 +165,8 @@ export function createColumnRegistry(): GColumnRegistry {
     groups,
     rows,
     revision,
-    registerColumn(props, slots, groupUid, rowUid) {
-      const instance: GColumnInstance = { uid: ++uidSeed, order: uidSeed, props, slots, groupUid, rowUid }
+    registerColumn(props, slots, groupUid, rowUid, density) {
+      const instance: GColumnInstance = { uid: ++uidSeed, order: uidSeed, props, slots, groupUid, rowUid, density }
       instances.value = [...instances.value, instance]
       bump()
       return instance
@@ -154,8 +175,10 @@ export function createColumnRegistry(): GColumnRegistry {
       instances.value = instances.value.filter(instance => instance.uid !== uid)
       bump()
     },
-    registerGroup(type, slots) {
-      const instance: GColumnGroupInstance = { uid: ++uidSeed, type, slots }
+    registerGroup(type, slots, density) {
+      const instance: GColumnGroupInstance = {
+        uid: ++uidSeed, get type() { return typeof type === 'function' ? type() : type }, slots, density
+      }
       groups.value = [...groups.value, instance]
       bump()
       return instance
@@ -164,8 +187,8 @@ export function createColumnRegistry(): GColumnRegistry {
       groups.value = groups.value.filter(instance => instance.uid !== uid)
       bump()
     },
-    registerRow(groupUid) {
-      const instance: GColumnRowInstance = { uid: ++uidSeed, groupUid, order: uidSeed }
+    registerRow(groupUid, density) {
+      const instance: GColumnRowInstance = { uid: ++uidSeed, groupUid, order: uidSeed, density }
       rows.value = [...rows.value, instance]
       bump()
       return instance

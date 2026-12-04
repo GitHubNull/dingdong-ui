@@ -1,5 +1,8 @@
 <template>
-  <div :class="['g-table-wrapper', { 'g-table-wrapper--fill': fillHeight }]">
+  <div
+    :class="['g-table-wrapper', { 'g-table-wrapper--fill': fillHeight, 'g-table-wrapper--borderless': !showBorder }]"
+    :style="densityStyle" :data-density="density" :aria-busy="loading"
+  >
     <!-- Table Header Controls -->
     <div v-if="showHeader && (title || $slots.title || $slots.actions)" class="g-table__header">
       <div class="g-table__title">
@@ -22,7 +25,7 @@
     >
       <table v-if="safeColumns.length > 0" :class="tableClasses" :style="tableStyle">
         <!-- Table Head -->
-        <thead class="g-table__head">
+        <thead :class="['g-table__head', { 'g-table__head--sticky': sticky }]">
           <tr>
             <!-- Row Number Column -->
             <th v-if="showRowNumber" class="g-table__cell g-table__cell--row-number">
@@ -35,6 +38,7 @@
                 type="checkbox" 
                 :checked="allSelected"
                 :indeterminate="indeterminate"
+                :disabled="loading || !pageRows.length"
                 @change="handleSelectAll"
               />
             </th>
@@ -44,7 +48,7 @@
               v-for="(column, index) in safeColumns"
               :key="column?.key || index"
               :class="['g-table__cell', 'g-table__cell--header', getHeaderCellClass(column, sortKey), getDragClass(index)]"
-              :style="{ width: (column?.width || '100px'), cursor: column?.sortable ? 'pointer' : 'default' }"
+              :style="getColumnStyle(column)"
               :data-column="column?.key"
               :data-index="index"
               :draggable="props.columnDraggable"
@@ -71,7 +75,7 @@
                 @click.prevent.stop
                 @dblclick.prevent.stop
                 :title="t('ui.table.resizeColumn')"
-              ></div>
+              ><component :is="resizeIcon" v-if="resizeIcon" size="12" aria-hidden="true" /></div>
             </th>
           </tr>
         </thead>
@@ -79,26 +83,27 @@
         <!-- Table Body -->
         <tbody class="g-table__body">
           <tr
-            v-for="(record, index) in sortedData"
-            :key="getRowKey(record, index)"
-            :class="['g-table__row', { 'hover:bg-gray-50 cursor-pointer': true }, getRowColorClass(record)]"
-            :style="getRowColorStyle(record)"
-            @click="handleRowClick(record, index)"
-            @dblclick="handleRowDblclick(record, index, $event)"
-            @contextmenu.prevent="handleRowRightClick(record, index, $event)"
-            :title="t('ui.table.color', { color: record?.color || t('ui.table.noColor'), css: getRowColorClass(record) })"
+            v-for="(row, index) in pageRows"
+            :key="row.key"
+            :class="['g-table__row', { 'g-table__row--hoverable cursor-pointer': hoverable, 'g-table__row--striped': striped && index % 2 === 1 }, getRowColorClass(row.record)]"
+            :style="getRowColorStyle(row.record)"
+            @click="handleRowClick(row.record, rowIndex(index))"
+            @dblclick="handleRowDblclick(row.record, rowIndex(index), $event)"
+            @contextmenu.prevent="handleRowRightClick(row.record, rowIndex(index), $event)"
+            :title="t('ui.table.color', { color: row.record?.color || t('ui.table.noColor'), css: getRowColorClass(row.record) })"
           >
             <!-- Row Number Cell -->
             <td v-if="showRowNumber" class="g-table__cell g-table__cell--row-number">
-              {{ (props.rowNumberStart || 1) + index }}
+              {{ props.rowNumberStart === undefined ? rowIndex(index) + 1 : props.rowNumberStart + index }}
             </td>
             
             <!-- Selection Cell -->
             <td v-if="rowSelection" class="g-table__cell g-table__cell--selection">
               <input 
                 type="checkbox" 
-                :checked="selectedRowKeys.includes(getRowKey(record, index))"
-                @change="handleRowSelection(record, index, $event)"
+                :checked="selectedRowKeys.includes(row.key)"
+                :disabled="loading"
+                @change="handleRowSelection(row, $event)"
               />
             </td>
 
@@ -106,25 +111,25 @@
             <td
               v-for="column in safeColumns"
               :key="column?.key || 'col'"
-              :class="['g-table__cell', getCellClass(record, column)]"
+              :class="['g-table__cell', getCellClass(row.record, column)]"
+              :style="getColumnStyle(column)"
             >
               <slot
-                v-if="record && typeof record === 'object'"
                 :name="`cell-${column?.key || 'default'}`"
-                :record="record"
-                :value="getColumnValue(record, column)"
-                :index="index"
+                :record="row.record"
+                :value="getColumnValue(row.record, column)"
+                :index="rowIndex(index)"
               >
-                {{ getColumnValue(record, column) }}
+                {{ getDisplayValue(row.record, column) }}
               </slot>
-              <span v-else>-</span>
             </td>
           </tr>
         </tbody>
       </table>
 
       <!-- Empty State -->
-      <div v-if="!sortedData || sortedData.length === 0" class="g-table__empty">
+      <div v-if="loading" class="g-table__loading" role="status">{{ t('ui.loading') }}</div>
+      <div v-else-if="pageRows.length === 0" class="g-table__empty">
         <slot name="empty">
           <div class="g-table__empty-inner">
             <RiInboxLine size="40" class="g-table__empty-icon" />
@@ -140,15 +145,17 @@
       <div class="g-table__info">
         <slot name="footer">
           <span v-if="rowSelection" class="text-sm text-gray-500">
-            {{ t('ui.table.selected', { count: 0 }) }}
+            {{ t('ui.table.selected', { count: selectedRowKeys.length }) }}
           </span>
         </slot>
       </div>
       
       <div v-if="pagination" class="g-table__pagination">
-        <span class="text-sm text-gray-500">
-          {{ t('ui.table.total', { count: sortedData.length }) }}
-        </span>
+        <GPagination
+          :current="currentPage" :page-size="currentPageSize" :total="totalRecords"
+          :disabled="loading" show-total show-size-changer
+          @change="handlePageChange"
+        />
       </div>
     </div>
   </div>
@@ -157,6 +164,9 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
+import { resolveFasIcon } from '../../../utils/fasIconMap'
 import { RiArrowUpDownLine, RiSortAsc, RiSortDesc, RiInboxLine } from '@remixicon/vue'
 import type { TableColumn } from '../types'
 export type { TableColumn } from '../types'
@@ -166,10 +176,15 @@ import { useGTableSelection } from './composables/useGTableSelection'
 import { useGTableResize } from './composables/useGTableResize'
 import { useGTableColumnDrag } from './composables/useGTableColumnDrag'
 import { useGTableRowColor } from './composables/useGTableRowColor'
+import { useGTableRows } from './composables/useGTableRows'
+import { usePaginationState } from '../navigation/usePaginationState'
+import { paginateSlice } from './listUtils'
+import GPagination from '../navigation/GPagination.vue'
 
 const { t } = useI18n()
 
 interface Props {
+  density?: ContainerDensity
   columns: TableColumn[]
   dataSource: any[]
   title?: string
@@ -182,6 +197,10 @@ interface Props {
   rowSelection?: boolean
   selectedRowKeys?: string[]
   pagination?: boolean
+  current?: number
+  pageSize?: number
+  paginationMode?: 'local' | 'remote'
+  total?: number
   showHeader?: boolean
   sticky?: boolean
   showRowNumber?: boolean
@@ -213,7 +232,7 @@ const props = withDefaults(defineProps<Props>(), {
   showHeader: true,
   sticky: false,
   showRowNumber: false,
-  rowNumberStart: 1,
+  paginationMode: 'local',
   columnDraggable: false,
   showResizeHandle: false,
   resizeHandleIcon: '',
@@ -222,6 +241,8 @@ const props = withDefaults(defineProps<Props>(), {
   tableLayout: 'auto'
 })
 
+const { density, densityStyle } = useDensity(() => props.density, 'container', 'g-table')
+const resizeIcon = computed(() => props.resizeHandleIcon ? resolveFasIcon(props.resizeHandleIcon) ?? RiArrowUpDownLine : undefined)
 const tableStyle = computed(() => {
   if (props.tableLayout === 'fixed') {
     return { width: '100%', minWidth: '100%', tableLayout: 'fixed' as const }
@@ -235,6 +256,9 @@ const emit = defineEmits<{
   'row-right-click': [record: any, index: number, event: MouseEvent]
   'selection-change': [selectedRowKeys: (string | number)[], selectedRows: any[]]
   'select-all': [checked: boolean]
+  'update:current': [page: number]
+  'update:pageSize': [size: number]
+  'page-change': [page: number, pageSize: number]
   'sort-change': [sortKey: string, sortOrder: 'asc' | 'desc' | null]
   'column-resize': [columnKey: string, width: number]
   'column-reorder': [newColumnOrder: string[]]
@@ -243,25 +267,37 @@ const emit = defineEmits<{
 const {
   currentColumnWidths,
   safeColumns,
-  safeData,
   tableClasses,
-  getRowKey,
   getColumnValue,
   getCellClass,
-  getHeaderCellClass
+  getHeaderCellClass,
+  getColumnStyle,
+  getDisplayValue
 } = useGTableColumns(props)
 
+const sourceRows = useGTableRows(props)
 const { sortKey, sortOrder, sortedData, handleHeaderClick } = useGTableSort(
-  safeData,
-  safeColumns,
-  getColumnValue,
-  (key, order) => emit('sort-change', key, order)
+  sourceRows, safeColumns, getColumnValue,
+  (key, order) => emit('sort-change', key, order),
+  () => props.paginationMode === 'remote', () => props.loading
 )
+const { current: currentPage, pageSize: currentPageSize, total: totalRecords, first, change: handlePageChange } = usePaginationState({
+  get current() { return props.current },
+  get pageSize() { return props.pageSize },
+  get total() { return props.paginationMode === 'remote' ? props.total : sourceRows.value.length },
+  get disabled() { return props.loading }
+}, (page, size, sizeChanged) => {
+  if (sizeChanged) emit('update:pageSize', size)
+  emit('update:current', page)
+  emit('page-change', page, size)
+})
+const pageRows = computed(() => props.pagination && props.paginationMode !== 'remote'
+  ? paginateSlice(sortedData.value, first.value, currentPageSize.value) : sortedData.value)
+const rowIndex = (index: number) => (props.pagination ? first.value : 0) + index
 
 const { selectedRowKeys, allSelected, indeterminate, handleRowSelection, handleSelectAll } = useGTableSelection(
-  props,
-  getRowKey,
-  (keys, rows) => emit('selection-change', keys, rows)
+  props, sourceRows, pageRows,
+  (keys, rows) => emit('selection-change', keys, rows), checked => emit('select-all', checked)
 )
 
 const { startResize } = useGTableResize(
@@ -284,13 +320,13 @@ const { getRowColorClass, getRowColorStyle } = useGTableRowColor()
 
 // 行点击事件处理
 const handleRowClick = (record: any, index: number) => {
-  if (!record) return
+  if (!record || props.loading) return
   emit('row-click', record, index)
 }
 
 // 行双击事件处理：交互控件上的双击不触发行级动作
 const handleRowDblclick = (record: any, index: number, event: MouseEvent) => {
-  if (!record) return
+  if (!record || props.loading) return
   const target = event.target as HTMLElement | null
   if (target?.closest('input, button, a, [contenteditable="true"]')) return
   emit('row-dblclick', record, index)
@@ -298,8 +334,7 @@ const handleRowDblclick = (record: any, index: number, event: MouseEvent) => {
 
 // 行右键点击事件处理
 const handleRowRightClick = (record: any, index: number, event: MouseEvent) => {
-  console.log('GTable 右键点击事件触发:', record, index)
-  if (!record) return
+  if (!record || props.loading) return
   emit('row-right-click', record, index, event)
 }
 </script>

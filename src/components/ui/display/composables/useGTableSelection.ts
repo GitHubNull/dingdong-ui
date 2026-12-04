@@ -1,80 +1,69 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, type ComputedRef } from 'vue'
+import type { GTableRow } from './useGTableRows'
 
 interface GTableSelectionProps {
-  dataSource: any[]
   selectedRowKeys?: string[]
+  paginationMode?: 'local' | 'remote'
+  loading?: boolean
 }
 
 export function useGTableSelection(
   props: GTableSelectionProps,
-  getRowKey: (record: any, index: number) => string | number,
-  emitSelectionChange: (selectedRowKeys: (string | number)[], selectedRows: any[]) => void
+  sourceRows: ComputedRef<GTableRow[]>,
+  pageRows: ComputedRef<GTableRow[]>,
+  emitSelectionChange: (keys: string[], rows: any[]) => void,
+  emitSelectAll: (checked: boolean) => void
 ) {
-  // 选择状态
-  const selectedRowKeys = ref<(string | number)[]>(props.selectedRowKeys || [])
+  const selectedRowKeys = ref<string[]>([...new Set(props.selectedRowKeys ?? [])])
+  watch(() => props.selectedRowKeys, keys => {
+    selectedRowKeys.value = [...new Set(keys ?? [])]
+  }, { deep: true })
 
-  // 外部选择变化（删除、快捷键全选、关闭多选清空等）同步到表格勾选状态
-  watch(() => props.selectedRowKeys, (keys) => {
-    selectedRowKeys.value = keys ? [...keys] : []
-  })
+  const pageKeys = computed(() => [...new Set(pageRows.value.map(row => row.key))])
+  const selectedSet = computed(() => new Set(selectedRowKeys.value))
+  const pageSelectedCount = computed(() => pageKeys.value.filter(key => selectedSet.value.has(key)).length)
+  const allSelected = computed(() => pageKeys.value.length > 0 && pageSelectedCount.value === pageKeys.value.length)
+  const indeterminate = computed(() => pageSelectedCount.value > 0 && !allSelected.value)
 
-  // 全选状态计算
-  const allSelected = computed(() => {
-    if (props.dataSource.length === 0) return false
-    return props.dataSource.length > 0 && selectedRowKeys.value.length === props.dataSource.length
-  })
+  const notify = () => emitSelectionChange(
+    [...selectedRowKeys.value],
+    sourceRows.value.filter(row => selectedSet.value.has(row.key)).map(row => row.record)
+  )
 
-  const indeterminate = computed(() => {
-    return selectedRowKeys.value.length > 0 && selectedRowKeys.value.length < props.dataSource.length
-  })
-
-  // 单个行选择处理
-  const handleRowSelection = (record: any, index: number, event: Event) => {
-    const target = event.target as HTMLInputElement
-    const checked = target.checked
-    const rowKey = getRowKey(record, index)
-
-    if (checked) {
-      // 添加到选中列表
-      if (!selectedRowKeys.value.includes(rowKey)) {
-        selectedRowKeys.value.push(rowKey)
-      }
-    } else {
-      // 从选中列表移除
-      const keyIndex = selectedRowKeys.value.indexOf(rowKey)
-      if (keyIndex > -1) {
-        selectedRowKeys.value.splice(keyIndex, 1)
-      }
+  // Explicit keys survive reorder/replacement; index fallbacks cannot follow another record.
+  watch(sourceRows, (rows, previous) => {
+    if (props.paginationMode === 'remote') return
+    const oldByKey = new Map(previous.map(row => [row.key, row]))
+    const validKeys = new Set(rows.filter(row => {
+      const old = oldByKey.get(row.key)
+      return !old?.fallback || (row.fallback && row.record === old.record)
+    }).map(row => row.key))
+    const next = selectedRowKeys.value.filter(key => validKeys.has(key))
+    if (next.length !== selectedRowKeys.value.length) {
+      selectedRowKeys.value = next
+      notify()
     }
+  })
 
-    emitSelectionChange(selectedRowKeys.value, props.dataSource.filter((_, filterIndex) =>
-      selectedRowKeys.value.includes(getRowKey(props.dataSource[filterIndex], filterIndex))
-    ))
+  const handleRowSelection = (row: GTableRow, event: Event) => {
+    if (props.loading) return
+    const checked = (event.target as HTMLInputElement).checked
+    const next = new Set(selectedRowKeys.value)
+    if (checked) next.add(row.key)
+    else next.delete(row.key)
+    selectedRowKeys.value = [...next]
+    notify()
   }
 
-  // 全选处理
   const handleSelectAll = (event: Event) => {
-    const target = event.target as HTMLInputElement
-    const checked = target.checked
-
-    if (checked) {
-      // 全选 - 选择所有行
-      selectedRowKeys.value = props.dataSource.map((record, index) => getRowKey(record, index))
-    } else {
-      // 取消全选
-      selectedRowKeys.value = []
-    }
-
-    emitSelectionChange(selectedRowKeys.value, props.dataSource.filter((_, filterIndex) =>
-      selectedRowKeys.value.includes(getRowKey(props.dataSource[filterIndex], filterIndex))
-    ))
+    if (props.loading) return
+    const checked = (event.target as HTMLInputElement).checked
+    const next = new Set(selectedRowKeys.value)
+    pageKeys.value.forEach(key => checked ? next.add(key) : next.delete(key))
+    selectedRowKeys.value = [...next]
+    emitSelectAll(checked)
+    notify()
   }
 
-  return {
-    selectedRowKeys,
-    allSelected,
-    indeterminate,
-    handleRowSelection,
-    handleSelectAll
-  }
+  return { selectedRowKeys, allSelected, indeterminate, handleRowSelection, handleSelectAll }
 }

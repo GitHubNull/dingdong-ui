@@ -1,5 +1,5 @@
 <template>
-  <div class="g-select-wrapper">
+  <div class="g-select-wrapper" :style="densityStyle" :data-density="density">
     <label v-if="label" :for="selectId" class="g-select__label">
       {{ label }}
     </label>
@@ -44,29 +44,17 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { RiArrowDownLine } from '@remixicon/vue'
+import { isControlDisabled } from './controlState'
+import type { SelectProps as Props } from '../types/basic'
+import { useDensity } from '../../../composables/useDensity'
 
-interface SelectOption {
-  label: string
-  value: string | number
-  disabled?: boolean
-}
-
-interface Props {
-  modelValue?: string | number
-  label?: string
-  placeholder?: string
-  options: SelectOption[]
-  disabled?: boolean
-  error?: string
-  size?: 'small' | 'medium' | 'large'
-  ariaLabel?: string
-}
-
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   size: 'medium',
   ariaLabel: undefined
 })
+
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-select')
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | number]
@@ -80,9 +68,13 @@ const selectId = computed(() => `g-select-${Math.random().toString(36).substr(2,
 
 const handleChange = (event: Event) => {
   const target = event.target as HTMLSelectElement
-  const value = target.value
-  emit('update:modelValue', value)
-  emit('change', value)
+  const offset = props.placeholder ? 1 : 0
+  const option = props.options[target.selectedIndex - offset]
+  const index = props.options.findIndex(item => item.value === props.modelValue)
+  target.selectedIndex = index < 0 ? (offset ? 0 : -1) : index + offset
+  if (props.disabled || isControlDisabled(target) || !option || option.disabled) return
+  emit('update:modelValue', option.value)
+  emit('change', option.value)
 }
 
 const handleFocus = (event: FocusEvent) => {
@@ -160,4 +152,12 @@ defineExpose({ focus })
 .g-select__error-message {
   @apply text-xs text-danger-500;
 }
+.g-select-wrapper[data-density] { gap: var(--g-select-density-gap); }
+.g-select-wrapper[data-density] .g-select {
+  box-sizing: border-box;
+  min-height: var(--g-select-density-min-height);
+  padding: var(--g-select-density-py) var(--g-select-density-px);
+  padding-right: calc(var(--g-select-density-px) + 14px + var(--g-select-density-gap));
+}
+.g-select-wrapper[data-density] .g-select__arrow { right: var(--g-select-density-px); }
 </style>

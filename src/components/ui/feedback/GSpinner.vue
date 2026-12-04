@@ -8,8 +8,8 @@
     <!-- 圆圈加载器 -->
     <svg
       v-if="type === 'circle'"
-      :width="size"
-      :height="size"
+      width="100%"
+      height="100%"
       viewBox="0 0 50 50"
       class="g-spinner__svg"
     >
@@ -71,8 +71,11 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 
 export interface SpinnerProps {
+  density?: ControlDensity
   type?: 'circle' | 'dots' | 'bars' | 'pulse'
   size?: string | number
   color?: string
@@ -85,11 +88,13 @@ const { t } = useI18n()
 
 const props = withDefaults(defineProps<SpinnerProps>(), {
   type: 'circle',
-  size: 32,
   color: '#1890ff',
   bgColor: '#f0f0f0',
   speed: 'normal'
 })
+
+const { densityStyle, tokens } = useDensity(() => props.density, 'control', 'g-spinner')
+const effectiveSize = computed(() => props.size ?? tokens.value?.iconSize ?? 32)
 
 const spinnerClasses = computed(() => {
   const classes = [
@@ -106,17 +111,15 @@ const spinnerClasses = computed(() => {
 })
 
 const spinnerStyle = computed(() => {
-  const size = typeof props.size === 'number' ? `${props.size}px` : props.size
-  
+  const size = typeof effectiveSize.value === 'number' || /^\d+(\.\d+)?$/.test(String(effectiveSize.value))
+    ? `${effectiveSize.value}px` : String(effectiveSize.value)
   return {
+    ...densityStyle.value,
     width: size,
     height: size
   }
 })
 
-const size = computed(() => {
-  return typeof props.size === 'number' ? props.size : parseInt(props.size)
-})
 </script>
 
 <style scoped>
@@ -162,7 +165,10 @@ const size = computed(() => {
 
 /* 点状加载器 */
 .g-spinner__dots {
-  @apply flex items-center justify-center gap-1;
+  @apply flex items-center justify-center;
+  width: 100%;
+  height: 100%;
+  gap: 12.5%;
 }
 
 .g-spinner__dot {
@@ -193,7 +199,8 @@ const size = computed(() => {
 
 /* 条状加载器 */
 .g-spinner__bars {
-  @apply flex items-end justify-center gap-1 h-full;
+  @apply flex items-end justify-center h-full;
+  gap: 12.5%;
 }
 
 .g-spinner__bar {

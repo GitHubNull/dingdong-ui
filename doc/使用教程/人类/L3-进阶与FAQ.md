@@ -99,16 +99,16 @@ const notify = () => toast.success('保存成功')
 - `GTable` 的排序是**组件内部状态**：点击可排序表头在 `asc → desc → null` 循环，只通过 `sort-change` 通知父级；服务端排序需父级监听并自行重排数据。
 - 列拖拽只 `emit('column-reorder')`，不会自行换序；父级需重排 `columns`。
 - 列宽拖动即时改内部宽度并 `emit('column-resize')`，最小 60px。
-- `rowSelection` 的内部选择与 `selectedRowKeys` 单向同步；`select-all` 事件声明了但不会触发。
-- `pagination` 只渲染底部总计文案，不提供翻页；需要 `GPagination` 组合。
-- `striped`、`sticky`、`loading`、`showBorder` 等部分 props 目前只声明未生效；以实际渲染为准。
+- `rowSelection` 的内部选择与 `selectedRowKeys` 单向同步；`select-all` 按当前页全选/取消时触发。
+- `pagination=true` 内嵌 GPagination 真实翻页；local 模式“稳定身份→排序→切片”，remote 需 `paginationMode="remote"` + `total` 与稳定唯一 `rowKey`。
+- `striped`、`sticky`、`loading`、`showBorder`、`hoverable` 等 props 均已生效。
 - 需要单元格自定义时用动态 slot `#cell-<key>`。
 
 ## 6. 虚拟列表与编辑器
 
 - `GVirtualList` 必须给 `height`（数字=px 或 CSS 字符串），滚动容器就是根节点；`itemKey` 必填。
 - 暴露 `scrollToIndex`、`scrollToBottom`、`measure`、`isFollowing`，适合日志/大列表跟随。
-- `GCodeEditor` 是 textarea + 行号，**没有语法高亮**；`language` 当前不生效；`autoResize` 需 `minHeight/maxHeight` 为像素值。
+- `GCodeEditor` 是 textarea + 行号，**没有语法高亮**；`line-change` 在光标活动行（1 起）变化时触发；`autoResize` 需 `minHeight/maxHeight` 为像素值。
 - `GColumnConfigEditor` 完全受控：`columns`、`visibleColumns`、`requiredColumns` 必填；`toggle` 传原始事件，由父级更新可见列。
 
 ## 7. 按需导入与性能
@@ -144,5 +144,5 @@ const notify = () => toast.success('保存成功')
 | `GSelect` 值变成字符串 | 原生 select 行为；在 change 中 `Number(value)` |
 | `GTabs` 点击不切换 | 未传 `v-model`；它是受控组件 |
 | `GToast` 导入失败 | 未从 barrel 导出；深路径导入 `GToast.vue` |
-| `GTable` 翻页无效 | `pagination` 只显示总计；组合 `GPagination` |
-| 表格/进度条颜色类不生效 | 运行时拼接的 Tailwind 类可能未被扫描；改用 preset 色或自定义 CSS |
+| `GTable` 远程分页被二次切片 | 改用 `paginationMode="remote"` 并传 `total` |
+| GSwitch 自定义颜色 | `checkedColor/uncheckedColor` 直接传 CSS 颜色值，内联生效 |

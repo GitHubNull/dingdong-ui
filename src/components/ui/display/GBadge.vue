@@ -1,13 +1,16 @@
 <template>
-  <span :class="badgeClasses">
+  <span class="g-badge" :class="badgeClasses" :style="densityStyle" :data-density="density">
     <slot />
   </span>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 
 interface Props {
+  density?: ControlDensity
   variant?: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'method-get' | 'method-post' | 'method-put' | 'method-delete' | 'method-patch' | 'method-other' | 'status-success' | 'status-info' | 'status-warning' | 'status-danger' | 'status-default'
   size?: 'small' | 'sm' | 'md' | 'lg'
 }
@@ -16,6 +19,8 @@ const props = withDefaults(defineProps<Props>(), {
   variant: 'default',
   size: 'md'
 })
+
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-badge')
 
 const badgeClasses = computed(() => {
   const baseClasses = ['inline-flex', 'items-center', 'font-medium', 'rounded-full']
@@ -57,3 +62,10 @@ const badgeClasses = computed(() => {
   ]
 })
 </script>
+
+<style scoped>
+.g-badge[data-density] {
+  padding: var(--g-badge-density-py) var(--g-badge-density-px);
+  gap: var(--g-badge-density-gap);
+}
+</style>

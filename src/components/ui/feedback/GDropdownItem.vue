@@ -1,6 +1,7 @@
 <template>
   <div
     :class="itemClasses"
+    :style="densityStyle"
     @click="handleClick"
   >
     <component :is="resolveFasIcon(icon)" v-if="icon" size="14" class="g-dropdown-item__icon" />
@@ -13,9 +14,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
 
 interface Props {
+  density?: ControlDensity
   disabled?: boolean
   divided?: boolean
   icon?: string
@@ -28,6 +32,8 @@ const props = withDefaults(defineProps<Props>(), {
   divided: false,
   danger: false
 })
+
+const { densityStyle } = useDensity(() => props.density, 'control', 'g-dropdown-item')
 
 const emit = defineEmits<{
   click: [event: MouseEvent]
@@ -62,6 +68,11 @@ const handleClick = (event: MouseEvent) => {
 </script>
 
 <style scoped>
+.g-dropdown-item {
+  padding: var(--g-dropdown-item-density-py, 8px) var(--g-dropdown-item-density-px, 16px);
+  gap: var(--g-dropdown-item-density-gap, 12px);
+  min-height: var(--g-dropdown-item-density-min-height, auto);
+}
 .g-dropdown-item__icon {
   @apply text-base flex-shrink-0;
 }

@@ -1,12 +1,17 @@
 <template>
   <Teleport to="body">
-    <Transition name="g-drawer" appear>
+    <Transition name="g-drawer" appear @after-enter="emit('afterOpen')" @after-leave="emit('afterClose')">
       <div
-        v-if="visible"
+        v-if="visible || (hasOpened && !destroyOnClose)"
+        v-show="visible"
+        ref="rootEl"
         class="g-drawer"
+        :style="densityStyle"
+        :data-density="density"
         role="dialog"
         aria-modal="true"
         :aria-labelledby="titleId"
+        tabindex="-1"
       >
         <!-- 遮罩层 -->
         <div 
@@ -57,10 +62,14 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed, ref, watch, nextTick } from 'vue'
+import { computed, ref, watch, onUnmounted } from 'vue'
 import { RiCloseLine } from '@remixicon/vue'
+import { useFeedbackDialog } from '../feedback/useFeedbackDialog'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
 
 interface DrawerProps {
+  density?: ContainerDensity
   modelValue?: boolean
   title?: string
   placement?: 'left' | 'right' | 'top' | 'bottom'
@@ -103,33 +112,22 @@ const emit = defineEmits<{
   afterClose: []
 }>()
 
+const { density, densityStyle } = useDensity(() => props.density, 'container', 'g-drawer')
 const visible = ref(props.modelValue)
+const hasOpened = ref(visible.value)
+watch(visible, value => { if (value) hasOpened.value = true })
 
 const displayCloseText = computed(() => props.closeText || t('ui.drawer.close'))
 
 // 生成唯一ID
 const titleId = `g-drawer-title-${Date.now()}`
 
-watch(() => props.modelValue, (newVal) => {
-  visible.value = newVal
-  if (newVal) {
-    emit('open')
-    nextTick(() => {
-      emit('afterOpen')
-    })
-  } else {
-    emit('close')
-    nextTick(() => {
-      emit('afterClose')
-    })
-  }
-})
-
-watch(visible, (newVal) => {
-  if (newVal !== props.modelValue) {
-    emit('update:modelValue', newVal)
-  }
-})
+watch(() => props.modelValue, value => { visible.value = value })
+watch(visible, (value, previous) => {
+  if (value !== props.modelValue) emit('update:modelValue', value)
+  if (value) emit('open')
+  else if (previous) emit('close')
+}, { immediate: true })
 
 const drawerClasses = computed(() => {
   return [
@@ -156,18 +154,23 @@ const drawerStyle = computed(() => {
   return styles
 })
 
+let closing = false
+let revision = 0
+let disposed = false
+watch(() => props.modelValue, () => { revision++; closing = false }, { flush: 'sync' })
+onUnmounted(() => { disposed = true; revision++ })
 const close = async () => {
-  if (props.beforeClose) {
-    try {
-      const result = await props.beforeClose()
-      if (!result) return
-    } catch (error) {
-      console.error('Drawer beforeClose error:', error)
-      return
-    }
+  if (!visible.value || closing || disposed) return
+  const request = revision
+  closing = true
+  try {
+    if (props.beforeClose && !await props.beforeClose()) return
+    if (!disposed && revision === request) visible.value = false
+  } catch (error) {
+    console.error('Drawer beforeClose error:', error)
+  } finally {
+    if (revision === request) closing = false
   }
-  
-  visible.value = false
 }
 
 const handleClose = () => {
@@ -180,19 +183,14 @@ const handleOverlayClick = () => {
   }
 }
 
-// 键盘事件处理
-const handleKeydown = (event: KeyboardEvent) => {
-  if (!visible.value || !props.keyboard) return
-  
-  if (event.key === 'Escape') {
-    close()
-  }
-}
-
-// 添加键盘事件监听
-if (typeof window !== 'undefined') {
-  document.addEventListener('keydown', handleKeydown)
-}
+// 焦点转移、顶层 ESC 与滚动锁与反馈弹层共享同一有效弹层栈
+const rootEl = ref<HTMLElement>()
+useFeedbackDialog({
+  visible: () => visible.value,
+  root: rootEl,
+  escape: () => { if (props.keyboard) void close() },
+  initialFocus: () => rootEl.value?.querySelector<HTMLElement>('.g-drawer__close') ?? undefined
+})
 
 // 暴露方法
 defineExpose({
@@ -238,6 +236,16 @@ defineExpose({
 
 .g-drawer__container--large {
   @apply text-base;
+}
+
+.g-drawer[data-density] .g-drawer__header,
+.g-drawer[data-density] .g-drawer__body,
+.g-drawer[data-density] .g-drawer__footer {
+  padding: var(--g-drawer-density-py) var(--g-drawer-density-px);
+}
+
+.g-drawer[data-density] .g-drawer__footer {
+  gap: var(--g-drawer-density-gap);
 }
 
 /* 头部 */

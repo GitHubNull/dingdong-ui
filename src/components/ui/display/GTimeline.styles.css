@@ -123,3 +123,8 @@
 .g-timeline__marker-dot {
   @apply block w-1.5 h-1.5 rounded-full bg-gray-900;
 }
+
+.g-timeline[data-density] > .g-timeline__item > .g-timeline__opposite,
+.g-timeline[data-density] > .g-timeline__item > .g-timeline__content {
+  padding: var(--g-timeline-density-py) var(--g-timeline-density-px);
+}

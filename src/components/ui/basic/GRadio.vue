@@ -1,5 +1,5 @@
 <template>
-  <div class="g-radio-wrapper">
+  <div class="g-radio-wrapper" :class="`g-radio--${size}`" :style="densityStyle" :data-density="density">
     <label :class="labelClasses">
       <input
         :id="radioId"
@@ -28,9 +28,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { isControlDisabled } from './controlState'
+import { registerRadio, restoreRadioGroup, unregisterRadio, type RadioGroupEntry } from './radioGroupRegistry'
+import type { ControlDensity } from '../types/density'
+import { useDensity } from '../../../composables/useDensity'
 
 interface Props {
+  density?: ControlDensity
   modelValue?: string | number | boolean
   value: string | number | boolean
   label?: string
@@ -47,6 +52,8 @@ const props = withDefaults(defineProps<Props>(), {
   variant: 'primary'
 })
 
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-radio')
+
 const emit = defineEmits<{
   'update:modelValue': [value: string | number | boolean]
   focus: [event: FocusEvent]
@@ -56,6 +63,13 @@ const emit = defineEmits<{
 
 const radioRef = ref<HTMLInputElement>()
 const radioId = computed(() => `g-radio-${Math.random().toString(36).substr(2, 9)}`)
+
+// 同名 radio 组注册表：受控拒绝时恢复组内之前选中项的原生状态
+const groupEntry: RadioGroupEntry = { el: undefined, isChecked: () => props.modelValue === props.value }
+watch(radioRef, el => { groupEntry.el = el ?? undefined }, { immediate: true, flush: 'sync' })
+if (props.name) registerRadio(props.name, groupEntry)
+onBeforeUnmount(() => { if (props.name) unregisterRadio(props.name, groupEntry) })
+const restoreGroup = () => { if (props.name) restoreRadioGroup(props.name) }
 
 const labelClasses = computed(() => {
   const baseClasses = ['flex', 'items-start', 'gap-2', 'cursor-pointer']
@@ -107,7 +121,11 @@ const radioClasses = computed(() => {
 
 const handleChange = (event: Event) => {
   const target = event.target as HTMLInputElement
-  if (target.checked) {
+  const checked = target.checked
+  target.checked = props.modelValue === props.value
+  restoreGroup()
+  if (props.disabled || isControlDisabled(target)) return
+  if (checked) {
     emit('update:modelValue', props.value)
     emit('change', props.value)
   }
@@ -139,5 +157,19 @@ defineExpose({ focus })
 
 .g-radio__error-message {
   @apply text-xs text-danger-500 ml-7;
+}
+.g-radio-wrapper[data-density] { gap: var(--g-radio-density-gap); --g-radio-box-size: 20px; }
+.g-radio--small[data-density] { --g-radio-box-size: 16px; }
+.g-radio--large[data-density] { --g-radio-box-size: 24px; }
+.g-radio-wrapper[data-density] > label {
+  box-sizing: border-box;
+  min-height: var(--g-radio-density-min-height);
+  padding: var(--g-radio-density-py) var(--g-radio-density-px);
+  gap: var(--g-radio-density-gap);
+  align-items: center;
+}
+.g-radio-wrapper[data-density] input { flex-shrink: 0; }
+.g-radio-wrapper[data-density] .g-radio__error-message {
+  margin-left: calc(var(--g-radio-density-px) + var(--g-radio-box-size) + var(--g-radio-density-gap));
 }
 </style>

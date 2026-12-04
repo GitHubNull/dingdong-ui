@@ -82,6 +82,7 @@ export interface UploadFile {
 
 /** PrimeVue 风格 InputTags（GInputTags）类型 */
 export interface InputTagsProps {
+  density?: import('./density').ControlDensity
   modelValue?: string[]
   defaultValue?: string[]
   name?: string

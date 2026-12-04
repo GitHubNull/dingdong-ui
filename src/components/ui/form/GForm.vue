@@ -1,14 +1,14 @@
 <template>
-  <form 
-    :class="formClasses"
-    @submit.prevent="handleSubmit"
-  >
-    <slot></slot>
+  <form :class="formClasses" :style="densityStyle" @submit.prevent="handleSubmit">
+    <fieldset class="g-form__fields" :disabled="disabled || undefined"><slot /></fieldset>
   </form>
 </template>
 
 <script setup lang="ts">
-import { computed, provide, reactive } from 'vue'
+import { computed, provide, reactive, watch, onBeforeUnmount } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
+import { isMissing, matchesPattern, type ValidationTrigger } from './validationUtils'
 
 export interface FormRule {
   required?: boolean
@@ -16,14 +16,14 @@ export interface FormRule {
   pattern?: RegExp
   min?: number
   max?: number
-  validator?: (value: any) => boolean | string | Promise<boolean | string>
+  minLength?: number
+  maxLength?: number
+  trigger?: ValidationTrigger
+  validator?: (value: any, rule: FormRule) => boolean | string | Promise<boolean | string>
 }
-
-export interface FormRules {
-  [key: string]: FormRule | FormRule[]
-}
-
+export type FormRules = Record<string, FormRule | FormRule[]>
 interface Props {
+  density?: ContainerDensity
   model?: Record<string, any>
   rules?: FormRules
   labelPosition?: 'left' | 'right' | 'top'
@@ -32,173 +32,106 @@ interface Props {
   disabled?: boolean
   inline?: boolean
 }
-
 const props = withDefaults(defineProps<Props>(), {
-  labelPosition: 'right',
-  labelWidth: '100px',
-  size: 'medium',
-  disabled: false,
-  inline: false
+  labelPosition: 'right', labelWidth: '100px', size: 'medium', disabled: false, inline: false
 })
-
 const emit = defineEmits<{
   submit: [values: Record<string, any>]
   'validation-error': [errors: Record<string, string>]
 }>()
-
-// Form state
+const { densityStyle } = useDensity(() => props.density, 'container', 'g-form')
 const errors = reactive<Record<string, string>>({})
+let generation = 0
+let allRun = 0
+const fieldRuns = new Map<string, number>()
+const invalidate = () => { generation++; allRun++ }
+watch(() => [props.model, props.rules], invalidate, { deep: true, flush: 'sync' })
+onBeforeUnmount(invalidate)
+const formClasses = computed(() => ['g-form', `g-form--label-${props.labelPosition}`, { 'g-form--inline': props.inline }])
 
-const formClasses = computed(() => {
-  const baseClasses = ['g-form']
-  
-  if (props.inline) {
-    baseClasses.push('g-form--inline')
-  }
-  
-  if (props.labelPosition) {
-    baseClasses.push(`g-form--label-${props.labelPosition}`)
-  }
-  
-  return baseClasses.join(' ')
-})
-
-// Validation functions
-const validateField = async (name: string, value: any): Promise<string | null> => {
-  if (!props.rules || !props.rules[name]) {
+const checkField = async (name: string, value: any, trigger?: ValidationTrigger): Promise<string | null> => {
+  const configured = props.rules?.[name]
+  const rules = configured ? (Array.isArray(configured) ? configured : [configured]) : []
+  try {
+    for (const rule of rules) {
+      if (trigger && rule.trigger && rule.trigger !== trigger) continue
+      if (rule.required && isMissing(value)) return rule.message || `${name} is required`
+      if (rule.pattern && !isMissing(value) && !matchesPattern(rule.pattern, value)) return rule.message || `${name} format is invalid`
+      if (typeof value === 'string' || typeof value === 'number') {
+        const actual = typeof value === 'string' ? value.length : value
+        const unit = typeof value === 'string' ? ' characters' : ''
+        if (rule.min !== undefined && actual < rule.min) return rule.message || `${name} must be at least ${rule.min}${unit}`
+        if (rule.max !== undefined && actual > rule.max) return rule.message || `${name} must be no more than ${rule.max}${unit}`
+      }
+      if (value != null) {
+        const length = Array.isArray(value) ? value.length : String(value).length
+        if (rule.minLength !== undefined && length < rule.minLength) return rule.message || `${name} is too short`
+        if (rule.maxLength !== undefined && length > rule.maxLength) return rule.message || `${name} is too long`
+      }
+      if (rule.validator) {
+        const result = await rule.validator(value, rule)
+        if (result !== true) return typeof result === 'string' ? result : rule.message || `${name} validation failed`
+      }
+    }
     return null
+  } catch (error) {
+    return error instanceof Error ? error.message : `${name} validation failed`
   }
-
-  const rules = Array.isArray(props.rules[name]) ? props.rules[name] : [props.rules[name]]
-  
-  for (const rule of rules as FormRule[]) {
-    // Required validation
-    if (rule.required && (!value || value === '' || (Array.isArray(value) && value.length === 0))) {
-      return rule.message || `${name} is required`
-    }
-    
-    // Pattern validation
-    if (rule.pattern && value && !rule.pattern.test(value)) {
-      return rule.message || `${name} format is invalid`
-    }
-    
-    // Min/Max validation for strings
-    if (typeof value === 'string') {
-      if (rule.min && value.length < rule.min) {
-        return rule.message || `${name} must be at least ${rule.min} characters`
-      }
-      if (rule.max && value.length > rule.max) {
-        return rule.message || `${name} must be no more than ${rule.max} characters`
-      }
-    }
-    
-    // Min/Max validation for numbers
-    if (typeof value === 'number') {
-      if (rule.min && value < rule.min) {
-        return rule.message || `${name} must be at least ${rule.min}`
-      }
-      if (rule.max && value > rule.max) {
-        return rule.message || `${name} must be no more than ${rule.max}`
-      }
-    }
-    
-    // Custom validator
-    if (rule.validator) {
-      const result = await rule.validator(value)
-      if (result !== true) {
-        return typeof result === 'string' ? result : rule.message || `${name} validation failed`
-      }
-    }
-  }
-  
-  return null
 }
-
+const validateField = async (name: string, trigger?: ValidationTrigger) => {
+  allRun++
+  const epoch = generation
+  const run = (fieldRuns.get(name) || 0) + 1
+  fieldRuns.set(name, run)
+  const error = await checkField(name, props.model?.[name], trigger)
+  if (generation !== epoch || fieldRuns.get(name) !== run) return false
+  if (error) errors[name] = error
+  else delete errors[name]
+  return !error
+}
 const validateAll = async (): Promise<boolean> => {
-  const newErrors: Record<string, string> = {}
-  
-  if (!props.model) {
-    return true
-  }
-  
-  for (const [name, value] of Object.entries(props.model)) {
-    const error = await validateField(name, value)
-    if (error) {
-      newErrors[name] = error
-    }
-  }
-  
-  // Update errors
-  Object.keys(errors).forEach(key => {
-    delete errors[key]
-  })
-  Object.assign(errors, newErrors)
-  
-  const isValid = Object.keys(newErrors).length === 0
-  if (!isValid) {
-    emit('validation-error', newErrors)
-  }
-  
-  return isValid
+  const run = ++allRun
+  const epoch = generation
+  const names = [...new Set([...Object.keys(props.model || {}), ...Object.keys(props.rules || {})])]
+  // Supersede pending per-field runs before taking this transaction's snapshot.
+  names.forEach(name => fieldRuns.set(name, (fieldRuns.get(name) || 0) + 1))
+  const results = await Promise.all(names.map(async name => [name, await checkField(name, props.model?.[name])] as const))
+  if (generation !== epoch || run !== allRun) return false
+  Object.keys(errors).forEach(key => delete errors[key])
+  results.forEach(([name, error]) => { if (error) errors[name] = error })
+  const valid = Object.keys(errors).length === 0
+  if (!valid) emit('validation-error', { ...errors })
+  return valid
 }
-
-const validateField_ = async (name: string) => {
-  if (!props.model) return
-  
-  const error = await validateField(name, props.model[name])
-  if (error) {
-    errors[name] = error
-  } else {
-    delete errors[name]
-  }
-}
-
 const clearValidation = (name?: string) => {
-  if (name) {
+  allRun++
+  if (name !== undefined) {
+    fieldRuns.set(name, (fieldRuns.get(name) || 0) + 1)
     delete errors[name]
   } else {
-    Object.keys(errors).forEach(key => {
-      delete errors[key]
-    })
+    generation++
+    Object.keys(errors).forEach(key => delete errors[key])
   }
 }
-
 const handleSubmit = async () => {
-  const isValid = await validateAll()
-  if (isValid && props.model) {
-    emit('submit', props.model)
-  }
+  if (props.disabled) return
+  if (await validateAll() && props.model) emit('submit', props.model)
 }
-
-// Provide form context to form items
 provide('gForm', {
-  labelPosition: props.labelPosition,
-  labelWidth: props.labelWidth,
-  size: props.size,
-  disabled: props.disabled,
-  errors,
-  validateField: validateField_,
-  clearValidation
+  get labelPosition() { return props.labelPosition },
+  get labelWidth() { return props.labelWidth },
+  get size() { return props.size },
+  get disabled() { return props.disabled },
+  errors, validateField, clearValidation
 })
-
-// Expose methods
-defineExpose({
-  validate: validateAll,
-  validateField: validateField_,
-  clearValidation
-})
+defineExpose({ validate: validateAll, validateField, clearValidation })
 </script>
 
 <style scoped>
-.g-form {
-  @apply space-y-4;
-}
-
-.g-form--inline {
-  @apply flex flex-wrap items-center gap-4 space-y-0;
-}
-
-.g-form--inline .g-form-item {
-  @apply mb-0;
-}
+.g-form__fields { @apply space-y-4 border-0 p-0 m-0 min-w-0; }
+.g-form[data-density] .g-form__fields > :deep(* + *) { margin-top: var(--g-form-density-gap); }
+.g-form--inline[data-density] .g-form__fields { gap: var(--g-form-density-gap); }
+.g-form--inline[data-density] .g-form__fields > :deep(* + *) { margin-top: 0; }
+.g-form--inline .g-form__fields { @apply flex flex-wrap items-center gap-4 space-y-0; }
+.g-form--inline .g-form-item { @apply mb-0; }
 </style>

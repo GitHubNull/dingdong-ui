@@ -3,6 +3,7 @@
  *
  * 与既有 Ant 风格 TableColumn/TableProps（GTable）并存，互不影响。
  */
+import type { ContainerDensity } from './density'
 import type { PageEvent } from './navigation'
 import type { VirtualScrollerProps } from './dataViews'
 
@@ -50,6 +51,7 @@ export type DataTableExpandedRows = Record<string, boolean> | any[]
 export type DataTableEditingRows = Record<string, boolean> | any[]
 
 export interface ColumnProps {
+  density?: ContainerDensity
   columnKey?: string
   field?: string | ((data: any) => any)
   sortField?: string | ((data: any) => any)
@@ -97,10 +99,12 @@ export interface ColumnProps {
 }
 
 export interface ColumnGroupProps {
+  density?: ContainerDensity
   type?: ColumnGroupType
 }
 
 export interface DataTableProps {
+  density?: ContainerDensity
   value?: any[] | null
   dataKey?: string | ((data: any) => any)
   rows?: number

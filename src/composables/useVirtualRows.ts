@@ -1,4 +1,4 @@
-import { computed, ref, type Ref } from 'vue'
+import { computed, ref, watch, type Ref } from 'vue'
 
 const ROW_HEIGHT = 26
 const OVERSCAN = 6
@@ -20,14 +20,14 @@ export function useVirtualRows(
     if (!element) return
     scrollTop.value = element.scrollTop
     viewportHeight.value = element.clientHeight
-    const distance = element.scrollHeight - element.scrollTop - element.clientHeight
+    const distance = count.value * rowHeight.value - element.scrollTop - element.clientHeight
     following.value = distance <= rowHeight.value * FOLLOW_THRESHOLD_ROWS
   }
 
   const onScroll = () => sync()
 
   const startIndex = computed(() =>
-    Math.max(0, Math.floor(scrollTop.value / rowHeight.value) - OVERSCAN)
+    Math.min(Math.max(0, count.value - 1), Math.max(0, Math.floor(scrollTop.value / rowHeight.value) - OVERSCAN))
   )
   const endIndex = computed(() =>
     Math.min(
@@ -38,20 +38,28 @@ export function useVirtualRows(
   const totalHeight = computed(() => count.value * rowHeight.value)
   const offsetY = computed(() => startIndex.value * rowHeight.value)
 
-  function scrollToBottom(): void {
+  function setOffset(offset: number): void {
     const element = containerRef.value
     if (!element) return
-    element.scrollTop = element.scrollHeight
+    const max = Math.max(0, totalHeight.value - viewportHeight.value)
+    element.scrollTop = Math.min(max, Math.max(0, offset))
     scrollTop.value = element.scrollTop
+  }
+
+  function scrollToBottom(): void {
+    setOffset(totalHeight.value)
     following.value = true
   }
 
   function scrollToIndex(index: number): void {
-    const element = containerRef.value
-    if (!element) return
-    element.scrollTop = Math.max(0, index * rowHeight.value)
-    scrollTop.value = element.scrollTop
+    setOffset(index * rowHeight.value)
+    following.value = totalHeight.value - scrollTop.value - viewportHeight.value <= rowHeight.value * FOLLOW_THRESHOLD_ROWS
   }
+
+  watch([count, rowHeight], ([, height], [, oldHeight]) => {
+    const first = oldHeight > 0 ? Math.floor(scrollTop.value / oldHeight) : 0
+    setOffset(following.value ? totalHeight.value : first * height)
+  }, { flush: 'post' })
 
   function measure(): void {
     sync()

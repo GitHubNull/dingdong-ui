@@ -1,6 +1,7 @@
 /**
  * DingdongUI 数据展示组件类型
  */
+import type { ContainerDensity, ControlDensity } from './density'
 
 export interface TableColumn {
   key: string
@@ -14,6 +15,7 @@ export interface TableColumn {
 }
 
 export interface TableProps {
+  density?: ContainerDensity
   columns: TableColumn[]
   dataSource: any[]
   title?: string
@@ -24,9 +26,26 @@ export interface TableProps {
   loading?: boolean
   rowKey?: string | ((record: any) => string)
   rowSelection?: boolean
+  selectedRowKeys?: string[]
   pagination?: boolean
+  current?: number
+  pageSize?: number
+  paginationMode?: 'local' | 'remote'
+  total?: number
   showHeader?: boolean
   sticky?: boolean
+  showRowNumber?: boolean
+  rowNumberStart?: number
+  columnDraggable?: boolean
+  columnWidths?: Record<string, number>
+  showResizeHandle?: boolean
+  resizeHandleIcon?: string
+  showBorder?: boolean
+  maxHeight?: string
+  fillHeight?: boolean
+  tableLayout?: 'auto' | 'fixed'
+  emptyText?: string
+  emptyHint?: string
 }
 
 export interface TreeNode {
@@ -56,7 +75,7 @@ export interface TreeProps {
 }
 
 export interface AccordionItem {
-  key: string | number
+  key?: string | number
   title: string
   content?: string
   disabled?: boolean
@@ -73,6 +92,7 @@ export interface DescriptionItem {
 }
 
 export interface EmptyProps {
+  density?: ControlDensity
   description?: string
   image?: string
   icon?: string
@@ -81,6 +101,7 @@ export interface EmptyProps {
 }
 
 export interface SkeletonProps {
+  density?: ControlDensity
   loading?: boolean
   avatar?: boolean | { size?: 'small' | 'medium' | 'large'; shape?: 'circle' | 'square' }
   title?: boolean | { width?: string }

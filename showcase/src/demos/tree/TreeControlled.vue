@@ -80,18 +80,28 @@ function collectExpandableKeys(list: TreeNode[], acc: TreeExpandedKeys = {}): Tr
   return acc
 }
 
+function sameExpandedKeys(a: TreeExpandedKeys, b: TreeExpandedKeys): boolean {
+  const keysA = Object.keys(a).filter(key => a[key])
+  const keysB = Object.keys(b).filter(key => b[key])
+  return keysA.length === keysB.length && keysA.every(key => !!b[key])
+}
+
+// 键集未变化时不改写也不记日志：重复点击同一按钮不应刷出相同的日志条目
+function applyExpanded(next: TreeExpandedKeys, text: string): void {
+  if (sameExpandedKeys(expandedKeys.value, next)) return
+  expandedKeys.value = next
+  pushLog(text)
+}
+
 function expandAll(): void {
-  expandedKeys.value = collectExpandableKeys(nodes.value)
-  pushLog(t('全部展开', 'Expand all'))
+  applyExpanded(collectExpandableKeys(nodes.value), t('全部展开', 'Expand all'))
 }
 
 function collapseAll(): void {
-  expandedKeys.value = {}
-  pushLog(t('全部收起', 'Collapse all'))
+  applyExpanded({}, t('全部收起', 'Collapse all'))
 }
 
 function expandBranch(): void {
-  expandedKeys.value = { hq: true, rd: true }
-  pushLog(t('仅展开「研发中心」分支', 'Expand the R&D branch only'))
+  applyExpanded({ hq: true, rd: true }, t('仅展开「研发中心」分支', 'Expand the R&D branch only'))
 }
 </script>

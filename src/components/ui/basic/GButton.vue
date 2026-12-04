@@ -1,10 +1,13 @@
 <template>
   <button
     type="button"
-    :class="buttonClasses"
+    :class="[buttonClasses, { 'g-button--icon-only': iconOnly, 'g-button--fixed-icon': iconOnly && hasExplicitSize }]"
+    :style="densityStyle"
+    :data-density="density"
     :disabled="disabled || loading"
     :title="titleBinding"
     :aria-label="ariaBinding"
+    :aria-pressed="group?.exclusive.value ? isActive : undefined"
     @click="handleClick"
   >
     <span v-if="loading" class="g-button__loading">
@@ -39,31 +42,33 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed, useAttrs, useSlots } from 'vue'
+import { computed, useAttrs, useSlots, inject, onUnmounted } from 'vue'
+import { BUTTON_GROUP_KEY } from './buttonGroupContext'
+import { isControlDisabled } from './controlState'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
 import type { Component } from 'vue'
-
-interface Props {
-  variant?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'toolbar' | 'action' | 'icon'
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
-  layout?: 'horizontal' | 'vertical'
-  disabled?: boolean
-  loading?: boolean
-  icon?: string
-  iconOnly?: boolean
-  title?: string
-}
+import type { ButtonProps as Props } from '../types/basic'
+import { useDensity } from '../../../composables/useDensity'
 
 const { t } = useI18n()
 
 const props = withDefaults(defineProps<Props>(), {
   variant: 'primary',
-  size: 'md',
   layout: 'horizontal',
   disabled: false,
   loading: false,
   iconOnly: false,
   title: undefined
+})
+
+const { density, densityStyle, tokens } = useDensity(() => props.density, 'control', 'g-button')
+const group = inject(BUTTON_GROUP_KEY, undefined)
+const buttonId = Symbol('button')
+const isActive = computed(() => Boolean(group?.exclusive.value && group.active.value === buttonId))
+const resolvedSize = computed(() => props.size ?? group?.size.value ?? 'md')
+const hasExplicitSize = computed(() => props.size !== undefined || group?.size.value !== undefined)
+onUnmounted(() => {
+  if (group?.active.value === buttonId) group.active.value = undefined
 })
 
 // icon 字符串（'fas fa-xxx' 或短名 'xxx'）→ Remix Icon 组件
@@ -72,6 +77,7 @@ const iconComponent = computed<Component | null>(() => {
 })
 
 const iconSize = computed(() => {
+  if (props.iconOnly && !hasExplicitSize.value && tokens.value) return String(tokens.value.iconSize)
   const sizeMap: Record<string, string> = {
     xs: '12',
     sm: '14',
@@ -79,7 +85,7 @@ const iconSize = computed(() => {
     lg: '18',
     xl: '20'
   }
-  return sizeMap[props.size] ?? '16'
+  return sizeMap[resolvedSize.value] ?? '16'
 })
 
 const slots = useSlots()
@@ -172,6 +178,7 @@ const buttonClasses = computed(() => {
   // 禁用态用可读灰阶，避免白字/图标叠在白底上；loading 保留 variant 背景以便 spinner 可见
   const disabledClasses = 'bg-gray-100 text-gray-500 shadow-none'
   const stateClasses = []
+  if (isActive.value) stateClasses.push('active')
   if (props.disabled && !props.loading) {
     stateClasses.push('cursor-not-allowed')
   }
@@ -181,14 +188,15 @@ const buttonClasses = computed(() => {
 
   return [
     ...baseClasses,
-    sizeClasses[props.size],
+    sizeClasses[resolvedSize.value],
     props.disabled && !props.loading ? disabledClasses : variantClasses[props.variant],
     ...stateClasses
   ].join(' ')
 })
 
 const handleClick = (event: MouseEvent) => {
-  if (!props.disabled && !props.loading) {
+  if (!props.disabled && !props.loading && !isControlDisabled(event.currentTarget as HTMLButtonElement)) {
+    if (group?.exclusive.value) group.active.value = buttonId
     emit('click', event)
   }
 }
@@ -257,5 +265,17 @@ const handleClick = (event: MouseEvent) => {
 
 .g-button.flex-col.text-lg {
   @apply min-w-16;
+}
+.g-button[data-density] { gap: var(--g-button-density-gap); }
+.g-button[data-density]:not(.g-button--fixed-icon) {
+  box-sizing: border-box;
+  min-height: var(--g-button-density-min-height);
+  padding: var(--g-button-density-py) var(--g-button-density-px);
+}
+.g-button[data-density].g-button--icon-only:not(.g-button--fixed-icon) {
+  width: var(--g-button-density-min-height);
+  height: var(--g-button-density-min-height);
+  min-width: 0;
+  padding: 0;
 }
 </style>

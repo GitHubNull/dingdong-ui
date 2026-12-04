@@ -1,146 +1,70 @@
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch, type CSSProperties } from 'vue'
 import type { TableColumn } from '../../types'
 
 interface GTableColumnsProps {
   columns: TableColumn[]
-  dataSource: any[]
   bordered?: boolean
-  hoverable?: boolean
+  showBorder?: boolean
   size?: 'small' | 'medium' | 'large'
   columnWidths?: Record<string, number>
-  rowKey?: string | ((record: any) => string)
+  showRowNumber?: boolean
 }
 
+const alignClasses = { left: 'text-left', center: 'text-center', right: 'text-right' }
+
 export function useGTableColumns(props: GTableColumnsProps) {
-  // 列宽调整状态
   const currentColumnWidths = ref<Record<string, number>>({})
+  watch(() => props.columnWidths, widths => {
+    currentColumnWidths.value = { ...widths }
+  }, { immediate: true, deep: true })
 
-  // 初始化列宽
-  const initializeColumnWidths = () => {
-    if (props.columnWidths) {
-      currentColumnWidths.value = { ...props.columnWidths }
-    } else if (props.columns) {
-      props.columns.forEach(col => {
-        if (col.key && col.width) {
-          currentColumnWidths.value[col.key] = parseInt(col.width)
-        }
-      })
-    }
-  }
-
-  // 组件挂载时初始化列宽
-  onMounted(() => {
-    initializeColumnWidths()
+  const safeColumns = computed<TableColumn[]>(() => {
+    if (!Array.isArray(props.columns)) return []
+    return props.columns.filter(col => col && typeof col === 'object' && col.key).map(col => {
+      const width = currentColumnWidths.value[col.key]
+      return { ...col, width: Number.isFinite(width) && width >= 0 ? `${width}px` : (col.width ?? '100px') }
+    })
   })
 
-  // 监听props变化
-  watch(() => props.columnWidths, (newWidths) => {
-    if (newWidths) {
-      currentColumnWidths.value = { ...newWidths }
-    }
-  }, { deep: true })
-
-  // 安全的数据和列，确保不会导致渲染错误
-  const safeColumns = computed(() => {
-    if (!props.columns || !Array.isArray(props.columns)) {
-      return []
-    }
-    return props.columns.filter(col => col && typeof col === 'object' && col.key).map(col => ({
-      ...col,
-      width: `${currentColumnWidths.value[col.key] || parseInt(col.width || '100')}px`
-    }))
-  })
-
-  const safeData = computed(() => {
-    if (!props.dataSource || !Array.isArray(props.dataSource)) {
-      return []
-    }
-    return props.dataSource.filter(item => item != null && typeof item === 'object')
-  })
-
-  // Table classes
-  const tableClasses = computed(() => {
-    const baseClasses = [
-      'g-table',
-      'w-full'
-    ]
-
-    if (props.bordered) {
-      baseClasses.push('border border-gray-200')
-    }
-
-    if (props.size) {
-      baseClasses.push(`g-table--${props.size}`)
-    }
-
-    return baseClasses.join(' ')
-  })
-
-  const getRowKey = (record: any, index: number): string => {
-    const rowKey = props.rowKey ?? 'id'
-    if (typeof rowKey === 'function') {
-      return String(rowKey(record))
-    }
-    return String(record[rowKey] ?? index)
-  }
+  const tableClasses = computed(() => [
+    'g-table', 'w-full', `g-table--${props.size ?? 'medium'}`,
+    { 'border border-gray-200': props.bordered && props.showBorder !== false }
+  ])
 
   const getColumnValue = (record: any, column: TableColumn): any => {
     if (!record || !column) return ''
-    const key = column.dataIndex || column.key
-
-    // 直接从record中获取字段值，因为现在数据结构是标准的
-    try {
-      const value = record[key]
-      return value !== undefined ? value : ''
-    } catch {
-      return ''
-    }
+    return record[column.dataIndex || column.key] ?? ''
   }
 
-  // 单元格样式类
-  const getCellClass = (record: any, column: TableColumn): string => {
-    const classes = []
-
-    if (column.align) {
-      classes.push(`text-${column.align}`)
-    }
-
-    if (props.hoverable) {
-      classes.push('hover:bg-gray-50')
-    }
-
-    // 根据数据类型添加特定样式
+  const getDisplayValue = (record: any, column: TableColumn): any => {
     const value = getColumnValue(record, column)
-    if (typeof value === 'number') {
-      classes.push('font-mono')
-    }
-
-    return classes.join(' ')
+    return column.formatter ? column.formatter(value, record) : value
   }
 
-  // 表头单元格样式类
-  const getHeaderCellClass = (column: TableColumn, sortKey: string): string => {
-    const classes = []
+  const getCellClass = (record: any, column: TableColumn): string => [
+    column.align ? alignClasses[column.align] : '',
+    column.fixed ? 'g-table__cell--fixed' : '',
+    typeof getColumnValue(record, column) === 'number' ? 'font-mono' : ''
+  ].filter(Boolean).join(' ')
 
-    if (column.sortable) {
-      classes.push('cursor-pointer', 'select-none')
-    }
+  const getHeaderCellClass = (column: TableColumn, sortKey: string): string => [
+    column.align ? alignClasses[column.align] : '',
+    column.fixed ? 'g-table__cell--fixed' : '',
+    column.sortable ? 'cursor-pointer select-none' : '',
+    sortKey === column.key ? 'bg-blue-50' : ''
+  ].filter(Boolean).join(' ')
 
-    if (sortKey === column.key) {
-      classes.push('bg-blue-50')
-    }
-
-    return classes.join(' ')
+  const getColumnStyle = (column: TableColumn): CSSProperties => {
+    const style: CSSProperties = { width: column.width }
+    if (!column.fixed) return style
+    const index = safeColumns.value.findIndex(col => col.key === column.key)
+    const siblings = column.fixed === 'left' ? safeColumns.value.slice(0, index) : safeColumns.value.slice(index + 1)
+    const widths = siblings.filter(col => col.fixed === column.fixed).map(col => col.width!)
+    if (column.fixed === 'left' && props.showRowNumber) widths.unshift('4rem')
+    style[column.fixed] = widths.length ? `calc(${widths.join(' + ')})` : '0px'
+    return style
   }
 
-  return {
-    currentColumnWidths,
-    safeColumns,
-    safeData,
-    tableClasses,
-    getRowKey,
-    getColumnValue,
-    getCellClass,
-    getHeaderCellClass
-  }
+  return { currentColumnWidths, safeColumns, tableClasses, getColumnValue, getDisplayValue,
+    getCellClass, getHeaderCellClass, getColumnStyle }
 }

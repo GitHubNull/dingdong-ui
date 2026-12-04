@@ -1,5 +1,5 @@
 <template>
-  <div class="g-picklist" :class="{ 'g-picklist--responsive': responsive !== false, 'g-picklist--stacked': stacked }">
+  <div class="g-picklist" :style="densityStyle" :class="{ 'g-picklist--responsive': responsive !== false, 'g-picklist--stacked': stacked }">
     <!-- 来源重排控件（宽屏为左列，堆叠为顶行） -->
     <div v-if="showSourceControls" class="g-picklist__controls g-picklist__controls--source">
       <button
@@ -127,6 +127,7 @@ import { useListSelection } from './composables/useListSelection'
 import { useResponsiveStack } from './composables/useResponsiveStack'
 import { filterList, selectionKey } from './listUtils'
 import { moveSelected } from './orderListUtils'
+import { useDensity } from '../../../composables/useDensity'
 import type { OrderListMoveDirection, PickListProps } from '../types'
 
 const { t } = useI18n()
@@ -166,6 +167,8 @@ const props = withDefaults(defineProps<PickListProps>(), {
   moveAllToSourceProps: undefined,
   tabindex: undefined
 })
+
+const { densityStyle } = useDensity(() => props.density, 'container', 'g-picklist')
 
 const emit = defineEmits<{
   'update:modelValue': [value: any[][]]
@@ -279,7 +282,14 @@ function containsItem(list: any[], item: any): boolean {
   return list.some(entry => selectionKey(entry, props.dataKey) === key)
 }
 
-function transfer(items: any[], from: 'source' | 'target', originalEvent: Event, eventName: string): void {
+function transferable(items: any[], from: 'source' | 'target'): any[] {
+  const source = from === 'source' ? sourceItems.value : targetItems.value
+  const target = from === 'source' ? targetItems.value : sourceItems.value
+  return source.filter(item => containsItem(items, item) && !containsItem(target, item))
+}
+
+function transfer(requested: any[], from: 'source' | 'target', originalEvent: Event, eventName: string): void {
+  const items = transferable(requested, from)
   if (items.length === 0) return
   const movingToTarget = from === 'source'
   const nextSource = movingToTarget
@@ -326,7 +336,7 @@ const transferControls = computed(() => [
     icon: stacked.value ? RiArrowDownSLine : RiArrowRightSLine,
     label: t('ui.pickList.moveToTarget'),
     buttonProps: props.moveToTargetProps,
-    disabled: sourceSelection.selected.value.length === 0,
+    disabled: transferable(sourceSelection.selected.value, 'source').length === 0,
     action: (event: Event) => transfer([...sourceSelection.selected.value], 'source', event, 'move-to-target')
   },
   {
@@ -334,7 +344,7 @@ const transferControls = computed(() => [
     icon: stacked.value ? RiArrowDownDoubleLine : RiArrowRightDoubleLine,
     label: t('ui.pickList.moveAllToTarget'),
     buttonProps: props.moveAllToTargetProps,
-    disabled: sourceItems.value.length === 0,
+    disabled: transferable(sourceItems.value, 'source').length === 0,
     action: (event: Event) => transfer([...sourceItems.value], 'source', event, 'move-all-to-target')
   },
   {
@@ -342,7 +352,7 @@ const transferControls = computed(() => [
     icon: stacked.value ? RiArrowUpSLine : RiArrowLeftSLine,
     label: t('ui.pickList.moveToSource'),
     buttonProps: props.moveToSourceProps,
-    disabled: targetSelection.selected.value.length === 0,
+    disabled: transferable(targetSelection.selected.value, 'target').length === 0,
     action: (event: Event) => transfer([...targetSelection.selected.value], 'target', event, 'move-to-source')
   },
   {
@@ -350,7 +360,7 @@ const transferControls = computed(() => [
     icon: stacked.value ? RiArrowUpDoubleLine : RiArrowLeftDoubleLine,
     label: t('ui.pickList.moveAllToSource'),
     buttonProps: props.moveAllToSourceProps,
-    disabled: targetItems.value.length === 0,
+    disabled: transferable(targetItems.value, 'target').length === 0,
     action: (event: Event) => transfer([...targetItems.value], 'target', event, 'move-all-to-source')
   }
 ])

@@ -2,8 +2,67 @@
  * DingdongUI 用户反馈组件类型
  */
 import type { Component } from 'vue'
+import type { ContainerDensity, ControlDensity } from './density'
+
+export interface ModalProps {
+  density?: ContainerDensity
+  modelValue: boolean
+  title?: string
+  width?: string | number
+  height?: string | number
+  closable?: boolean
+  maskClosable?: boolean
+  closeOnEscape?: boolean
+  destroyOnClose?: boolean
+  size?: 'small' | 'medium' | 'large' | 'xlarge' | 'fullscreen'
+  bodyClass?: string
+  compact?: boolean
+  compactHeader?: boolean
+}
+
+export interface DropdownProps {
+  density?: ContainerDensity
+  trigger?: 'click' | 'hover'
+  placement?: 'bottom' | 'bottom-start' | 'bottom-end' | 'top' | 'top-start' | 'top-end'
+  disabled?: boolean
+  arrow?: boolean
+  /** 原 Tailwind 间距单位，1 = 4px。 */
+  offset?: number
+}
+
+export interface TooltipProps {
+  density?: ControlDensity
+  content?: string
+  placement?: 'top' | 'bottom' | 'left' | 'right'
+  trigger?: 'hover' | 'click'
+  disabled?: boolean
+  arrow?: boolean
+  delay?: number
+  width?: number | string
+}
+
+export interface DropdownItemProps {
+  density?: ControlDensity
+  disabled?: boolean
+  divided?: boolean
+  icon?: string
+  shortcut?: string
+  danger?: boolean
+}
+
+export interface MessageProps {
+  density?: ControlDensity
+  maxCount?: number
+  placement?: 'top' | 'center'
+  offset?: number
+}
+
+export interface ToastProps {
+  density?: ControlDensity
+}
 
 export interface AlertProps {
+  density?: ControlDensity
   type?: 'success' | 'info' | 'warning' | 'error'
   title?: string
   description?: string
@@ -45,6 +104,7 @@ export interface NotificationItem {
 }
 
 export interface LoadingProps {
+  density?: ControlDensity
   modelValue?: boolean
   text?: string
   overlay?: boolean
@@ -59,6 +119,7 @@ export interface LoadingProps {
 }
 
 export interface SpinnerProps {
+  density?: ControlDensity
   type?: 'circle' | 'dots' | 'bars' | 'pulse'
   size?: string | number
   color?: string
@@ -68,6 +129,7 @@ export interface SpinnerProps {
 }
 
 export interface ConfirmProps {
+  density?: ContainerDensity
   modelValue?: boolean
   title?: string
   content?: string

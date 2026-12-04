@@ -1,5 +1,8 @@
 // @vitest-environment happy-dom
 import { mount } from '@vue/test-utils'
+import { defineComponent, h, ref } from 'vue'
+import { useDensity } from '@/composables/useDensity'
+import type { ControlDensity } from '@/components/ui/types/density'
 import { describe, expect, it, vi } from 'vitest'
 
 import DdIcon from '@/components/ui/icon/DdIcon.vue'
@@ -103,6 +106,53 @@ describe('DdIcon 组件', () => {
     expect(svg.attributes('fill')).toBe('currentColor')
     expect(svg.attributes('stroke')).toBeUndefined()
     expect(svg.find('path').exists()).toBe(true)
+  })
+})
+
+describe('DdIcon density', () => {
+  it.each(['line', 'solid'] as const)('%s 两分支七档图形尺寸、精确 size 与动态继承', async variant => {
+    const inherited = ref<ControlDensity>()
+    const local = ref<ControlDensity>()
+    const size = ref<number | string>()
+    const Host = defineComponent({
+      setup() {
+        useDensity(() => inherited.value, 'control', 'test-icon')
+        return () => h(DdIcon, {
+          name: 'dd-proxy', variant, density: local.value, size: size.value,
+          class: 'custom-icon', style: { color: 'red' }, 'data-icon': 'kept'
+        })
+      }
+    })
+    const wrapper = mount(Host)
+    const svg = () => wrapper.find('svg')
+    expect(svg().attributes('width')).toBe('24')
+    for (const [index, density] of (['xxs', 'xs', 'sm', 'md', 'lg', 'xl', 'xxl'] as const).entries()) {
+      inherited.value = density
+      await wrapper.vm.$nextTick()
+      const expected = String([12, 14, 16, 20, 24, 28, 32][index])
+      expect(svg().attributes('width')).toBe(expected)
+      expect(svg().attributes('height')).toBe(expected)
+      expect(svg().attributes('density')).toBeUndefined()
+    }
+    local.value = 'xs'
+    await wrapper.vm.$nextTick()
+    expect(svg().attributes('width')).toBe('14')
+    for (const exact of [24, 0, '2em']) {
+      size.value = exact
+      await wrapper.vm.$nextTick()
+      expect(svg().attributes('width')).toBe(String(exact))
+    }
+    size.value = undefined
+    local.value = undefined
+    await wrapper.vm.$nextTick()
+    expect(svg().attributes('width')).toBe('32')
+    inherited.value = undefined
+    await wrapper.vm.$nextTick()
+    expect(svg().attributes('width')).toBe('24')
+    expect(svg().classes()).toContain('custom-icon')
+    expect(svg().attributes('style')).toContain('color: red')
+    expect(svg().attributes('data-icon')).toBe('kept')
+    wrapper.unmount()
   })
 })
 

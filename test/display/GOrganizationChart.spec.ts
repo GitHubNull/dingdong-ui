@@ -42,6 +42,13 @@ function mountChart(props: Record<string, unknown> = {}, slots: Record<string, a
 const last = (arr?: any[]): any => arr?.[arr.length - 1]
 
 describe('GOrganizationChart', () => {
+  it('selectable alone enables single selection while nonselectable nodes stay inert', async () => {
+    const wrapper = mountChart({ selectable: true, value: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B', selectable: false }] })
+    await wrapper.findAll('.g-orgchart__node')[0].trigger('click')
+    expect(wrapper.emitted('update:selectionKeys')?.[0]?.[0]).toEqual({ a: { checked: true, partialChecked: false } })
+    await wrapper.findAll('.g-orgchart__node')[1].trigger('click')
+    expect(wrapper.emitted('update:selectionKeys')).toHaveLength(1)
+  })
   it('渲染树形结构与连接线容器', () => {
     const wrapper = mountChart()
     expect(wrapper.findAll('.g-orgchart__node')).toHaveLength(5)
@@ -146,6 +153,8 @@ describe('GOrganizationChart', () => {
     expect(wrapper.emitted('update:selectionKeys')?.[0]?.[0]).toEqual({
       ceo: { checked: true, partialChecked: false }
     })
+    expect(wrapper.emitted('update:selectionKeys')).toHaveLength(1)
+    expect(wrapper.find('.custom-node').text()).toBe('CEO:true')
   })
 
   it('gap 生成 CSS 变量', () => {

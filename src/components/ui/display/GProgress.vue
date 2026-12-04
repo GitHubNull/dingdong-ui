@@ -1,14 +1,14 @@
 <template>
-  <div class="g-progress">
+  <div class="g-progress" :style="densityStyle" :data-density="density">
     <div v-if="showInfo" class="g-progress__info">
       <span class="g-progress__text">
-        <slot name="format" :percent="percent">
-          {{ percent }}%
+        <slot name="format" :percent="safePercent">
+          {{ safePercent }}%
         </slot>
       </span>
     </div>
     
-    <div :class="progressClasses">
+    <div :class="progressClasses" :style="trackStyle" role="progressbar" :aria-valuenow="safePercent" :aria-valuemin="0" :aria-valuemax="100">
       <div 
         class="g-progress__bar"
         :style="progressStyle"
@@ -19,8 +19,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 
 interface Props {
+  density?: ControlDensity
   percent: number
   size?: 'small' | 'medium' | 'large'
   status?: 'normal' | 'success' | 'warning' | 'danger'
@@ -33,34 +36,17 @@ const props = withDefaults(defineProps<Props>(), {
   percent: 0,
   size: 'medium',
   status: 'normal',
-  showInfo: true,
-  strokeWidth: 8
+  showInfo: true
 })
 
-const progressClasses = computed(() => {
-  const baseClasses = [
-    'g-progress__track',
-    'bg-gray-200 rounded-full overflow-hidden'
-  ]
-
-  // Size classes
-  const sizeClasses = {
-    small: 'h-1',
-    medium: 'h-2',
-    large: 'h-3'
-  }
-
-  if (props.strokeWidth) {
-    baseClasses.push(`h-[${props.strokeWidth}px]`)
-  } else {
-    baseClasses.push(sizeClasses[props.size])
-  }
-
-  return baseClasses.join(' ')
-})
+const { density, tokens, densityStyle } = useDensity(() => props.density, 'control', 'g-progress')
+const safePercent = computed(() => Number.isFinite(props.percent) ? Math.max(0, Math.min(100, props.percent)) : 0)
+const progressClasses = 'g-progress__track bg-gray-200 rounded-full overflow-hidden'
+const trackStyle = computed(() => ({
+  height: `${props.strokeWidth ?? (tokens.value ? tokens.value.py * 2 + 2 : { small: 4, medium: 8, large: 12 }[props.size])}px`
+}))
 
 const progressStyle = computed(() => {
-  const safePercent = Math.max(0, Math.min(100, props.percent))
   
   // Status colors
   const statusColors = {
@@ -71,7 +57,7 @@ const progressStyle = computed(() => {
   }
 
   return {
-    width: `${safePercent}%`,
+    width: `${safePercent.value}%`,
     backgroundColor: statusColors[props.status],
     transition: 'width 0.3s ease'
   }
@@ -81,6 +67,10 @@ const progressStyle = computed(() => {
 <style scoped>
 .g-progress {
   @apply flex items-center gap-3;
+}
+
+.g-progress[data-density] {
+  gap: var(--g-progress-density-gap);
 }
 
 .g-progress__info {

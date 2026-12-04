@@ -11,9 +11,18 @@ export function isLinearType(type: SpeedDialType | undefined): boolean {
   return !type || type === 'linear'
 }
 
-/** radius 缺省（0/未传）时回退为 条目数 * 20（PrimeVue 同款） */
+/** 仅未传 radius 时回退为条目数 * 20；显式零值保留。 */
 export function effectiveRadius(radius: number | undefined, count: number): number {
-  return radius || count * 20
+  return radius ?? count * 20
+}
+
+/** 密度径向布局同时保证动作之间及动作与主按钮之间的净间距。 */
+export function densityRadius(count: number, type: SpeedDialType, buttonSize: number, itemSize: number, gap: number): number {
+  const hubClearance = (buttonSize + itemSize) / 2 + gap
+  if (count <= 1 || type === 'linear') return hubClearance
+  const step = type === 'circle' ? 2 * Math.PI / count
+    : (type === 'semi-circle' ? Math.PI : Math.PI / 2) / (count - 1)
+  return Math.ceil(Math.max(hubClearance, (itemSize + gap) / (2 * Math.sin(step / 2))))
 }
 
 /** 展开时正序延迟，收起时逆序延迟 */
@@ -45,7 +54,7 @@ export function pointOffset(
   count: number,
   type: SpeedDialType,
   direction: SpeedDialDirection,
-  radius: number
+  radius: number | undefined
 ): { dx: number; dy: number } | null {
   if (type === 'linear' || count <= 0) return null
   const r = effectiveRadius(radius, count)
@@ -102,7 +111,7 @@ export function calculatePointStyle(
   count: number,
   type: SpeedDialType,
   direction: SpeedDialDirection,
-  radius: number
+  radius: number | undefined
 ): SpeedDialPointStyle {
   const offset = pointOffset(index, count, type, direction, radius)
   if (!offset) return {}

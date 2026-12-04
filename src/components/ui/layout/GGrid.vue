@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
 import type { CSSProperties } from 'vue'
 
 import type {
@@ -13,7 +14,7 @@ import { isValidCols, normalizeCssLength } from './layoutUtils'
 
 const props = withDefaults(defineProps<GridProps>(), {
   cols: 1,
-  gap: 'md',
+
   align: 'stretch',
   as: 'div'
 })
@@ -36,9 +37,16 @@ const ALIGN_CLASS: Record<GridAlign, string> = {
 
 const BREAKPOINTS: GridBreakpoint[] = ['base', 'sm', 'md', 'lg', 'xl', '2xl']
 
+const { densityStyle, tokens } = useDensity(() => props.density, 'container', 'g-grid')
+const effectiveGap = computed(() => props.gap ?? 'md')
+const spacingStyle = computed(() => ({
+  ...densityStyle.value,
+  gap: props.gap === undefined && tokens.value ? `${tokens.value.gap}px` : undefined
+}))
+
 const gridClasses = computed(() => [
   'g-grid',
-  GAP_CLASS[props.gap] ?? GAP_CLASS.md,
+  GAP_CLASS[effectiveGap.value] ?? GAP_CLASS.md,
   ALIGN_CLASS[props.align] ?? ALIGN_CLASS.stretch,
   { 'g-grid--auto': props.minItem !== undefined }
 ])
@@ -73,7 +81,7 @@ const gridStyle = computed<CSSProperties>(() => {
 </script>
 
 <template>
-  <component :is="as" :class="gridClasses" :style="gridStyle">
+  <component :is="as" :class="gridClasses" :style="[spacingStyle, gridStyle]">
     <slot />
   </component>
 </template>

@@ -3,9 +3,12 @@
  * （GDataView / GPickList / GOrderList / GTimeline / GVirtualScroller）
  */
 
+import type { ContainerDensity } from './density'
+
 export type VirtualScrollerOrientation = 'vertical' | 'horizontal' | 'both'
 
 export interface VirtualScrollerProps {
+  density?: ContainerDensity
   id?: string
   style?: string | Record<string, any>
   class?: string | string[] | Record<string, boolean>
@@ -39,6 +42,7 @@ export type DataViewLayout = 'list' | 'grid'
 export type DataViewPaginatorPosition = 'top' | 'bottom' | 'both'
 
 export interface DataViewProps {
+  density?: ContainerDensity
   value?: any[] | null
   layout?: DataViewLayout
   rows?: number
@@ -73,6 +77,7 @@ export interface ListReorderEvent {
 }
 
 export interface OrderListProps {
+  density?: ContainerDensity
   modelValue?: any[]
   dataKey?: string | ((data: any) => any)
   selection?: any[]
@@ -104,6 +109,7 @@ export interface OrderListProps {
 }
 
 export interface PickListProps {
+  density?: ContainerDensity
   modelValue?: any[][]
   selection?: any[][]
   dataKey?: string | ((data: any) => any)

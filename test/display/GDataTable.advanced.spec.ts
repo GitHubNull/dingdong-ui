@@ -267,6 +267,30 @@ describe('GDataTable 导出 / 状态 / 右键 / 虚拟滚动 / 冻结', () => {
     expect(rows[0].text()).toContain('Frozen Row')
     expect(rows).toHaveLength(5)
   })
+
+  it('冻结行渲染在独立 tbody 且位于主 tbody 之前，scrollable 时按表头高度写入吸附 top', async () => {
+    const wrapper = mountTable({ frozenValue: [products[0]], scrollable: true, scrollHeight: '200px' })
+    await nextTick()
+    const tbodies = wrapper.findAll('tbody')
+    expect(tbodies[0].classes()).toContain('g-datatable__frozen-tbody')
+    expect(tbodies[1].classes()).toContain('g-datatable__tbody')
+    expect(tbodies[0].findAll('.g-datatable__row--frozen')).toHaveLength(1)
+    expect(tbodies[1].find('.g-datatable__row--frozen').exists()).toBe(false)
+    expect(wrapper.classes()).toContain('g-datatable--scroll-y')
+
+    // happy-dom 的 offsetHeight 是实例自有属性，改写后触发更新让吸附 top 重新同步
+    const thead = wrapper.find('.g-datatable__thead').element as HTMLElement
+    ;(thead as any).offsetHeight = 48
+    await wrapper.setProps({ frozenValue: [{ ...products[0] }] })
+    await nextTick()
+    expect(wrapper.find('.g-datatable__frozen-tbody').attributes('style')).toContain('top: 48px')
+  })
+
+  it('未提供 frozenValue 时不渲染冻结 tbody，非滚动表格不带 scroll-y 吸附类', () => {
+    const wrapper = mountTable()
+    expect(wrapper.find('.g-datatable__frozen-tbody').exists()).toBe(false)
+    expect(wrapper.classes()).not.toContain('g-datatable--scroll-y')
+  })
 })
 
 describe('GDataTable W6 补齐：compareSelectionBy / selectAll / loadingIcon / 列样式 / 冻结偏移', () => {

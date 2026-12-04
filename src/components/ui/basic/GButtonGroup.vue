@@ -1,13 +1,17 @@
 <template>
-  <div :class="buttonGroupClasses" :style="buttonGroupStyle">
+  <div :class="buttonGroupClasses" :style="[densityStyle, buttonGroupStyle]" :data-density="density" role="group">
     <slot />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, provide } from 'vue'
+import { computed, provide, ref, watch } from 'vue'
+import { BUTTON_GROUP_KEY } from './buttonGroupContext'
+import type { ContainerDensity } from '../types/density'
+import { useDensity } from '../../../composables/useDensity'
 
 interface Props {
+  density?: ContainerDensity
   /** 按钮组变体 */
   variant?: 'default' | 'toolbar' | 'segmented' | 'outlined'
   /** 尺寸 */
@@ -24,21 +28,19 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   variant: 'default',
-  size: 'md',
   layout: 'horizontal',
   separated: true,
-  exclusive: false,
-  spacing: 0
+  exclusive: false
 })
 
-// 向子组件提供按钮组配置
-provide('buttonGroup', {
-  variant: props.variant,
-  size: props.size,
-  layout: props.layout,
-  separated: props.separated,
-  exclusive: props.exclusive
+const { density, densityStyle } = useDensity(() => props.density, 'container', 'g-button-group')
+const active = ref<symbol>()
+provide(BUTTON_GROUP_KEY, {
+  size: computed(() => props.size),
+  exclusive: computed(() => props.exclusive),
+  active
 })
+watch(() => props.exclusive, () => { active.value = undefined })
 
 const buttonGroupClasses = computed(() => {
   const classes = ['g-button-group']
@@ -54,13 +56,14 @@ const buttonGroupClasses = computed(() => {
   }
   
   // 尺寸
-  classes.push(`g-button-group--${props.size}`)
+  classes.push(`g-button-group--${props.size ?? 'md'}`)
+  if (props.separated) classes.push('g-button-group--separated')
   
   return classes
 })
 
 const buttonGroupStyle = computed(() => ({
-  '--spacing': props.spacing > 0 ? `${props.spacing}px` : undefined
+  gap: props.spacing === undefined ? undefined : `${Math.max(0, props.spacing)}px`
 }))
 </script>
 
@@ -98,7 +101,7 @@ const buttonGroupStyle = computed(() => ({
 }
 
 /* 按钮间分隔线 - 水平布局 */
-.g-button-group--horizontal :deep(.g-button:not(:last-child)) {
+.g-button-group--horizontal.g-button-group--separated :deep(> .g-button:not(:last-child)) {
   @apply border-r border-gray-300;
 }
 
@@ -115,7 +118,7 @@ const buttonGroupStyle = computed(() => ({
 }
 
 /* 按钮间分隔线 - 垂直布局 */
-.g-button-group--vertical :deep(.g-button:not(:last-child)) {
+.g-button-group--vertical.g-button-group--separated :deep(> .g-button:not(:last-child)) {
   @apply border-b border-gray-300;
 }
 
@@ -161,15 +164,7 @@ const buttonGroupStyle = computed(() => ({
   @apply text-xl;
 }
 
-/* 自定义间距支持 */
-.g-button-group[style*="--spacing"] :deep(.g-button:not(:last-child)) {
-  margin-right: var(--spacing);
-  border-right: none;
-}
-
-.g-button-group--vertical[style*="--spacing"] :deep(.g-button:not(:last-child)) {
-  margin-right: 0;
-  margin-bottom: var(--spacing);
-  border-bottom: none;
+.g-button-group[data-density] {
+  gap: var(--g-button-group-density-gap);
 }
 </style>

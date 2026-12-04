@@ -1,5 +1,5 @@
 <template>
-  <div :class="rootClasses">
+  <div :class="rootClasses" :style="density.densityStyle.value">
     <!-- 列定义（renderless） -->
     <div class="g-datatable__column-defs" aria-hidden="true">
       <slot />
@@ -30,7 +30,7 @@
         v-bind="tableProps"
       >
         <DataTableHead v-if="showHeaders" />
-        <DataTableBody />
+        <DataTableBody ref="bodyRef" />
         <DataTableFooter />
       </table>
     </div>
@@ -64,6 +64,7 @@
 
 <script setup lang="ts">
 import { computed, provide, ref, useSlots, watch } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
 import { useI18n } from 'vue-i18n'
 import { RiLoader4Line } from '@remixicon/vue'
 import GPaginator from '../navigation/GPaginator.vue'
@@ -83,7 +84,7 @@ import { applyFilters } from './dataTableFilter'
 import { downloadCsvText, toCSV } from './dataTableExport'
 import { buildFlatRows, computeFrozenOffsets } from './dataTableRows'
 import { applySort } from './dataTableSort'
-import { paginateSlice } from './listUtils'
+import { deepEquals, getItemKey, paginateSlice } from './listUtils'
 import type { ColumnProps, DataTableProps } from '../types'
 
 const { t } = useI18n()
@@ -188,6 +189,7 @@ const emit = defineEmits<{
   'lazy-load': [event: any]
 }>()
 
+const density = useDensity(() => props.density, 'container', 'g-data-table')
 const emitAny = (event: string, ...args: any[]) => (emit as any)(event, ...args)
 
 // GColumn/GColumnGroup/GRow 通过该 key 注册；列定义在模板中位于表格之前，
@@ -271,8 +273,9 @@ const pagedRows = computed(() => {
 
 // 父级 v-model:select-all 受控同步
 watch(
-  () => props.selectAll,
-  value => selectionApi.syncSelectAll(value, pagedRows.value)
+  [() => props.selectAll, pagedRows],
+  ([value, rows]) => selectionApi.syncSelectAll(value, rows),
+  { immediate: true }
 )
 
 const totalRecordsComputed = computed(() =>
@@ -321,6 +324,8 @@ const rootClasses = computed(() => [
     'g-datatable--hoverable': props.rowHover,
     [`g-datatable--${props.size}`]: !!props.size,
     'g-datatable--scrollable': props.scrollable,
+    // 存在纵向滚动容器时才启用表头/冻结行吸附，避免非滚动表格吸附到页面滚动条
+    'g-datatable--scroll-y': props.scrollable && !!props.scrollHeight,
     'g-datatable--flex': props.scrollable && props.scrollHeight === 'flex'
   }
 ])
@@ -354,9 +359,23 @@ function handleRowDblClick(event: MouseEvent, row: any, index: number): void {
   emit('row-dblclick', { originalEvent: event, data: row, index })
 }
 
+// contextMenuSelection 受控镜像：prop 优先，右键未回写时内部仍同步高亮
+const internalContextSelection = ref<any>(props.contextMenuSelection)
+watch(() => props.contextMenuSelection, value => { internalContextSelection.value = value })
+
+function isContextSelected(row: any): boolean {
+  const selection = internalContextSelection.value
+  if (selection == null || row == null) return false
+  if (props.dataKey) {
+    return String(getItemKey(row, 0, props.dataKey)) === String(getItemKey(selection, 0, props.dataKey))
+  }
+  return selection === row || deepEquals(selection, row)
+}
+
 function handleRowContextMenu(event: MouseEvent, row: any, index: number): void {
   if (props.contextMenu) {
     event.preventDefault()
+    internalContextSelection.value = row
     emit('update:contextMenuSelection', row)
   }
   emit('row-contextmenu', { originalEvent: event, data: row, index })
@@ -375,7 +394,9 @@ function exportCSV(options?: { selectionOnly?: boolean }): void {
   })
   downloadCsvText(csv, `${props.exportFilename ?? 'download'}.csv`)
 }
-defineExpose({ exportCSV })
+const bodyRef = ref<InstanceType<typeof DataTableBody> | null>(null)
+function scrollToIndex(index: number) { bodyRef.value?.scrollToIndex(index) }
+defineExpose({ exportCSV, scrollToIndex })
 
 useDataTableStateStore({
   props,
@@ -392,6 +413,7 @@ useDataTableStateStore({
 
 const context: DataTableContext = {
   props,
+  density,
   state,
   selectionApi,
   keyboard,
@@ -414,7 +436,8 @@ const context: DataTableContext = {
   isGroupFieldColumn,
   handleRowClick,
   handleRowDblClick,
-  handleRowContextMenu
+  handleRowContextMenu,
+  isContextSelected
 }
 provide(G_DATA_TABLE_CONTEXT, context)
 </script>

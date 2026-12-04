@@ -129,7 +129,8 @@ describe('GSpeedDial', () => {
     expect(wrapper.find('.g-speeddial__item-label').exists()).toBe(false)
     expect(items[0].attributes('aria-label')).toBe('A')
     expect(items[1].attributes('aria-label')).toBe('B')
-    expect(items[0].attributes('title')).toBe('A')
+    // tooltip 由 span + aria-describedby 呈现，原生 title 会绕过 showDelay/hideDelay 契约
+    expect(items[0].attributes('title')).toBeUndefined()
     // url 项渲染 <a>，其余为 <button>，disabled 项禁用
     expect(items[1].element.tagName).toBe('A')
     expect(items[2].attributes('disabled')).toBeDefined()
@@ -162,10 +163,14 @@ describe('GSpeedDial', () => {
 })
 
 describe('GSpeedDial W6 补齐：tooltipOptions 兜底与 aria-labelledby', () => {
-  it('tooltipOptions 提供时 item 带 title 兜底', () => {
+  it('tooltipOptions 提供时不再用原生 title 兜底，避免绕过延迟契约', async () => {
     const wrapper = mountDial({ tooltipOptions: { position: 'right' }, visible: true })
     const items = wrapper.findAll('.g-speeddial__item')
-    expect(items[0].attributes('title')).toBe('Copy')
+    expect(items[0].attributes('title')).toBeUndefined()
+    await items[0].trigger('mouseenter')
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(wrapper.find('[role="tooltip"]').text()).toBe('Copy')
+    expect(items[0].attributes('aria-describedby')).toBe(wrapper.find('[role="tooltip"]').attributes('id'))
     const plain = mountDial({ visible: true })
     expect(plain.findAll('.g-speeddial__item')[0].attributes('title')).toBeUndefined()
   })

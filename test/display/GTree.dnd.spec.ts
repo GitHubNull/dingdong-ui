@@ -50,6 +50,19 @@ function mockRect(el: Element, top: number, height: number) {
 }
 
 describe('GTree 拖拽', () => {
+  it('inserts into non-leaf targets without losing the dragged node or mutating input', async () => {
+    const value = makeNodes()
+    const wrapper = mountDndTree({ value })
+    const rows = wrapper.findAll('.g-tree__node-content')
+    await rows[3].trigger('dragstart', { dataTransfer: {} })
+    mockRect(rows[0].element, 0, 100)
+    await rows[0].trigger('dragover', { clientY: 50, dataTransfer: {} })
+    await rows[0].trigger('drop', { dataTransfer: {} })
+    const updated = wrapper.emitted('update:value')?.[0]?.[0] as TreeNode[]
+    expect(updated[0].children?.map(n => n.key)).toEqual(['0-0', '2'])
+    expect(value.map(n => n.key)).toEqual(['0', '1', '2'])
+    expect(value[0].children).toHaveLength(1)
+  })
   it('节点可拖拽属性', () => {
     const wrapper = mountDndTree()
     const contents = wrapper.findAll('.g-tree__node-content')

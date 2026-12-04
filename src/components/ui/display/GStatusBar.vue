@@ -24,8 +24,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
 
 interface Props {
+  density?: ContainerDensity
   /** 状态栏变体 */
   variant?: 'default' | 'compact' | 'minimal'
   /** 背景样式 */
@@ -45,12 +48,9 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  variant: 'default',
   background: 'light',
   height: 'auto',
   bordered: true,
-  gap: 12,
-  padding: '8px 16px',
   sticky: false,
   fontSize: 'sm'
 })
@@ -63,7 +63,7 @@ const statusBarClasses = computed(() => {
   const classes = ['g-status-bar']
   
   // 变体样式
-  classes.push(`g-status-bar--${props.variant}`)
+  classes.push(`g-status-bar--${props.variant ?? 'default'}`)
   
   // 背景样式
   classes.push(`g-status-bar--${props.background}`)
@@ -84,10 +84,16 @@ const statusBarClasses = computed(() => {
   return classes
 })
 
+const { tokens, densityStyle, isExplicit } = useDensity(() => props.density, 'container', 'g-status-bar')
+const spacing = computed(() => isExplicit.value || props.variant === undefined ? tokens.value : undefined)
 const statusBarStyle = computed(() => ({
+  ...densityStyle.value,
   height: formatSize(props.height),
-  padding: formatSize(props.padding),
-  gap: props.gap > 0 ? `${props.gap}px` : undefined
+  minHeight: props.height !== 'auto' ? '0px' : spacing.value ? `${spacing.value.minHeight}px` : undefined,
+  padding: props.padding !== undefined ? formatSize(props.padding)
+    : spacing.value ? `${spacing.value.py}px ${spacing.value.px}px` : '8px 16px',
+  gap: `${props.gap ?? spacing.value?.gap ?? 12}px`,
+  '--g-status-bar-item-gap': props.gap !== undefined ? `${props.gap}px` : spacing.value ? `${spacing.value.gap}px` : undefined
 }))
 </script>
 
@@ -182,9 +188,8 @@ const statusBarStyle = computed(() => ({
   @apply flex-1;
 }
 
-/* 子元素间距 */
-.status-section > :deep(*:not(:last-child)) {
-  @apply mr-3;
+.status-section {
+  gap: var(--g-status-bar-item-gap, 12px);
 }
 
 .status-section > :deep(.status-item) {
@@ -233,8 +238,8 @@ const statusBarStyle = computed(() => ({
 }
 
 @media (max-width: 480px) {
-  .status-section > :deep(*:not(:last-child)) {
-    @apply mr-2;
+  .status-section {
+    gap: var(--g-status-bar-item-gap, 8px);
   }
   
   .g-status-bar {

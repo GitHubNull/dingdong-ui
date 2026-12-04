@@ -1,5 +1,5 @@
 <template>
-  <div class="panel-header" :class="{ compact }">
+  <div class="panel-header" :class="{ compact }" :style="[densityStyle, spacingStyle]">
     <span class="panel-title">
       <slot name="icon" />
       <slot name="title">{{ title }}</slot>
@@ -11,7 +11,7 @@
     >
       <slot name="stats">{{ stats }}</slot>
     </span>
-    <div class="panel-actions">
+    <div class="panel-actions" :style="{ gap: spacingStyle.gap }">
       <slot name="actions" />
     </div>
   </div>
@@ -19,13 +19,20 @@
 
 <script setup lang="ts">
 import { computed, useSlots } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
+  density?: ContainerDensity
   title?: string
   stats?: string
   compact?: boolean
   truncateStats?: boolean
-}>()
+}>(), { compact: undefined })
+
+const { tokens, densityStyle, isExplicit } = useDensity(() => props.density, 'container', 'g-panel-header')
+const spacingStyle = computed(() => tokens.value && (isExplicit.value || props.compact === undefined)
+  ? { padding: `${tokens.value.py}px ${tokens.value.px}px`, gap: `${tokens.value.gap}px` } : {})
 
 const slots = useSlots()
 const hasStats = computed(() => props.stats !== undefined || slots.stats !== undefined)

@@ -2,8 +2,10 @@
   <div 
     class="g-tooltip" 
     ref="tooltipRef"
-    @mouseenter="showTooltip"
-    @mouseleave="hideTooltip"
+    :style="densityStyle"
+    @mouseenter="trigger === 'hover' && showTooltip()"
+    @mouseleave="trigger === 'hover' && hideTooltip()"
+    @click="handleClick"
   >
     <slot></slot>
     
@@ -14,6 +16,8 @@
           ref="tooltipContentRef"
           :class="tooltipClasses"
           :style="popupStyle"
+          :data-placement="placement"
+          role="tooltip"
         >
           <div class="g-tooltip__content">
             <slot name="content">
@@ -28,9 +32,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick } from 'vue'
+import { ref, computed, nextTick, watch, onMounted, onBeforeUnmount } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 
 interface Props {
+  density?: ControlDensity
   content?: string
   placement?: 'top' | 'bottom' | 'left' | 'right'
   trigger?: 'hover' | 'click'
@@ -49,6 +56,7 @@ const props = withDefaults(defineProps<Props>(), {
   delay: 100
 })
 
+const { densityStyle } = useDensity(() => props.density, 'control', 'g-tooltip')
 const tooltipRef = ref<HTMLElement>()
 const tooltipContentRef = ref<HTMLElement>()
 const visible = ref(false)
@@ -67,7 +75,7 @@ const tooltipClasses = computed(() => {
 })
 
 const popupStyle = computed(() => {
-  const style: Record<string, string> = { ...tooltipStyle.value }
+  const style: Record<string, string | number> = { ...densityStyle.value, ...tooltipStyle.value }
   if (props.width !== undefined) {
     style.width = typeof props.width === 'number' ? `${props.width}px` : props.width
     style.maxWidth = '95vw'
@@ -75,35 +83,36 @@ const popupStyle = computed(() => {
   return style
 })
 
+const clearTimers = () => {
+  if (showTimer !== null) clearTimeout(showTimer)
+  if (hideTimer !== null) clearTimeout(hideTimer)
+  showTimer = hideTimer = null
+}
+const close = () => { clearTimers(); visible.value = false }
 const showTooltip = () => {
-  if (props.disabled) return
-  
-  if (hideTimer) {
-    clearTimeout(hideTimer)
-    hideTimer = null
-  }
-  
+  clearTimers()
+  if (props.disabled || visible.value) return
   showTimer = window.setTimeout(() => {
+    showTimer = null
+    if (props.disabled) return
     visible.value = true
-    nextTick(() => {
-      updatePosition()
-    })
+    nextTick(updatePosition)
   }, props.delay)
 }
-
 const hideTooltip = () => {
-  if (showTimer) {
-    clearTimeout(showTimer)
-    showTimer = null
-  }
-  
-  hideTimer = window.setTimeout(() => {
-    visible.value = false
-  }, 100)
+  clearTimers()
+  hideTimer = window.setTimeout(() => { hideTimer = null; visible.value = false }, 100)
+}
+const handleClick = () => {
+  if (props.trigger !== 'click' || props.disabled) return
+  if (visible.value || showTimer !== null) close(); else showTooltip()
+}
+const outsideClick = (event: MouseEvent) => {
+  if (props.trigger === 'click' && !tooltipRef.value?.contains(event.target as Node)) close()
 }
 
 const updatePosition = () => {
-  if (!tooltipRef.value || !tooltipContentRef.value) return
+  if (!visible.value || !tooltipRef.value || !tooltipContentRef.value) return
 
   const triggerRect = tooltipRef.value.getBoundingClientRect()
   const tooltipRect = tooltipContentRef.value.getBoundingClientRect()
@@ -151,6 +160,19 @@ const updatePosition = () => {
     left: `${left}px`
   }
 }
+watch(() => [props.disabled, props.trigger], close)
+watch(() => [props.placement, props.width, props.content, densityStyle.value], () => nextTick(updatePosition))
+onMounted(() => {
+  window.addEventListener('resize', updatePosition)
+  window.addEventListener('scroll', updatePosition, true)
+  document.addEventListener('click', outsideClick)
+})
+onBeforeUnmount(() => {
+  close()
+  window.removeEventListener('resize', updatePosition)
+  window.removeEventListener('scroll', updatePosition, true)
+  document.removeEventListener('click', outsideClick)
+})
 </script>
 
 <style scoped>
@@ -160,6 +182,7 @@ const updatePosition = () => {
 
 .g-tooltip__popup {
   @apply pointer-events-none;
+  padding: var(--g-tooltip-density-py, 4px) var(--g-tooltip-density-px, 8px);
 }
 
 .g-tooltip__content {
@@ -169,6 +192,11 @@ const updatePosition = () => {
 .g-tooltip__arrow {
   @apply absolute w-2 h-2 bg-gray-900 transform rotate-45;
 }
+
+.g-tooltip__popup[data-placement="top"] > .g-tooltip__arrow { bottom: -4px; left: calc(50% - 4px); }
+.g-tooltip__popup[data-placement="bottom"] > .g-tooltip__arrow { top: -4px; left: calc(50% - 4px); }
+.g-tooltip__popup[data-placement="left"] > .g-tooltip__arrow { right: -4px; top: calc(50% - 4px); }
+.g-tooltip__popup[data-placement="right"] > .g-tooltip__arrow { left: -4px; top: calc(50% - 4px); }
 
 /* Transition animations */
 .tooltip-enter-active,

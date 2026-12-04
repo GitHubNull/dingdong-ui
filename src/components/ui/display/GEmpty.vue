@@ -1,5 +1,5 @@
 <template>
-  <div :class="emptyClasses">
+  <div :class="emptyClasses" :style="densityStyle" :data-density="density">
     <!-- 图标或图片 -->
     <div class="g-empty__image">
       <slot name="image">
@@ -32,6 +32,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 import {
   RiLockLine,
   RiWifiOffLine
@@ -41,6 +43,7 @@ import { resolveFasIcon } from '../../../utils/fasIconMap'
 import type { Component } from 'vue'
 
 export interface EmptyProps {
+  density?: ControlDensity
   description?: string
   image?: string
   icon?: string
@@ -55,6 +58,8 @@ const props = withDefaults(defineProps<EmptyProps>(), {
   size: 'medium',
   type: 'default'
 })
+
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-empty')
 
 const emptyClasses = computed(() => {
   return [
@@ -73,7 +78,7 @@ const typeIconMap: Record<NonNullable<EmptyProps['type']>, Component> = {
 }
 
 // 优先使用 icon 属性（支持 'fas fa-xxx' 或短名），否则按类型取语义图标
-const displayDescription = computed(() => props.description || t('ui.empty.default'))
+const displayDescription = computed(() => props.description ?? t('ui.empty.default'))
 
 const emptyIcon = computed<Component>(() => {
   return resolveFasIcon(props.icon) ?? typeIconMap[props.type]
@@ -259,5 +264,17 @@ const getSizeNumber = () => {
   .g-empty--error .g-empty__description {
     @apply text-red-400;
   }
+}
+.g-empty[data-density] {
+  padding: var(--g-empty-density-py) var(--g-empty-density-px);
+}
+
+.g-empty[data-density] > .g-empty__image,
+.g-empty[data-density] > .g-empty__description {
+  margin-bottom: var(--g-empty-density-gap);
+}
+
+.g-empty[data-density] > .g-empty__actions {
+  gap: var(--g-empty-density-gap);
 }
 </style>

@@ -11,9 +11,26 @@ interface Toast extends Required<Omit<ToastOptions, 'id'>> {
 }
 
 const toasts = ref<Toast[]>([])
+const timers = new Map<string, ReturnType<typeof setTimeout>>()
 let toastIdCounter = 0
 
 export function useToast() {
+  const cancelTimer = (id: string) => {
+    const timer = timers.get(id)
+    if (timer !== undefined) {
+      clearTimeout(timer)
+      timers.delete(id)
+    }
+  }
+
+  const dismiss = (id: string) => {
+    cancelTimer(id)
+    const index = toasts.value.findIndex(toast => toast.id === id)
+    if (index > -1) {
+      toasts.value.splice(index, 1)
+    }
+  }
+
   const show = (options: ToastOptions) => {
     const toast: Toast = {
       id: options.id || `toast-${++toastIdCounter}`,
@@ -23,26 +40,21 @@ export function useToast() {
       duration: options.duration ?? 4000,
       dismissible: options.dismissible ?? true
     }
-    
+
+    cancelTimer(toast.id)
     toasts.value.push(toast)
-    
+
     if (toast.duration > 0) {
-      setTimeout(() => {
+      timers.set(toast.id, setTimeout(() => {
         dismiss(toast.id)
-      }, toast.duration)
+      }, toast.duration))
     }
-    
+
     return toast.id
   }
 
-  const dismiss = (id: string) => {
-    const index = toasts.value.findIndex(toast => toast.id === id)
-    if (index > -1) {
-      toasts.value.splice(index, 1)
-    }
-  }
-
   const clear = () => {
+    for (const id of timers.keys()) cancelTimer(id)
     toasts.value = []
   }
 

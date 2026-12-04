@@ -1,17 +1,26 @@
 <template>
-  <nav class="g-breadcrumb" :aria-label="displayAriaLabel">
+  <nav class="g-breadcrumb" :aria-label="displayAriaLabel" :style="densityStyle" :data-density="density">
     <ol class="g-breadcrumb__list">
       <li
-        v-for="(item, index) in items"
-        :key="item.key || index"
+        v-for="{ item, index, hidden } in visibleItems"
+        :key="item.key ?? index"
         :class="getItemClasses(item, index)"
       >
+        <template v-if="hidden">
+          <button type="button" class="g-breadcrumb__overflow" :aria-label="hidden" :title="hidden" @click="expanded = true">…</button>
+          <span class="g-breadcrumb__separator" aria-hidden="true">
+            <slot name="separator" :index="index - 1">
+              <template v-if="separator !== undefined">{{ separator }}</template>
+              <component v-else :is="resolveFasIcon(separatorIcon)" size="12" />
+            </slot>
+          </span>
+        </template>
         <!-- 可点击链接 -->
         <component
-          v-if="item.to && !item.disabled"
-          :is="linkComponent"
+          v-if="(item.to || item.href) && !item.disabled"
+          :is="item.to ? linkComponent : 'a'"
           :to="item.to"
-          :href="item.href"
+          :href="item.href ?? (linkComponent === 'a' && typeof item.to === 'string' ? item.to : undefined)"
           :class="getLinkClasses(item, index)"
           @click="handleClick(item, index)"
         >
@@ -34,7 +43,8 @@
           class="g-breadcrumb__separator"
         >
           <slot name="separator" :index="index">
-            <component :is="resolveFasIcon(separatorIcon)" size="12" />
+            <template v-if="separator !== undefined">{{ separator }}</template>
+            <component v-else :is="resolveFasIcon(separatorIcon)" size="12" />
           </slot>
         </span>
       </li>
@@ -44,8 +54,10 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 
 export interface BreadcrumbItem {
   key?: string | number
@@ -57,6 +69,7 @@ export interface BreadcrumbItem {
 }
 
 interface Props {
+  density?: ControlDensity
   items: BreadcrumbItem[]
   separator?: string
   separatorIcon?: string
@@ -73,6 +86,21 @@ const props = withDefaults(defineProps<Props>(), {
   linkComponent: 'router-link',
   ariaLabel: undefined,
   size: 'medium'
+})
+
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-breadcrumb')
+const expanded = ref(false)
+watch(() => [props.maxItems, props.items], () => { expanded.value = false })
+const visibleItems = computed(() => {
+  const entries = props.items.map((item, index) => ({ item, index, hidden: '' }))
+  const limit = props.maxItems
+  if (expanded.value || limit === undefined || !Number.isFinite(limit) || limit < 1 || entries.length <= limit) return entries
+  const count = Math.floor(limit)
+  const tailStart = entries.length - (count === 1 ? 1 : count - 1)
+  const hiddenStart = count === 1 ? 0 : 1
+  const tail = entries.slice(tailStart)
+  tail[0].hidden = entries.slice(hiddenStart, tailStart).map(entry => entry.item.label).join(' / ')
+  return count === 1 ? tail : [entries[0], ...tail]
 })
 
 const displayAriaLabel = computed(() => props.ariaLabel || t('ui.breadcrumb.label'))
@@ -171,6 +199,14 @@ const handleClick = (item: BreadcrumbItem, index: number) => {
   @apply cursor-not-allowed text-gray-400;
 }
 
+.g-breadcrumb__overflow {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
 .g-breadcrumb__icon {
   @apply text-xs;
 }
@@ -181,6 +217,20 @@ const handleClick = (item: BreadcrumbItem, index: number) => {
 
 .g-breadcrumb__separator svg {
   @apply text-xs;
+}
+
+.g-breadcrumb[data-density] .g-breadcrumb__list {
+  gap: var(--g-breadcrumb-density-gap);
+}
+
+.g-breadcrumb[data-density] .g-breadcrumb__link {
+  gap: var(--g-breadcrumb-density-gap);
+  padding: var(--g-breadcrumb-density-py) var(--g-breadcrumb-density-px);
+}
+
+.g-breadcrumb[data-density] .g-breadcrumb__separator {
+  margin-left: var(--g-breadcrumb-density-gap);
+  margin-right: var(--g-breadcrumb-density-gap);
 }
 
 /* Remove router-link default styles */

@@ -31,6 +31,15 @@ function mountView(props: Record<string, unknown> = {}, slots: Record<string, an
 }
 
 describe('GDataView', () => {
+  it('clamps first and slot indices with the page slice after data shrink', async () => {
+    const wrapper = mountView({ paginator: true, rows: 2, first: 4 }, {
+      list: ({ items, first, last }: any) => h('div', { class: 'range' }, `${first}:${last}:${items.map((item: any) => item.name).join(',')}`)
+    })
+    await wrapper.setProps({ value: items.slice(0, 3) })
+    expect(wrapper.find('.range').text()).toBe('2:2:Shirt')
+    await wrapper.setProps({ value: [] })
+    expect(wrapper.find('.range').text()).toBe('0:-1:')
+  })
   it('list 布局渲染列表插槽并传 items/first/last', () => {
     const wrapper = mountView()
     expect(wrapper.find('.g-dataview').classes()).toContain('g-dataview--list')

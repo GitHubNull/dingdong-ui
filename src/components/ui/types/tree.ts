@@ -78,6 +78,7 @@ export type TreeTableSelectionMode = TreeSelectionMode
 export type TreeTableLoadingMode = TreeLoadingMode
 
 export interface TreeTableProps {
+  density?: import('./density').ContainerDensity
   value?: TreeNode[]
   dataKey?: string | ((data: any) => any)
   expandedKeys?: TreeTableExpandedKeys

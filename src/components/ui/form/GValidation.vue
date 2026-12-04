@@ -1,5 +1,5 @@
 <template>
-  <div :class="validationClasses">
+  <div :class="validationClasses" :style="densityStyle">
     <!-- 标签 -->
     <label
       v-if="label || $slots.label"
@@ -13,12 +13,15 @@
     </label>
     
     <!-- 输入控件包装器 -->
-    <div class="g-validation__control">
+    <div class="g-validation__control" @focusout="handleBlur" @input="scheduleValidation('input')" @change="scheduleValidation('change')">
       <slot
         :error="hasError"
         :errorMessage="currentErrorMessage"
         :validate="validate"
         :reset="reset"
+        :value="modelValue"
+        :updateValue="updateValue"
+        :inputId="inputId"
       ></slot>
     </div>
     
@@ -45,8 +48,11 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed, ref, watch, nextTick } from 'vue'
+import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'
 import { RiCheckboxCircleLine, RiCloseCircleLine } from '@remixicon/vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
+import { isMissing, leavesRegion, matchesPattern, type ValidationTrigger } from './validationUtils'
 
 export type ValidationRule = {
   required?: boolean
@@ -61,6 +67,7 @@ export type ValidationRule = {
 }
 
 export interface ValidationProps {
+  density?: ContainerDensity
   modelValue?: any
   label?: string
   rules?: ValidationRule[]
@@ -84,10 +91,16 @@ const props = withDefaults(defineProps<ValidationProps>(), {
   layout: 'vertical'
 })
 
+const { densityStyle } = useDensity(() => props.density, 'container', 'g-validation')
 const emit = defineEmits<{
   'update:modelValue': [value: any]
   'validation-change': [valid: boolean, message?: string]
 }>()
+
+const updateValue = (value: any) => emit('update:modelValue', value)
+const handleBlur = (event: FocusEvent) => {
+  if (leavesRegion(event)) scheduleValidation('blur')
+}
 
 // 生成唯一ID
 const inputId = `g-validation-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
@@ -98,14 +111,37 @@ const hasError = ref(false)
 const currentErrorMessage = ref('')
 const isValid = ref(false)
 
-// 监听值变化进行验证
+let runId = 0
+let queued = false
+const triggers = new Set<ValidationTrigger>()
+const scheduleValidation = (trigger: ValidationTrigger) => {
+  if (props.validateTrigger === 'manual') return
+  triggers.add(trigger)
+  if (queued) return
+  queued = true
+  void nextTick(() => {
+    queued = false
+    const selected = [...triggers]
+    triggers.clear()
+    if (selected.length && props.validateTrigger !== 'manual') void validate(selected)
+  })
+}
+const invalidate = () => {
+  runId++
+  isValidating.value = false
+  isValid.value = false
+}
 watch(() => props.modelValue, () => {
-  if (props.validateTrigger === 'change' || props.validateTrigger === 'input') {
-    nextTick(() => {
-      validate()
-    })
-  }
-})
+  invalidate()
+  if (props.validateTrigger === 'change' || props.validateTrigger === 'input') scheduleValidation(props.validateTrigger)
+}, { deep: true, flush: 'sync' })
+watch(() => [props.rules, props.required, props.validateTrigger], () => {
+  invalidate()
+  triggers.clear()
+  hasError.value = false
+  currentErrorMessage.value = ''
+}, { deep: true, flush: 'sync' })
+onBeforeUnmount(() => { invalidate(); triggers.clear() })
 
 const validationClasses = computed(() => {
   return [
@@ -131,8 +167,15 @@ const labelClasses = computed(() => {
 })
 
 // 验证函数
-const validate = async (): Promise<boolean> => {
-  if (!props.rules || props.rules.length === 0) {
+const validate = async (selected?: ValidationTrigger[]): Promise<boolean> => {
+  let rules = [...(props.rules || [])]
+  if (props.required && !rules.some(rule => rule.required)) rules.unshift({ required: true })
+  if (selected) {
+    rules = rules.filter(rule => selected.includes((rule.trigger || props.validateTrigger) as ValidationTrigger))
+    if (!rules.length) return !hasError.value
+  }
+  const id = ++runId
+  if (rules.length === 0) {
     resetValidation()
     return true
   }
@@ -145,19 +188,19 @@ const validate = async (): Promise<boolean> => {
   try {
     const value = props.modelValue
     
-    for (const rule of props.rules) {
+    for (const rule of rules) {
       // 必填验证
-      if (rule.required && (value === undefined || value === null || value === '')) {
+      if (rule.required && isMissing(value)) {
         throw new Error(rule.message || t('ui.validation.required'))
       }
       
       // 如果值为空且不是必填，跳过其他验证
-      if (!rule.required && (value === undefined || value === null || value === '')) {
+      if (!rule.required && isMissing(value)) {
         continue
       }
       
       // 正则验证
-      if (rule.pattern && !rule.pattern.test(String(value))) {
+      if (rule.pattern && !matchesPattern(rule.pattern, value)) {
         throw new Error(rule.message || t('ui.validation.format'))
       }
       
@@ -184,6 +227,7 @@ const validate = async (): Promise<boolean> => {
       // 自定义验证器
       if (rule.validator) {
         const result = await rule.validator(value)
+        if (id !== runId) return false
         if (result !== true) {
           throw new Error(typeof result === 'string' ? result : (rule.message || t('ui.validation.failed')))
         }
@@ -196,12 +240,13 @@ const validate = async (): Promise<boolean> => {
     return true
     
   } catch (error) {
+    if (id !== runId) return false
     hasError.value = true
     currentErrorMessage.value = error instanceof Error ? error.message : t('ui.validation.failed')
     emit('validation-change', false, currentErrorMessage.value)
     return false
   } finally {
-    isValidating.value = false
+    if (id === runId) isValidating.value = false
   }
 }
 
@@ -211,6 +256,8 @@ const reset = () => {
 }
 
 const resetValidation = () => {
+  invalidate()
+  triggers.clear()
   hasError.value = false
   currentErrorMessage.value = ''
   isValid.value = false
@@ -231,6 +278,18 @@ defineExpose({
 <style scoped>
 .g-validation {
   @apply space-y-1;
+}
+
+.g-validation[data-density] > * + * {
+  margin-top: var(--g-validation-density-gap);
+}
+
+.g-validation[data-density].g-validation--horizontal {
+  gap: var(--g-validation-density-gap);
+}
+
+.g-validation[data-density].g-validation--horizontal > * + * {
+  margin-top: 0;
 }
 
 .g-validation--horizontal {

@@ -1,5 +1,5 @@
 <template>
-  <div :class="rootClasses">
+  <div :class="rootClasses" :style="density.densityStyle.value">
     <div class="g-treetable__column-defs" aria-hidden="true">
       <slot />
     </div>
@@ -41,12 +41,12 @@
             :focus-index="index"
           />
           <tr v-if="flatNodes.length === 0 && !loading" class="g-treetable__empty-row">
-            <td :colspan="totalColspan">
+            <td :colspan="totalColspan" :style="densityCellStyle(density.level.value)">
               <slot name="empty">{{ t('ui.treeTable.empty') }}</slot>
             </td>
           </tr>
           <tr v-if="loading && loadingMode === 'icon'" class="g-treetable__loading-row" aria-busy="true">
-            <td :colspan="totalColspan">
+            <td :colspan="totalColspan" :style="densityCellStyle(density.level.value)">
               <slot name="loading">
                 <i v-if="loadingIcon" :class="loadingIcon" />
                 <RiLoader4Line v-else class="g-treetable__loading-icon" size="20" />
@@ -95,18 +95,19 @@ import { RiLoader4Line } from '@remixicon/vue'
 import TreeTableHead from './TreeTableHead.vue'
 import TreeTableRow from './TreeTableRow.vue'
 import TreeTablePaginator from './TreeTablePaginator.vue'
-import { G_COLUMN_REGISTRY, createColumnRegistry, visibleColumns } from './columnRegistry'
+import { G_COLUMN_REGISTRY, createColumnRegistry, visibleColumns, densityCellStyle } from './columnRegistry'
 import { useDataTableResize } from './composables/useDataTableResize'
 import { useTreeState } from './composables/useTreeState'
 import { useTreeTableKeyboard } from './composables/useTreeTableKeyboard'
-import { cloneFilters } from './dataTableFilter'
+import { useDensity } from '../../../composables/useDensity'
+import { useTreeTableState } from './treeTableState'
 import { computeFrozenOffsets } from './dataTableRows'
-import { resolveInitialSortState, toggleMultiSort, toggleSingleSort, type SortState } from './dataTableSort'
-import { paginateSlice } from './listUtils'
+import { deepEquals, getItemKey, paginateSlice } from './listUtils'
 import { G_TREE_TABLE_CONTEXT, type TreeTableContext } from './treeTableContext'
 import { filterTreeTableNodes, sortTreeTableNodes } from './treeTableUtils'
+import { treeTableKeyedNodes, treeTableSourceNode } from './treeTableIdentity'
 import { isNodeChecked, isNodePartialChecked, toggleCheckState, walkVisible, type FlatTreeNode } from './treeUtils'
-import type { DataTableFilterMeta, SortOrder, TreeSelectionKeys, TreeTableProps } from '../types'
+import type { TreeSelectionKeys, TreeTableProps } from '../types'
 
 const { t } = useI18n()
 const slots = useSlots()
@@ -184,32 +185,8 @@ const emitAny = (event: string, ...args: any[]) => (emit as any)(event, ...args)
 const registry = createColumnRegistry()
 provide(G_COLUMN_REGISTRY, registry)
 
-// ---------- 受控镜像 ----------
-const first = ref(props.first ?? 0)
-const rows = ref(props.rows ?? 0)
-const sortState = ref<SortState>(resolveInitialSortState(props))
-const filters = ref<DataTableFilterMeta>(cloneFilters(props.filters))
-
-watch(() => props.first, value => {
-  first.value = value ?? 0
-})
-watch(() => props.rows, value => {
-  rows.value = value ?? 0
-})
-watch(
-  () => props.filters,
-  value => {
-    filters.value = cloneFilters(value)
-  },
-  { deep: true }
-)
-watch(
-  () => [props.sortField, props.sortOrder, props.multiSortMeta],
-  () => {
-    sortState.value = resolveInitialSortState(props)
-  },
-  { deep: true }
-)
+const density = useDensity(() => props.density, 'container', 'g-tree-table')
+const { first, rows, sortState, filters, onPage, onSort, updateFilters } = useTreeTableState(props, emitAny)
 
 const treeState = useTreeState({
   expandedKeys: () => props.expandedKeys,
@@ -219,8 +196,9 @@ const treeState = useTreeState({
 })
 
 // ---------- 数据流水线：筛选 → 逐层排序 → 根层分页 → 展平 ----------
+const keyedRoots = computed(() => treeTableKeyedNodes(props.value, props.dataKey))
 const filteredRoots = computed(() => {
-  const source = props.value ?? []
+  const source = keyedRoots.value
   if (props.lazy) return source
   return filterTreeTableNodes(source, filters.value, {
     columns: bodyColumns.value.map(column => column.props),
@@ -246,7 +224,8 @@ const totalRecordsComputed = computed(() =>
   props.lazy ? (props.totalRecords ?? (props.value ?? []).length) : sortedRoots.value.length
 )
 
-const flatNodes = computed(() => walkVisible(pagedRoots.value, treeState.expanded.value))
+const flatNodes = computed(() => walkVisible(pagedRoots.value, treeState.expanded.value)
+  .map(flat => ({ ...flat, node: treeTableSourceNode(flat.node) })))
 
 // ---------- 列模型 ----------
 const bodyColumns = computed(() => {
@@ -271,33 +250,6 @@ const resize = useDataTableResize(props, emitAny, {
 })
 
 // ---------- 交互 ----------
-function onPage(event: { first: number; rows: number }): void {
-  first.value = event.first
-  rows.value = event.rows
-  emit('update:first', event.first)
-  emit('update:rows', event.rows)
-  emit('page', event)
-}
-
-function onSort(originalEvent: Event, field: string | ((data: any) => any)): void {
-  const removable = props.removableSort ?? false
-  const change =
-    props.sortMode === 'multiple'
-      ? toggleMultiSort(sortState.value, field, removable, (props.defaultSortOrder as SortOrder) ?? 1)
-      : toggleSingleSort(sortState.value, field, removable, (props.defaultSortOrder as SortOrder) ?? 1)
-  sortState.value = { ...change }
-  emit('update:sortField', change.sortField)
-  emit('update:sortOrder', change.sortOrder)
-  emit('update:multiSortMeta', change.multiSortMeta)
-  emit('sort', { originalEvent, ...change })
-}
-
-function updateFilters(next: DataTableFilterMeta, originalEvent?: Event): void {
-  filters.value = next
-  emit('update:filters', next)
-  emit('filter', { originalEvent, filters: next })
-}
-
 function isExpanded(key: string): boolean {
   return !!treeState.expanded.value[key]
 }
@@ -333,7 +285,7 @@ function onRowClick(event: MouseEvent, flat: FlatTreeNode): void {
   if (!mode || props.contextMenu) return
   if (mode === 'checkbox') {
     const checked = !isSelected(flat.key)
-    treeState.setSelection(toggleCheckState(treeState.selection.value, props.value, flat.key, checked))
+    treeState.setSelection(toggleCheckState(treeState.selection.value, keyedRoots.value, flat.key, checked))
     emitSelectEvent(checked, flat.node)
     return
   }
@@ -366,9 +318,23 @@ function onRowDblClick(event: MouseEvent, flat: FlatTreeNode): void {
   emit('row-dblclick', { originalEvent: event, node: flat.node })
 }
 
+// contextMenuSelection 受控镜像：prop 优先，右键未回写时内部仍同步高亮
+const internalContextSelection = ref<any>(props.contextMenuSelection)
+watch(() => props.contextMenuSelection, value => { internalContextSelection.value = value })
+
+function isContextSelected(flat: FlatTreeNode): boolean {
+  const selection = internalContextSelection.value
+  if (selection == null || flat.node == null) return false
+  if (props.dataKey) {
+    return String(getItemKey(flat.node, 0, props.dataKey)) === String(getItemKey(selection, 0, props.dataKey))
+  }
+  return selection === flat.node || deepEquals(selection, flat.node)
+}
+
 function onRowContextMenu(event: MouseEvent, flat: FlatTreeNode): void {
   if (props.contextMenu) {
     event.preventDefault()
+    internalContextSelection.value = flat.node
     emit('update:contextMenuSelection', flat.node)
   }
   emit('row-contextmenu', { originalEvent: event, node: flat.node })
@@ -377,7 +343,7 @@ function onRowContextMenu(event: MouseEvent, flat: FlatTreeNode): void {
 function onCheckToggle(event: Event, flat: FlatTreeNode): void {
   const checked = (event.target as HTMLInputElement).checked
   if (props.selectionMode === 'checkbox') {
-    treeState.setSelection(toggleCheckState(treeState.selection.value, props.value, flat.key, checked))
+    treeState.setSelection(toggleCheckState(treeState.selection.value, keyedRoots.value, flat.key, checked))
   } else {
     const next = { ...treeState.selection.value }
     if (checked) next[flat.key] = { checked: true, partialChecked: false }
@@ -392,7 +358,7 @@ function toggleSelectionByKeyboard(flat: FlatTreeNode): void {
   if (!mode) return
   if (mode === 'checkbox') {
     const checked = !isSelected(flat.key)
-    treeState.setSelection(toggleCheckState(treeState.selection.value, props.value, flat.key, checked))
+    treeState.setSelection(toggleCheckState(treeState.selection.value, keyedRoots.value, flat.key, checked))
     emitSelectEvent(checked, flat.node)
     return
   }
@@ -418,7 +384,7 @@ const keyboard = useTreeTableKeyboard({
   first,
   rows,
   filters,
-  value: () => props.value,
+  value: () => keyedRoots.value,
   isExpanded,
   toggleExpand,
   toggleSelection: toggleSelectionByKeyboard,
@@ -489,6 +455,7 @@ const context: TreeTableContext = {
   onRowClick,
   onRowDblClick,
   onRowContextMenu,
+  isContextSelected,
   onCheckToggle,
   keyboard,
   emitEvent: emitAny,

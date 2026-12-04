@@ -56,7 +56,21 @@
 }
 
 .g-table__head {
-  @apply bg-gray-50 sticky top-0 z-20;
+  @apply bg-gray-50;
+}
+
+.g-table__head--sticky {
+  @apply sticky top-0 z-20;
+}
+
+.g-table-wrapper--borderless {
+  border: 0;
+}
+
+.g-table__cell--fixed {
+  position: sticky;
+  z-index: 1;
+  background-color: inherit;
 }
 
 .g-table__cell {
@@ -156,6 +170,11 @@
   @apply bg-blue-50;
 }
 
+.g-table__loading {
+  @apply sticky left-0 bottom-0 flex items-center justify-center min-h-[96px] bg-white/90 text-gray-500;
+  z-index: 40;
+}
+
 .g-table__empty {
   @apply min-h-[96px] flex items-center justify-center;
 }
@@ -188,6 +207,18 @@
 
 .g-table__footer {
   @apply flex items-center justify-between px-3 py-1.5 border-t border-gray-200 bg-gray-50;
+}
+
+.g-table-wrapper[data-density] .g-table__cell,
+.g-table-wrapper[data-density] > .g-table__header,
+.g-table-wrapper[data-density] > .g-table__footer {
+  padding: var(--g-table-density-py) var(--g-table-density-px);
+}
+
+.g-table-wrapper[data-density] .g-table__header-content,
+.g-table-wrapper[data-density] .g-table__actions,
+.g-table-wrapper[data-density] > .g-table__footer {
+  gap: var(--g-table-density-gap);
 }
 
 /* Size variations */

@@ -1,5 +1,5 @@
 <template>
-  <div ref="treeRootEl" :class="rootClasses" :aria-label="ariaLabel" :aria-labelledby="ariaLabelledby">
+  <div ref="treeRootEl" :class="rootClasses" :style="densityStyle" :aria-label="ariaLabel" :aria-labelledby="ariaLabelledby">
     <div v-if="$slots.header" class="g-tree__header">
       <slot name="header" />
     </div>
@@ -59,7 +59,6 @@ import {
   canDropNode,
   filterTree,
   hasCommonScope,
-  moveNode,
   nodeKey,
   toggleCheckState,
   toggleExpanded,
@@ -72,7 +71,11 @@ import type { TreeNode, TreeNodeDropEvent, TreeExpandedKeys, TreeSelectionKeys, 
 const { t } = useI18n()
 const slots = useSlots()
 
-const props = withDefaults(defineProps<TreeViewProps>(), {
+import { useDensity } from '../../../composables/useDensity'
+import { moveTreeNode } from './treeViewUtils'
+import type { ContainerDensity } from '../types/density'
+
+const props = withDefaults(defineProps<TreeViewProps & { density?: ContainerDensity }>(), {
   value: () => [],
   expandedKeys: undefined,
   selectionKeys: undefined,
@@ -97,6 +100,8 @@ const props = withDefaults(defineProps<TreeViewProps>(), {
   ariaLabelledby: undefined,
   keyboardNavigation: true
 })
+
+const { densityStyle } = useDensity(() => props.density, 'container', 'g-tree')
 
 const emit = defineEmits<{
   'update:expandedKeys': [keys: any]
@@ -336,7 +341,7 @@ function commitDrop(event: DragEvent, dropNode: TreeNode, dropPosition: -1 | 0 |
   const dragNode = treeDragState.dragNode
   if (!dragNode) return
   const position = positionName(dropPosition)
-  const apply = (): TreeNode[] => moveNode(props.value ?? [], dragNode, dropNode, position)
+  const apply = (): TreeNode[] => moveTreeNode(props.value ?? [], dragNode, dropNode, position)
 
   if (props.validateDrop) {
     emit('node-drop', {

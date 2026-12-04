@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
 import type { CSSProperties } from 'vue'
 
 import type { PageLayoutProps, PageStackBelow } from '../types'
@@ -10,6 +11,8 @@ const props = withDefaults(defineProps<PageLayoutProps>(), {
   asidePosition: 'left',
   stackBelow: 'md'
 })
+
+const { densityStyle } = useDensity(() => props.density, 'container', 'g-page-layout')
 
 const STACK_CLASS: Record<Exclude<PageStackBelow, 'never'>, string> = {
   sm: 'g-page-layout--stack-sm',
@@ -33,7 +36,7 @@ const rootStyle = computed<CSSProperties>(() => ({
 </script>
 
 <template>
-  <div :class="rootClasses" :style="rootStyle">
+  <div :class="rootClasses" :style="[densityStyle, rootStyle]">
     <header v-if="$slots.header" class="g-page-layout__header">
       <slot name="header" />
     </header>
@@ -54,6 +57,7 @@ const rootStyle = computed<CSSProperties>(() => ({
 <style scoped>
 .g-page-layout {
   display: flex;
+  gap: var(--g-page-layout-density-gap, 0);
   flex-direction: column;
   min-width: 0;
   min-height: 100%;
@@ -66,6 +70,7 @@ const rootStyle = computed<CSSProperties>(() => ({
 
 .g-page-layout__middle {
   display: flex;
+  gap: var(--g-page-layout-density-gap, 0);
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;

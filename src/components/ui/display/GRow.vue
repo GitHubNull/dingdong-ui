@@ -5,8 +5,12 @@
 
 <script setup lang="ts">
 import { inject, onUnmounted, provide } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
 import { G_COLUMN_GROUP, G_COLUMN_REGISTRY, G_COLUMN_ROW, type GColumnRowInstance } from './columnRegistry'
 
+const props = defineProps<{ density?: ContainerDensity }>()
+const density = useDensity(() => props.density, 'container', 'g-row')
 const registry = inject(G_COLUMN_REGISTRY, null)
 const groupUid = inject(G_COLUMN_GROUP, undefined)
 
@@ -17,7 +21,7 @@ if (groupUid === undefined) {
 
 let instance: GColumnRowInstance | null = null
 if (registry && groupUid !== undefined) {
-  instance = registry.registerRow(groupUid)
+  instance = registry.registerRow(groupUid, density.level)
   provide(G_COLUMN_ROW, instance.uid)
 }
 

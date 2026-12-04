@@ -3,6 +3,7 @@
     <div
       v-if="visible"
       :class="loadingClasses"
+      :style="densityStyle"
     >
       <!-- 背景遮罩 -->
       <div v-if="overlay" class="g-loading__overlay"></div>
@@ -33,10 +34,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch, ref } from 'vue'
+import { computed, watch, ref, onBeforeUnmount } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import { setFeedbackScrollLock } from './feedbackScrollLock'
+import type { ControlDensity } from '../types/density'
 import GSpinner from './GSpinner.vue'
 
 export interface LoadingProps {
+  density?: ControlDensity
   modelValue?: boolean
   text?: string
   overlay?: boolean
@@ -64,7 +69,12 @@ const emit = defineEmits<{
   'update:modelValue': [value: boolean]
 }>()
 
+const { densityStyle } = useDensity(() => props.density, 'control', 'g-loading')
 const visible = ref(props.modelValue)
+const lockOwner = Symbol('loading')
+watch(() => visible.value && props.overlay && props.lock,
+  locked => setFeedbackScrollLock(lockOwner, locked), { immediate: true, flush: 'sync' })
+onBeforeUnmount(() => setFeedbackScrollLock(lockOwner, false))
 
 watch(() => props.modelValue, (newVal) => {
   visible.value = newVal
@@ -88,7 +98,7 @@ const loadingClasses = computed(() => {
 })
 
 const spinnerSize = computed(() => {
-  if (props.spinnerSize) {
+  if (props.spinnerSize !== undefined) {
     return props.spinnerSize
   }
   
@@ -188,6 +198,17 @@ defineExpose({
 .g-loading:not(.g-loading--overlay) {
   @apply flex items-center justify-center p-4;
 }
+
+.g-loading:not(.g-loading--overlay) {
+  padding: var(--g-loading-density-py, 16px) var(--g-loading-density-px, 16px);
+  min-height: var(--g-loading-density-min-height, auto);
+}
+.g-loading.g-loading--overlay .g-loading__content {
+  padding: var(--g-loading-density-py, 0px) var(--g-loading-density-px, 0px);
+}
+.g-loading .g-loading__content { gap: var(--g-loading-density-gap, 12px); }
+.g-loading--small .g-loading__content { gap: var(--g-loading-density-gap, 8px); }
+.g-loading--large .g-loading__content { gap: var(--g-loading-density-gap, 16px); }
 
 /* 动画 */
 .g-loading-enter-active,

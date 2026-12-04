@@ -138,3 +138,47 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 </script>
+
+<style scoped>
+.g-picklist__pane {
+  @apply flex flex-col flex-1 min-w-0 basis-1/2 border border-slate-300 rounded-md bg-white overflow-hidden;
+}
+.g-picklist__pane-header {
+  @apply text-base text-slate-700;
+  padding: var(--g-picklist-density-py, 8px) var(--g-picklist-density-px, 14px) var(--g-picklist-density-py, 2px);
+}
+.g-picklist__pane-filter {
+  @apply relative;
+  padding: 0 var(--g-picklist-density-px, 14px) var(--g-picklist-density-py, 8px);
+}
+.g-picklist__filter-input {
+  @apply w-full text-sm border border-slate-300 rounded-md bg-white;
+  @apply focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500;
+  box-sizing: border-box;
+  min-height: var(--g-picklist-density-min-height, 36px);
+  padding: var(--g-picklist-density-py, 0px) 36px var(--g-picklist-density-py, 0px) var(--g-picklist-density-px, 10px);
+}
+.g-picklist__filter-icon {
+  @apply absolute top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none;
+  right: calc(var(--g-picklist-density-px, 14px) + 6px);
+}
+.g-picklist__list {
+  @apply flex flex-col flex-1 min-w-0 m-0 p-1 list-none overflow-y-auto focus:outline-none;
+  gap: var(--g-picklist-density-gap, 2px);
+}
+.g-picklist__option {
+  @apply flex items-center rounded text-sm text-slate-700 cursor-pointer select-none;
+  gap: var(--g-picklist-density-gap, 8px);
+  padding: var(--g-picklist-density-py, 4px) var(--g-picklist-density-px, 10px);
+}
+.g-picklist__option:hover,
+.g-picklist__option:focus { @apply outline-none bg-slate-100 text-slate-900; }
+.g-picklist__option--striped { @apply bg-slate-50; }
+.g-picklist__option--selected,
+.g-picklist__option--selected:hover { @apply bg-blue-50 text-blue-700; }
+.g-picklist__option-label { @apply truncate; }
+.g-picklist__empty {
+  @apply text-sm text-slate-700;
+  padding: var(--g-picklist-density-py, 4px) var(--g-picklist-density-px, 10px);
+}
+</style>

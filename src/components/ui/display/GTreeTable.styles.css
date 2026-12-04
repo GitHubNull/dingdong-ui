@@ -184,3 +184,26 @@
   outline: 2px solid rgb(37 99 235);
   outline-offset: -2px;
 }
+
+:deep(.g-treetable__header),
+:deep(.g-treetable__footer) {
+  padding: var(--g-tree-table-density-py, 0px) var(--g-tree-table-density-px, 0px);
+  gap: var(--g-tree-table-density-gap, 0px);
+}
+:deep(.g-treetable__header-content),
+:deep(.g-treetable__cell-content) { gap: var(--g-table-cell-density-gap, 4px); }
+:deep(.g-treetable__selection-cell) {
+  min-height: var(--g-table-cell-density-min-height, 0px);
+  min-width: var(--g-table-cell-density-min-height, 0px);
+}
+:deep(.g-treetable__toggler),
+:deep(.g-treetable__toggler-spacer) {
+  width: var(--g-table-cell-density-min-height, 24px);
+  height: var(--g-table-cell-density-min-height, 24px);
+}
+:deep(.g-treetable__checkbox) { margin-left: var(--g-table-cell-density-gap, 4px); }
+:deep(.g-treetable__filter-input) {
+  box-sizing: border-box;
+  min-height: var(--g-table-cell-density-min-height, 0px);
+  padding: var(--g-table-control-density-py, 4px) var(--g-table-control-density-px, 8px);
+}

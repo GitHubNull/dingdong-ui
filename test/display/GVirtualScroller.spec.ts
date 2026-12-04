@@ -30,6 +30,36 @@ function setViewport(wrapper: any, height: number, scrollTop = 0) {
 }
 
 describe('GVirtualScroller', () => {
+  it('density uses fixed border-box geometry for five levels, preserves anchors and explicit sizes', async () => {
+    const wrapper = mountScroller({ itemSize: undefined, density: 'tight', numToleratedItems: 0 }, {
+      item: '<template #item="{ options }"><span class="row" :data-height="options.itemSize" :data-index="options.index" /></template>'
+    })
+    const levels = ['tight', 'compact', 'normal', 'relaxed', 'loose']
+    const heights = [32, 44, 64, 76, 100]
+    setViewport(wrapper, 200, 320)
+    await wrapper.trigger('scroll')
+    for (const [index, density] of levels.entries()) {
+      await wrapper.setProps({ density } as any)
+      expect(wrapper.find('.g-virtual-scroller__item').attributes('style')).toContain(`height: ${heights[index]}px`)
+      expect(wrapper.find('.row').attributes('data-height')).toBe(String(heights[index]))
+      expect((wrapper.element as HTMLElement).scrollTop).toBe(heights[index] * 10)
+    }
+    await wrapper.setProps({ itemSize: 50 } as any)
+    expect(wrapper.find('.row').attributes('data-height')).toBe('50')
+    ;(wrapper.vm as any).scrollToIndex(99999)
+    expect((wrapper.element as HTMLElement).scrollTop).toBe(49800)
+    await wrapper.setProps({ itemSize: undefined, density: 'normal' } as any)
+    expect((wrapper.element as HTMLElement).scrollTop).toBe(63800)
+    await wrapper.setProps({ items: [1, 2] })
+    expect((wrapper.element as HTMLElement).scrollTop).toBe(0)
+    await wrapper.setProps({ density: undefined } as any)
+    expect(wrapper.findAll('.row')).toHaveLength(0)
+  })
+  it('horizontal tuple uses width and scrollWidth fallback before layout', () => {
+    const wrapper = mountScroller({ orientation: 'horizontal', itemSize: [40, 100], scrollWidth: '300px', scrollHeight: undefined, numToleratedItems: 0 })
+    expect(wrapper.find('.g-virtual-scroller__item').attributes('style')).toContain('width: 100px')
+    expect(wrapper.findAll('.row')).toHaveLength(4)
+  })
   it('仅渲染可视窗口内的条目', async () => {
     const wrapper = mountScroller()
     setViewport(wrapper, 200)

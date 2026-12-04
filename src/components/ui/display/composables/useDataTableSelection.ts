@@ -1,7 +1,7 @@
 /**
  * GDataTable 行选择：行点击（metaKeySelection 语义）+ checkbox 列 + 全选。
  */
-import { computed, toRef } from 'vue'
+import { computed, ref, toRef } from 'vue'
 import type { DataTableProps } from '../../types'
 import { useTableRowSelection } from './useTableRowSelection'
 
@@ -13,10 +13,11 @@ export interface UseDataTableSelectionOptions {
 export function useDataTableSelection(options: UseDataTableSelectionOptions) {
   const { props, emit } = options
 
+  const toggleMode = ref<'single' | 'multiple'>()
   const selection = useTableRowSelection({
     selection: toRef(props, 'selection'),
     dataKey: toRef(props, 'dataKey'),
-    selectionMode: computed(() => props.selectionMode),
+    selectionMode: computed(() => toggleMode.value ?? props.selectionMode),
     compareSelectionBy: toRef(props, 'compareSelectionBy'),
     onUpdate: value => {
       emit('update:selection', value)
@@ -33,6 +34,7 @@ export function useDataTableSelection(options: UseDataTableSelectionOptions) {
   /** 行点击选择（checkbox 列之外的整行点击） */
   function onRowClick(event: MouseEvent, row: any, index: number): void {
     if (!enabled.value || props.contextMenu) return
+    toggleMode.value = props.selectionMode
     const meta = event.metaKey || event.ctrlKey
     const wasSelected = selection.isSelected(row)
 
@@ -56,8 +58,9 @@ export function useDataTableSelection(options: UseDataTableSelectionOptions) {
   }
 
   /** checkbox 列勾选 */
-  function onRowToggle(event: Event, row: any, index: number): void {
-    if (!enabled.value) return
+  function onRowToggle(event: Event, row: any, index: number, mode = props.selectionMode): void {
+    if (!mode) return
+    toggleMode.value = mode
     const wasSelected = selection.isSelected(row)
     selection.toggle(row)
     emitRowEvent(wasSelected ? 'row-unselect' : 'row-select', event, row, index)

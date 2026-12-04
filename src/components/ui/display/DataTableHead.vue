@@ -10,12 +10,12 @@
           :colspan="cell.props.colspan"
           :scope="(cell.props.colspan ?? 1) > 1 ? 'colgroup' : 'col'"
           :class="headerCellClasses(cell)"
-          :style="cell.props.headerStyle as any"
+          :style="[columnDensityStyle(cell), cell.props.style as any, cell.props.headerStyle as any, headerFrozenStyle(cell)]"
           :aria-sort="ariaSort(cell)"
           @click="onHeaderClick($event, cell)"
         >
           <div class="g-datatable__header-content" :class="{ 'g-datatable__header-content--sortable': cell.props.sortable }">
-            <ColumnSlot v-if="cell.slots.header" :slot="cell.slots.header" :scope="headerScope(cell)" />
+            <ColumnSlot v-if="cell.slots.header" :density="cell.density?.value" :slot="cell.slots.header" :scope="headerScope(cell)" />
             <span v-else>{{ cell.props.header }}</span>
             <span v-if="cell.props.sortable" class="g-datatable__sort-icon">
               <RiArrowUpLine v-if="sortOrderOf(cell) === 1" size="14" />
@@ -38,7 +38,7 @@
         :key="column.uid"
         scope="col"
         :class="headerCellClasses(column)"
-        :style="[column.props.style as any, column.props.headerStyle as any, ctx.resize.columnWidthStyle(column, ctx.columnKey(column.props, column.uid)), headerFrozenStyle(column)]"
+        :style="[columnDensityStyle(column), column.props.style as any, column.props.headerStyle as any, ctx.resize.columnWidthStyle(column, ctx.columnKey(column.props, column.uid)), headerFrozenStyle(column)]"
         :aria-sort="ariaSort(column)"
         :draggable="ctx.reorder.columnDraggable(column) || undefined"
         @click="onHeaderClick($event, column)"
@@ -64,7 +64,7 @@
         <span v-else-if="column.props.rowReorder" class="sr-only">{{ t('ui.dataTable.reorderColumn') }}</span>
         <span v-else-if="column.props.rowEditor" class="sr-only">{{ t('ui.dataTable.editorColumn') }}</span>
         <div v-else class="g-datatable__header-content" :class="{ 'g-datatable__header-content--sortable': column.props.sortable }">
-          <ColumnSlot v-if="column.slots.header" :slot="column.slots.header" :scope="headerScope(column)" />
+          <ColumnSlot v-if="column.slots.header" :density="column.density?.value" :slot="column.slots.header" :scope="headerScope(column)" />
           <span v-else>{{ column.props.header }}</span>
           <span v-if="column.props.sortable" class="g-datatable__sort-icon">
             <RiArrowUpLine v-if="sortOrderOf(column) === 1" size="14" />
@@ -92,10 +92,11 @@
     </tr>
     <!-- 行式筛选 -->
     <tr v-if="ctx.props.filterDisplay === 'row'" class="g-datatable__filter-row">
-      <th v-for="cell in filterCells" :key="cell.uid" class="g-datatable__filter-cell">
+      <th v-for="cell in filterCells" :key="cell.uid" class="g-datatable__filter-cell" :style="[columnDensityStyle(cell), cell.props.style as any, cell.props.headerStyle as any]">
         <template v-if="filterFieldKey(cell)">
           <ColumnSlot
             v-if="cell.slots.filter"
+            :density="cell.density?.value"
             :slot="cell.slots.filter"
             :scope="{ filterModel: filterModelFor(cell), filterCallback: () => commitFilter(cell) }"
           />
@@ -118,13 +119,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, reactive, useId } from 'vue'
+import { computed, inject, reactive, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RiArrowDownLine, RiArrowUpDownLine, RiArrowUpLine } from '@remixicon/vue'
 import ColumnSlot from './ColumnSlot'
 import DataTableFilterMenu from './DataTableFilterMenu.vue'
 import { G_DATA_TABLE_CONTEXT } from './dataTableContext'
-import type { GColumnInstance } from './columnRegistry'
+import { columnDensityStyle, type GColumnInstance } from './columnRegistry'
 import { cloneFilters, defaultMatchMode, isFilterMeta } from './dataTableFilter'
 
 const { t } = useI18n()
@@ -133,6 +134,9 @@ const filterIdBase = useId()
 
 // 每个列的筛选编辑模型（filterModel 语义：先改模型，filterCallback 提交）
 const filterModels = reactive<Record<number, { value: any; matchMode: string }>>({})
+watch(() => ctx.state.filters.value, () => {
+  for (const key of Object.keys(filterModels)) delete filterModels[Number(key)]
+}, { deep: true })
 
 // 筛选行与表头列一一对应：特殊列（选择/展开/重排/行编辑）无 field，模板里渲染为空单元格
 const filterCells = computed<GColumnInstance[]>(() => {

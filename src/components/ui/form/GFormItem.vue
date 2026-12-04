@@ -1,5 +1,5 @@
 <template>
-  <div :class="formItemClasses">
+  <div :class="formItemClasses" :style="densityStyle">
     <label 
       v-if="label && labelPosition !== 'top'"
       :for="fieldId"
@@ -20,8 +20,8 @@
         {{ label }}
       </label>
       
-      <div class="g-form-item__control">
-        <slot :error="currentError" :validate="handleValidate"></slot>
+      <div class="g-form-item__control" @input="handleValidate('input')" @change="handleValidate('change')" @focusout="handleBlur">
+        <slot :error="currentError" :validate="handleValidate" :inputId="fieldId" :disabled="formContext.disabled" :size="formContext.size"></slot>
       </div>
       
       <div v-if="currentError || help" class="g-form-item__feedback">
@@ -37,9 +37,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, ref, watch } from 'vue'
+import { computed, inject, ref, nextTick } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ContainerDensity } from '../types/density'
+import { leavesRegion, type ValidationTrigger } from './validationUtils'
 
 interface Props {
+  density?: ContainerDensity
   label?: string
   name?: string
   required?: boolean
@@ -50,6 +54,7 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+const { densityStyle } = useDensity(() => props.density, 'container', 'g-form-item')
 
 // Inject form context
 interface FormContext {
@@ -58,7 +63,7 @@ interface FormContext {
   size: string
   disabled: boolean
   errors: Record<string, string>
-  validateField: (name: string) => void
+  validateField: (name: string, trigger?: ValidationTrigger) => void | Promise<boolean>
   clearValidation: (name: string) => void
 }
 
@@ -79,7 +84,7 @@ const labelPosition = computed(() => props.labelPosition || formContext.labelPos
 const labelWidth = computed(() => props.labelWidth || formContext.labelWidth)
 
 const currentError = computed(() => {
-  return props.error || (props.name ? formContext.errors[props.name] : '')
+  return props.error ?? (props.name ? formContext.errors[props.name] : '')
 })
 
 const formItemClasses = computed(() => {
@@ -128,18 +133,13 @@ const labelStyle = computed(() => {
 })
 
 // Methods
-const handleValidate = () => {
-  if (props.name) {
-    formContext.validateField(props.name)
-  }
+const handleValidate = async (trigger?: ValidationTrigger) => {
+  await nextTick()
+  if (props.name && !formContext.disabled) return formContext.validateField(props.name, trigger)
 }
-
-// Watch for error changes
-watch(() => props.error, (newError) => {
-  if (newError && props.name) {
-    formContext.clearValidation(props.name)
-  }
-})
+const handleBlur = (event: FocusEvent) => {
+  if (leavesRegion(event)) void handleValidate('blur')
+}
 </script>
 
 <style scoped>
@@ -173,6 +173,10 @@ watch(() => props.error, (newError) => {
 
 .g-form-item__feedback {
   @apply mt-1;
+}
+
+.g-form-item[data-density] .g-form-item__feedback {
+  margin-top: var(--g-form-item-density-gap);
 }
 
 .g-form-item__error {

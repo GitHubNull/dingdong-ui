@@ -30,6 +30,14 @@ function mountPickList(props: Record<string, unknown> = {}, slots: Record<string
 const last = (arr?: any[]): any => arr?.[arr.length - 1]
 
 describe('GPickList', () => {
+  it('does not resurrect stale selections or duplicate items already in the other pane', async () => {
+    const wrapper = mountPickList({ selection: [[source[0], { id: 99, label: 'stale' }], []] })
+    await wrapper.setProps({ modelValue: [[source[1]], [source[0], target[0]]] })
+    const button = wrapper.findAll('.g-picklist__transfer button')[0]
+    expect(button.attributes('disabled')).toBeDefined()
+    await button.trigger('click')
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
   it('渲染双面板与默认标题', () => {
     const wrapper = mountPickList()
     const panes = wrapper.findAll('.g-picklist__pane')

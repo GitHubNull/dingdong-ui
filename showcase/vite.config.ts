@@ -6,6 +6,16 @@ import vue from '@vitejs/plugin-vue'
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   plugins: [vue()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-vue': ['vue', 'vue-i18n'],
+          'vendor-remixicon': ['@remixicon/vue']
+        }
+      }
+    }
+  },
   server: {
     port: 5200,
     strictPort: true

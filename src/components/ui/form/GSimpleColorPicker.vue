@@ -1,7 +1,7 @@
 <template>
-  <div class="g-simple-color-picker" v-click-outside="handleClose">
+  <div class="g-simple-color-picker" :style="densityStyle" :data-density="density" v-click-outside="handleClose">
     <!-- 触发按钮 -->
-    <button
+    <button type="button"
       ref="triggerRef"
       @click="togglePicker"
       class="color-trigger"
@@ -24,7 +24,7 @@
       :style="dropdownStyle"
     >
       <div class="color-grid">
-        <button
+        <button type="button"
           v-for="color in colorOptions"
           :key="color.value || 'none'"
           @click="selectColor(color)"
@@ -43,7 +43,7 @@
       <div v-if="modelValue" class="current-selection">
         <div class="current-color" :style="{ backgroundColor: modelValue }"></div>
         <span class="current-name">{{ getCurrentColorName() }}</span>
-        <button @click="selectColor({ name: t('ui.colorPicker.noColor'), value: null })" class="clear-btn" :title="t('ui.colorPicker.clear')" :aria-label="t('ui.colorPicker.clear')">
+        <button type="button" @click="selectColor({ name: t('ui.colorPicker.noColor'), value: null })" class="clear-btn" :title="t('ui.colorPicker.clear')" :aria-label="t('ui.colorPicker.clear')">
           <RiCloseLine size="14" />
         </button>
       </div>
@@ -53,9 +53,11 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { RiArrowDownLine, RiCheckLine, RiCloseLine, RiPaintLine } from '@remixicon/vue'
 import type { Directive } from 'vue'
+import { useDensity } from '../../../composables/useDensity'
+import type { ControlDensity } from '../types/density'
 
 interface ColorOption {
   name: string
@@ -63,6 +65,7 @@ interface ColorOption {
 }
 
 interface Props {
+  density?: ControlDensity
   modelValue?: string | null
   title?: string
   disabled?: boolean
@@ -84,6 +87,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<Emits>()
+const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-simple-color-picker')
 
 // 预设颜色选项
 const colorOptions = computed<ColorOption[]>(() => [
@@ -125,7 +129,9 @@ const togglePicker = () => {
   isOpen.value = !isOpen.value
 }
 
+watch(() => props.disabled, disabled => { if (disabled) isOpen.value = false })
 const selectColor = (color: ColorOption) => {
+  if (props.disabled || triggerRef.value?.closest('fieldset[disabled]')) return
   emit('update:modelValue', color.value)
   emit('change', color.value)
   isOpen.value = false
@@ -209,6 +215,24 @@ const vClickOutside: Directive<ClickOutsideElement, () => void> = {
   @apply w-8 h-8 rounded border border-gray-300 cursor-pointer relative;
   @apply hover:scale-110 hover:shadow-md transition-all duration-200;
   @apply flex items-center justify-center;
+}
+
+.g-simple-color-picker[data-density] .color-trigger {
+  gap: var(--g-simple-color-picker-density-gap);
+  padding: var(--g-simple-color-picker-density-py) var(--g-simple-color-picker-density-px);
+}
+
+.g-simple-color-picker[data-density] .color-dropdown {
+  padding: var(--g-simple-color-picker-density-py) var(--g-simple-color-picker-density-px);
+}
+
+.g-simple-color-picker[data-density] .color-grid {
+  gap: var(--g-simple-color-picker-density-gap);
+}
+
+.g-simple-color-picker[data-density] .color-option {
+  width: var(--g-simple-color-picker-density-min-height);
+  height: var(--g-simple-color-picker-density-min-height);
 }
 
 .color-option.selected {

@@ -1,11 +1,14 @@
 import { computed, ref, type ComputedRef } from 'vue'
 import type { TableColumn } from '../../types'
+import type { GTableRow } from './useGTableRows'
 
 export function useGTableSort(
-  safeData: ComputedRef<any[]>,
+  safeData: ComputedRef<GTableRow[]>,
   safeColumns: ComputedRef<TableColumn[]>,
   getColumnValue: (record: any, column: TableColumn) => any,
-  emitSortChange: (sortKey: string, sortOrder: 'asc' | 'desc' | null) => void
+  emitSortChange: (sortKey: string, sortOrder: 'asc' | 'desc' | null) => void,
+  remote: () => boolean,
+  loading: () => boolean
 ) {
   // 排序状态
   const sortKey = ref<string>('')
@@ -17,7 +20,7 @@ export function useGTableSort(
       return safeData.value
     }
 
-    if (!sortKey.value || !sortOrder.value) {
+    if (remote() || !sortKey.value || !sortOrder.value) {
       return safeData.value
     }
 
@@ -26,8 +29,8 @@ export function useGTableSort(
     const key = column?.dataIndex || column?.key || sortKey.value
 
     return data.sort((a, b) => {
-      const aVal = getColumnValue(a, { key, dataIndex: key } as TableColumn)
-      const bVal = getColumnValue(b, { key, dataIndex: key } as TableColumn)
+      const aVal = getColumnValue(a.record, { key, dataIndex: key } as TableColumn)
+      const bVal = getColumnValue(b.record, { key, dataIndex: key } as TableColumn)
 
       let result = 0
       if (aVal < bVal) result = -1
@@ -57,7 +60,7 @@ export function useGTableSort(
   }
 
   const handleHeaderClick = (column: TableColumn) => {
-    if (column.sortable) {
+    if (column.sortable && !loading()) {
       handleSort(column.key)
     }
   }
