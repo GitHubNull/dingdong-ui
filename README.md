@@ -62,6 +62,8 @@ import {
 
 ## 紧凑度（density）
 
+> 紧凑度随 `0.6.0` 发布到 npm；`0.5.x` 及更早版本不包含。
+
 所有组件支持独立 `density`，通过 padding、gap 与必要盒模型几何调整紧凑度；普通文字字号不变，未设置时保持旧外观。
 
 - 容器五档：`tight / compact / normal / relaxed / loose`（瘦皱 / 瘦小 / 健壮 / 丰满 / 丰硕）。
@@ -215,7 +217,7 @@ pnpm pack
 推送 `v*` tag 触发 CI，通过 npm Trusted Publishing（OIDC）直接发布，无需 `NPM_TOKEN`：
 
 ```bash
-git tag v0.5.0
+git tag v0.6.0
 git push origin main --tags
 ```
 

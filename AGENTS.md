@@ -52,7 +52,7 @@ pnpm test
 pnpm pack --pack-destination tmp
 ```
 
-基线（2026-12-04，`0.5.0` 含 PrimeVue 复刻、全库紧凑度与缺陷修复批次）：`type-check` 零错误；93 个 spec 文件（位于 `test/`）、721 个用例全绿；pack 成功且产物零 showcase/doc/test 泄漏；`pnpm-lock.yaml` 无变化；`showcase`（Vite，12 个复刻组件页 + 「紧凑度」专题共 181 节演示）构建通过。happy-dom 不计算真实布局，响应式结论必须用真实浏览器验收（Chrome DevTools MCP 隔离实例；375px 用 viewport emulate）。
+基线（2026-12-04，`0.6.0` 含 PrimeVue 复刻、全库紧凑度与缺陷修复批次）：`type-check` 零错误；93 个 spec 文件（位于 `test/`）、721 个用例全绿；pack 成功且产物零 showcase/doc/test 泄漏；`pnpm-lock.yaml` 无变化；`showcase`（Vite，12 个复刻组件页 + 「紧凑度」专题共 181 节演示）构建通过。happy-dom 不计算真实布局，响应式结论必须用真实浏览器验收（Chrome DevTools MCP 隔离实例；375px 用 viewport emulate）。
 
 ## 完成定义
 
