@@ -137,7 +137,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   RiArrowDownLine,
@@ -211,9 +211,10 @@ function clearQuery(): void {
 /** 快捷键打开并聚焦输入框 */
 async function openAndFocus(): Promise<void> {
   bar.open()
-  await new Promise(resolve => setTimeout(resolve, 0))
-  inputRef.value?.focus()
-  inputRef.value?.select()
+  await nextTick()
+  if (!inputRef.value?.isConnected) return
+  inputRef.value.focus()
+  inputRef.value.select()
 }
 
 defineExpose({ openAndFocus, collapse: bar.collapse, bar })

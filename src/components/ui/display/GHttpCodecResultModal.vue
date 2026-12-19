@@ -45,6 +45,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GModal from '../feedback/GModal.vue'
 import GButton from '../basic/GButton.vue'
+import { copyHttpText } from './httpUtils/httpClipboard'
 
 interface Props {
   modelValue: boolean
@@ -76,19 +77,7 @@ watch(() => props.modelValue, v => {
 })
 
 async function copy(): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(props.result)
-    copied.value = true
-  } catch {
-    // 降级：选区复制
-    const el = document.createElement('textarea')
-    el.value = props.result
-    document.body.appendChild(el)
-    el.select()
-    document.execCommand('copy')
-    document.body.removeChild(el)
-    copied.value = true
-  }
+  copied.value = await copyHttpText(props.result)
 }
 </script>
 

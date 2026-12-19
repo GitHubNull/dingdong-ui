@@ -36,3 +36,12 @@ export const TOKEN_CLASS: Record<HttpTokenType, string> = {
 export function tokenClass(type: HttpTokenType | null): string {
   return type === null ? 'g-http-view__tok--text' : TOKEN_CLASS[type]
 }
+
+export function gutterDigits(lineCount: number): number {
+  return Math.max(2, String(Math.max(1, lineCount)).length)
+}
+
+/** 按最大行号位数计算紧凑行号槽宽（等宽数字 Nch + 内边距），避免固定宽度过宽或多位数挤压 */
+export function gutterWidthStyle(lineCount: number): Record<string, string> {
+  return { '--g-http-gutter-width': `calc(${gutterDigits(lineCount)}ch + 1rem)` }
+}

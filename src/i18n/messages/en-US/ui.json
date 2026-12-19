@@ -253,6 +253,7 @@
       "request": "Request",
       "response": "Response",
       "noRequestSelected": "No request selected",
+      "copyLine": "Copy line",
       "emptyRequest": "No request data",
       "emptyRequestHint": "Select a request in the request list on the left to view the full message",
       "emptyResponse": "No response data",

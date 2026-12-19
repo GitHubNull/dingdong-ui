@@ -3,6 +3,7 @@
     ref="containerRef"
     class="g-http-view g-http-pretty-view"
     :class="{ 'g-http-view--wrap': wordWrap, 'g-http-view--gutter': showLineNumbers }"
+    :style="gutterStyle"
     data-testid="g-http-pretty-view"
   >
     <div v-if="!prettyOk" class="g-http-view__banner" role="alert">
@@ -25,7 +26,7 @@
     >
       <template #item="{ item }">
         <div class="g-http-view__row" :data-line="item.lineNumber">
-          <span v-if="showLineNumbers" class="g-http-view__gutter">{{ item.lineNumber }}</span>
+          <GHttpLineGutter v-if="showLineNumbers" :line-number="item.lineNumber" :text="item.text" />
           <span class="g-http-view__line">
             <span
               v-if="foldNodeOf(item)"
@@ -47,7 +48,7 @@
     <div v-else ref="plainRef" class="g-http-view__plain">
       <div class="g-http-view__rows">
         <div v-for="line in displayLines" :key="line.lineNumber" class="g-http-view__row" :data-line="line.lineNumber">
-          <span v-if="showLineNumbers" class="g-http-view__gutter">{{ line.lineNumber }}</span>
+          <GHttpLineGutter v-if="showLineNumbers" :line-number="line.lineNumber" :text="line.text" />
           <span class="g-http-view__line">
             <span
               v-if="foldNodeOf(line)"
@@ -78,6 +79,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GVirtualScroller from './GVirtualScroller.vue'
+import GHttpLineGutter from './GHttpLineGutter.vue'
 import { splitHeadBody } from './httpUtils/httpTokenizer'
 import { splitTokensToLines } from './httpUtils/httpHighlight'
 import {
@@ -89,7 +91,7 @@ import {
 } from './httpUtils/httpFoldTree'
 import { sniffContentType } from './httpUtils/httpSniff'
 import { segmentsForLine, type LineMatchRange, type RenderSegment } from './httpUtils/httpSegments'
-import { HTTP_LINE_HEIGHT, HTTP_VIRTUAL_THRESHOLD, tokenClass } from './httpUtils/httpViewStyle'
+import { HTTP_LINE_HEIGHT, HTTP_VIRTUAL_THRESHOLD, gutterWidthStyle, tokenClass } from './httpUtils/httpViewStyle'
 import type { FoldNode, HighlightLine, HttpMessageKind, SearchMatch } from './httpUtils/httpTypes'
 
 interface Props {
@@ -164,6 +166,8 @@ const foldNodes = computed<FoldNode[]>(() => {
 })
 
 const displayLines = computed(() => visibleLines(allLines.value, foldNodes.value, collapsed.value))
+
+const gutterStyle = computed(() => gutterWidthStyle(displayLines.value.length))
 
 const virtualized = computed(() => !props.wordWrap && displayLines.value.length > props.virtualThreshold)
 

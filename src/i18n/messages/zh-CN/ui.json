@@ -253,6 +253,7 @@
       "request": "请求",
       "response": "响应",
       "noRequestSelected": "未选择请求",
+      "copyLine": "复制本行",
       "emptyRequest": "暂无请求数据",
       "emptyRequestHint": "在左侧请求列表中选择一条请求查看完整报文",
       "emptyResponse": "暂无响应数据",

@@ -7,6 +7,7 @@
       'g-http-view--gutter': showLineNumbers,
       'g-http-view--editing': editable
     }"
+    :style="gutterStyle"
     data-testid="g-http-raw-view"
   >
     <GVirtualScroller
@@ -18,7 +19,7 @@
     >
       <template #item="{ item }">
         <div class="g-http-view__row" :data-line="item.lineNumber">
-          <span v-if="showLineNumbers" class="g-http-view__gutter">{{ item.lineNumber }}</span>
+          <GHttpLineGutter v-if="showLineNumbers" :line-number="item.lineNumber" :text="item.text" :copyable="!editable" />
           <span class="g-http-view__line"><template v-for="(seg, si) in segmentsOf(item)" :key="si"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template><span v-if="showWhitespace" class="g-http-view__eol">↵</span></span>
         </div>
       </template>
@@ -26,7 +27,7 @@
     <div v-else ref="plainRef" class="g-http-view__plain">
       <div class="g-http-view__rows">
         <div v-for="line in lines" :key="line.lineNumber" class="g-http-view__row" :data-line="line.lineNumber">
-          <span v-if="showLineNumbers" class="g-http-view__gutter">{{ line.lineNumber }}</span>
+          <GHttpLineGutter v-if="showLineNumbers" :line-number="line.lineNumber" :text="line.text" :copyable="!editable" />
           <span class="g-http-view__line"><template v-for="(seg, si) in segmentsOf(line)" :key="si"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template><span v-if="showWhitespace" class="g-http-view__eol">↵</span></span>
         </div>
         <!-- 数据不足时填充剩余空间，行号槽延伸到底部 -->
@@ -56,10 +57,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import GVirtualScroller from './GVirtualScroller.vue'
+import GHttpLineGutter from './GHttpLineGutter.vue'
 import { tokenizeHttpMessage } from './httpUtils/httpTokenizer'
 import { splitTokensToLines } from './httpUtils/httpHighlight'
 import { segmentsForLine, type LineMatchRange, type RenderSegment } from './httpUtils/httpSegments'
-import { HTTP_LINE_HEIGHT, HTTP_VIRTUAL_THRESHOLD, tokenClass } from './httpUtils/httpViewStyle'
+import { HTTP_LINE_HEIGHT, HTTP_VIRTUAL_THRESHOLD, gutterDigits, gutterWidthStyle, tokenClass } from './httpUtils/httpViewStyle'
 import { useHttpEdit } from './composables/useHttpEdit'
 import type { HighlightLine, HttpMessageKind, SearchMatch } from './httpUtils/httpTypes'
 
@@ -115,11 +117,13 @@ const edit = useHttpEdit({
   maxUndoSteps: props.maxUndoSteps
 })
 
+const gutterStyle = computed(() => gutterWidthStyle(lines.value.length))
+
 const editorStyle = computed(() => ({
   height: `${lines.value.length * props.lineHeight}px`,
   minHeight: '100%',
   lineHeight: `${props.lineHeight}px`,
-  paddingLeft: props.showLineNumbers ? 'calc(3.5rem + 0.5rem)' : '0.5rem'
+  paddingLeft: props.showLineNumbers ? `calc(${gutterDigits(lines.value.length)}ch + 1.5rem)` : '0.5rem'
 }))
 
 function focusEditor(): void {

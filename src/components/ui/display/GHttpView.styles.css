@@ -33,7 +33,7 @@
 
 .g-http-view__filler-gutter {
   @apply bg-gray-50 border-r border-gray-200 flex-shrink-0;
-  width: 3.5rem;
+  width: var(--g-http-gutter-width, 2rem);
   position: sticky;
   left: 0;
 }
@@ -87,11 +87,52 @@
 
 .g-http-view__gutter {
   @apply select-none text-right text-gray-400 bg-gray-50 border-r border-gray-200 flex-shrink-0;
-  width: 3.5rem;
+  width: var(--g-http-gutter-width, 2rem);
   padding-right: 0.5rem;
+  padding-left: 0.25rem;
   position: sticky;
   left: 0;
   z-index: 1;
+}
+
+.g-http-view__gutter-num {
+  display: block;
+  transition: opacity 0.1s;
+}
+
+.g-http-view__copy {
+  @apply inline-flex items-center justify-center rounded text-gray-400 hover:text-primary-600 hover:bg-gray-200 transition-opacity;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g-http-view__row:hover .g-http-view__gutter-num {
+  opacity: 0;
+}
+
+.g-http-view__row:hover .g-http-view__copy,
+.g-http-view__copy:focus-visible,
+.g-http-view__copy--done {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.g-http-view__copy:focus-visible {
+  @apply outline-none ring-1 ring-primary-400;
+}
+
+.g-http-view__copy--done {
+  @apply text-emerald-600;
+}
+
+.g-http-view--editing .g-http-view__copy {
+  display: none;
 }
 
 .g-http-view__line {

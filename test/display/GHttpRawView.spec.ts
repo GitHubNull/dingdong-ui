@@ -42,6 +42,32 @@ describe('GHttpRawView', () => {
     expect(rows[4].find('.g-http-view__gutter').text()).toBe('5')
   })
 
+  it('行号槽按位数输出紧凑宽度变量（2 位 2ch、4 位 4ch）', () => {
+    const small = mount(GHttpRawView, { global, props: { content: REQUEST } })
+    expect(small.get('[data-testid="g-http-raw-view"]').attributes('style')).toContain('--g-http-gutter-width: calc(2ch + 1rem)')
+    const big = mount(GHttpRawView, { global, props: { content: Array.from({ length: 1200 }, (_, i) => `line ${i}`).join('\n') } })
+    expect(big.get('[data-testid="g-http-raw-view"]').attributes('style')).toContain('--g-http-gutter-width: calc(4ch + 1rem)')
+  })
+
+  it('点击行号槽复制按钮复制当前行内容并显示完成态', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const w = mount(GHttpRawView, { global, props: { content: REQUEST } })
+    const secondRow = w.findAll('.g-http-view__row')[1]
+    await secondRow.get('[data-testid="copy-line"]').trigger('click')
+    expect(writeText).toHaveBeenCalledWith('Host: example.com')
+    await vi.waitFor(() => {
+      expect(secondRow.get('[data-testid="copy-line"]').classes()).toContain('g-http-view__copy--done')
+    })
+  })
+
+  it('编辑态下行号槽不渲染复制按钮，避免遮挡编辑器光标定位', () => {
+    const w = mount(GHttpRawView, { global, props: { content: REQUEST, editable: true } })
+    expect(w.find('.g-http-view__gutter').exists()).toBe(true)
+    expect(w.find('[data-testid="copy-line"]').exists()).toBe(false)
+    expect(w.get('[data-testid="g-http-editor"]').attributes('style')).toContain('padding-left: calc(2ch + 1.5rem)')
+  })
+
   it('showWhitespace 时行尾渲染换行符标记', () => {
     const w = mount(GHttpRawView, { global, props: { content: REQUEST, showWhitespace: true } })
     expect(w.findAll('.g-http-view__eol').length).toBe(5)

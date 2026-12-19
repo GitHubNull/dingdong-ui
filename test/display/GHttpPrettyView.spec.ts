@@ -74,6 +74,15 @@ describe('GHttpPrettyView', () => {
     expect(w.text()).toContain('plain text')
   })
 
+  it('复制美化视图当前行文本（含缩进）', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const w = mount(GHttpPrettyView, { global, props: { content: JSON_RESP, kind: 'response' } })
+    const row = w.findAll('.g-http-view__row').find(r => r.text().includes('"c": 2'))!
+    await row.get('[data-testid="copy-line"]').trigger('click')
+    expect(writeText).toHaveBeenCalledWith('    "c": 2')
+  })
+
   it('行号包含 head 偏移且折叠不改变行号', async () => {
     const w = mount(GHttpPrettyView, { global, props: { content: JSON_RESP, kind: 'response' } })
     const gutters = () => w.findAll('.g-http-view__gutter').map(g => g.text())
