@@ -1,0 +1,385 @@
+/* GHttpMessageViewer 容器样式：视图标签、面板骨架、标签头、工具条、搜索栏、弹窗（四视图样式见 GHttpView.styles.css） */
+
+/* ---- 视图标签行 ---- */
+.g-http-view-tabs {
+  @apply flex items-center border-b border-gray-200 bg-gray-50 flex-shrink-0 overflow-x-auto;
+}
+
+.g-http-view-tabs__item {
+  @apply px-3 py-1.5 text-sm text-gray-500 cursor-pointer border-b-2 border-transparent transition-colors flex items-center gap-1 whitespace-nowrap;
+}
+
+.g-http-view-tabs__item:hover {
+  @apply text-gray-700 bg-gray-100;
+}
+
+.g-http-view-tabs__item--active {
+  @apply text-primary-600 bg-white;
+  border-bottom-color: #3b82f6;
+}
+
+.g-http-view-tabs__auto-badge {
+  @apply text-xs text-primary-500 bg-primary-50 rounded px-1;
+  font-size: 10px;
+}
+
+/* ---- 面板骨架 ---- */
+.g-http-message-panel {
+  @apply flex flex-col h-full w-full overflow-hidden bg-white;
+}
+
+.g-http-message-panel__viewbar {
+  @apply flex items-center flex-shrink-0 border-b border-gray-200 bg-gray-50;
+}
+
+.g-http-message-panel__viewbar .g-http-view-tabs {
+  @apply border-b-0 flex-1 min-w-0;
+}
+
+.g-http-message-panel__actions {
+  @apply flex items-center gap-1 px-2 flex-shrink-0;
+}
+
+.g-http-message-panel__content {
+  @apply flex-1 min-h-0 relative flex flex-col overflow-hidden;
+}
+
+/* GRadialMenu 触发器默认 inline-block，会打断面板 flex 链导致内容区不撑满；自有包裹层 + :deep 覆盖 */
+.g-http-message-panel__radial-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+}
+
+.g-http-message-panel__radial-wrap :deep(.g-radial-menu) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+}
+
+.g-http-message-panel__empty {
+  @apply flex-1 flex flex-col items-center justify-center h-full;
+}
+
+.g-http-message-panel__empty-text {
+  @apply text-center;
+}
+
+.g-http-message-panel__empty-title {
+  @apply text-sm text-gray-500;
+}
+
+.g-http-message-panel__empty-hint {
+  @apply text-xs text-gray-400 mt-1;
+}
+
+.g-http-message-panel__searchbar {
+  @apply flex-shrink-0;
+}
+
+/* ---- 容器 ---- */
+.g-http-message-viewer {
+  @apply flex flex-col h-full w-full overflow-hidden bg-white outline-none;
+}
+
+.g-http-message-viewer__body {
+  @apply flex-1 min-h-0 overflow-hidden;
+}
+
+.g-http-message-viewer__layoutbar {
+  @apply flex items-center justify-end px-2 py-0.5 border-b border-gray-200 bg-gray-50 flex-shrink-0;
+}
+
+/* ---- 请求/响应标签头 ---- */
+.g-http-tab-header {
+  @apply flex items-center border-b border-gray-200 bg-gray-50 flex-shrink-0 select-none;
+}
+
+.g-http-tab-header__tab {
+  @apply flex items-center gap-1.5 px-3 py-1.5 text-sm text-gray-600 cursor-pointer border-b-2 border-transparent transition-colors whitespace-nowrap;
+}
+
+.g-http-tab-header__tab:hover {
+  @apply text-gray-800 bg-gray-100;
+}
+
+.g-http-tab-header__tab--active {
+  @apply text-primary-600 bg-white;
+  border-bottom-color: #3b82f6;
+}
+
+.g-http-tab-header__tab--dragging {
+  @apply opacity-60;
+}
+
+.g-http-tab-header__icon {
+  @apply text-gray-400 flex-shrink-0;
+}
+
+.g-http-tab-header__tab--active .g-http-tab-header__icon {
+  @apply text-primary-500;
+}
+
+.g-http-tab-header__badge {
+  @apply text-xs text-gray-500 bg-gray-100 rounded px-1.5 py-0.5 font-mono;
+}
+
+.g-http-tab-header__protocol {
+  @apply text-xs text-gray-400 font-mono;
+}
+
+.g-http-tab-header__status {
+  @apply flex items-center gap-2 ml-3 min-w-0 overflow-hidden;
+}
+
+.g-http-tab-header__status-sep {
+  @apply text-gray-300 select-none;
+}
+
+.g-http-tab-header__status-text {
+  @apply text-sm text-gray-400 truncate;
+}
+
+.g-http-tab-header__trailing {
+  @apply ml-auto flex items-center gap-1 px-2;
+}
+
+/* ---- 面板工具条 ---- */
+.g-http-toolbar {
+  @apply flex items-center gap-0.5;
+}
+
+.g-http-toolbar__btn {
+  @apply inline-flex items-center justify-center w-7 h-7 rounded text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors;
+}
+
+.g-http-toolbar__menu {
+  @apply py-1 min-w-[180px];
+}
+
+.g-http-toolbar__menu-title {
+  @apply px-3 py-1 text-xs text-gray-400;
+}
+
+.g-http-toolbar__menu-item {
+  @apply flex items-center gap-2 w-full px-3 py-1.5 text-sm text-gray-700 text-left hover:bg-gray-100 transition-colors cursor-pointer;
+}
+
+.g-http-toolbar__menu-item--active {
+  @apply text-primary-600 bg-primary-50;
+}
+
+.g-http-toolbar__menu-item--check input[type="checkbox"] {
+  @apply w-3.5 h-3.5 accent-blue-500;
+}
+
+.g-http-toolbar__check {
+  @apply ml-auto text-primary-500;
+}
+
+/* ---- 搜索栏（伸缩） ---- */
+.g-http-search-bar {
+  @apply border-t border-gray-200 bg-gray-50 flex-shrink-0;
+}
+
+/* 折叠态热区 17px：1px 上边框 + 12px 视觉条 + 4px 底部余量，余量也在 hover/点击感应范围内 */
+.g-http-search-bar--collapsed {
+  height: 17px;
+}
+
+.g-http-search-bar__strip {
+  @apply w-full flex items-center justify-center gap-1.5 cursor-pointer select-none text-gray-400 transition-colors;
+  height: 12px;
+  margin-bottom: 4px;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.g-http-search-bar__grip {
+  @apply bg-gray-300 rounded-full transition-all;
+  width: 16px;
+  height: 2px;
+}
+
+.g-http-search-bar__strip-icon {
+  @apply flex-shrink-0;
+}
+
+.g-http-search-bar__strip:hover,
+.g-http-search-bar__strip:focus-visible {
+  @apply text-primary-600 bg-primary-50 outline-none;
+}
+
+.g-http-search-bar__strip:hover .g-http-search-bar__grip,
+.g-http-search-bar__strip:focus-visible .g-http-search-bar__grip {
+  @apply bg-primary-400;
+  width: 24px;
+}
+
+.g-http-search-bar__body {
+  @apply flex items-center gap-1.5 px-2 py-1;
+}
+
+.g-http-search-bar__input {
+  @apply flex-1 min-w-0;
+}
+
+.g-http-search-bar__settings {
+  @apply flex-shrink-0;
+}
+
+.g-http-search-bar__inputwrap {
+  @apply relative flex items-center flex-1 min-w-0 border border-gray-300 rounded bg-white;
+}
+
+.g-http-search-bar__icon {
+  @apply text-gray-400 flex-shrink-0;
+  margin-left: 0.5rem;
+}
+
+.g-http-search-bar__inputwrap .g-http-search-bar__input {
+  @apply w-full px-2 py-1 text-sm outline-none bg-transparent border-0;
+}
+
+.g-http-search-bar__clear {
+  @apply inline-flex items-center justify-center w-5 h-5 mr-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 flex-shrink-0;
+}
+
+.g-http-search-bar__count {
+  @apply text-xs text-gray-500 whitespace-nowrap px-1;
+  min-width: 3.5rem;
+  text-align: center;
+}
+
+.g-http-search-bar__autoscroll {
+  @apply flex items-center gap-1 text-xs text-gray-500 whitespace-nowrap cursor-pointer;
+}
+
+.g-http-search-bar__autoscroll input[type="checkbox"] {
+  @apply w-3.5 h-3.5 accent-blue-500;
+}
+
+.g-http-search-bar__pin--active {
+  @apply text-primary-600 bg-primary-50;
+}
+
+/* ---- 编解码结果弹窗 ---- */
+.g-http-codec-modal {
+  @apply flex flex-col gap-2 min-h-0;
+}
+
+.g-http-codec-modal__meta {
+  @apply flex items-center gap-2;
+}
+
+.g-http-codec-modal__kind {
+  @apply text-xs text-gray-500 bg-gray-100 rounded px-2 py-0.5;
+}
+
+.g-http-codec-modal__toggles {
+  @apply flex items-center gap-4;
+}
+
+.g-http-codec-modal__toggle {
+  @apply flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer;
+}
+
+.g-http-codec-modal__toggle input[type="checkbox"] {
+  @apply w-3.5 h-3.5 accent-blue-500;
+}
+
+.g-http-codec-modal__content {
+  @apply border border-gray-200 rounded bg-gray-50 p-2 overflow-auto font-mono text-sm;
+  max-height: 50vh;
+  min-height: 8rem;
+  white-space: pre;
+}
+
+.g-http-codec-modal__content--wrap {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.g-http-codec-modal__pre {
+  @apply m-0;
+}
+
+.g-http-codec-modal__line {
+  min-height: 1.25rem;
+}
+
+.g-http-codec-modal__error {
+  @apply text-xs text-red-600;
+}
+
+/* ---- 路径筛选弹窗 ---- */
+.g-http-path-modal {
+  @apply flex flex-col gap-2 min-h-0;
+}
+
+.g-http-path-modal__label {
+  @apply text-xs text-gray-500;
+}
+
+.g-http-path-modal__input {
+  @apply w-full px-2 py-1.5 border border-gray-300 rounded font-mono text-sm outline-none focus:border-primary-500;
+}
+
+.g-http-path-modal__input--error {
+  @apply border-red-400;
+}
+
+.g-http-path-modal__error {
+  @apply text-xs text-red-600;
+}
+
+.g-http-path-modal__result {
+  @apply border border-gray-200 rounded bg-gray-50 p-2 overflow-auto font-mono text-sm;
+  max-height: 50vh;
+  min-height: 8rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.g-http-path-modal__empty {
+  @apply text-xs text-gray-400;
+}
+
+.g-http-path-modal__pre {
+  @apply m-0;
+}
+
+/* ---- 分栏模式面板头（对齐参照：类型 + 协议 + 状态 + 工具条） ---- */
+.g-http-message-panel__header {
+  @apply flex items-center gap-1.5 px-3 py-1.5 border-b border-gray-200 bg-gray-50 flex-shrink-0 text-sm text-gray-600;
+}
+
+.g-http-message-panel__header-icon {
+  @apply text-gray-400 flex-shrink-0;
+}
+
+.g-http-message-panel__header-label {
+  @apply font-medium;
+}
+
+.g-http-message-panel__header-protocol {
+  @apply text-xs text-gray-400 font-mono;
+}
+
+.g-http-message-panel__header-actions {
+  @apply ml-auto flex items-center gap-1;
+}
+
+/* ---- 菜单图标 ---- */
+.g-http-toolbar__menu-icon {
+  @apply text-gray-400 flex-shrink-0;
+}
+
+/* ---- 搜索栏按钮带边框（对齐参照） ---- */
+.g-http-search-bar__body .g-http-toolbar__btn {
+  @apply border border-gray-300 bg-white rounded-md;
+  width: 26px;
+  height: 26px;
+}

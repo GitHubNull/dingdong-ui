@@ -248,6 +248,99 @@
     },
     "list": {
       "filterMessage": "{count} matching results"
+    },
+    "httpViewer": {
+      "request": "Request",
+      "response": "Response",
+      "noRequestSelected": "No request selected",
+      "emptyRequest": "No request data",
+      "emptyRequestHint": "Select a request in the request list on the left to view the full message",
+      "emptyResponse": "No response data",
+      "emptyResponseHint": "This request has no response data yet",
+      "views": {
+        "raw": "Raw",
+        "pretty": "Pretty",
+        "hex": "Hex",
+        "render": "Render",
+        "auto": "Auto"
+      },
+      "layout": {
+        "switch": "Switch layout",
+        "tabs": "Tabs",
+        "horizontal": "Side by side",
+        "vertical": "Stacked"
+      },
+      "toolbar": {
+        "sendTo": "Send to",
+        "view": "View",
+        "export": "Export",
+        "sendToDecoder": "Send to Decoder",
+        "sendToComparerLeft": "Send to Comparer (left)",
+        "sendToComparerRight": "Send to Comparer (right)",
+        "exportVisiblePng": "Save visible area as PNG",
+        "exportCopyVisible": "Copy visible screenshot",
+        "exportFullPng": "Save full message as PNG",
+        "exportCopyFull": "Copy full message screenshot",
+        "exportCopy": "Copy",
+        "exportDownload": "Download",
+        "viewWhitespace": "Show/hide line breaks",
+        "viewWordWrap": "Soft wrap",
+        "viewLineNumbers": "Show/hide line numbers",
+        "viewFontSettings": "Font settings",
+        "moveTabLeft": "Move tab left",
+        "moveTabRight": "Move tab right"
+      },
+      "search": {
+        "placeholder": "Search content...",
+        "autoScroll": "Auto scroll to match",
+        "prev": "Previous match",
+        "next": "Next match",
+        "pin": "Pin search bar",
+        "unpin": "Unpin search bar",
+        "expand": "Expand search bar",
+        "collapse": "Collapse search bar",
+        "matchCount": "{current} / {total}",
+        "noMatch": "No matches"
+      },
+      "codec": {
+        "menu": "Encode/Decode",
+        "encode": "Encode",
+        "decode": "Decode",
+        "base64": "Base64",
+        "url": "URL",
+        "htmlEntity": "HTML entities",
+        "unicode": "Unicode",
+        "hex": "Hex",
+        "resultTitle": "Codec result",
+        "copy": "Copy",
+        "copied": "Copied",
+        "noSelection": "No text selected",
+        "failed": "Codec failed"
+      },
+      "pathFilter": {
+        "jsonPath": "JSONPath filter",
+        "xpath": "XPath filter",
+        "title": "Path filter",
+        "expression": "Filter expression",
+        "noMatch": "No matching results",
+        "invalid": "Invalid expression: {error}",
+        "copy": "Copy result"
+      },
+      "pretty": {
+        "expandAll": "Expand all",
+        "collapseAll": "Collapse all",
+        "parseFailed": "Formatting failed, fell back to raw view"
+      },
+      "edit": {
+        "readonly": "Read only",
+        "wrapDisabledHint": "Soft wrap is disabled while editing"
+      },
+      "virtual": {
+        "wrapDisabledLarge": "Message too large; soft wrap disabled to keep scrolling smooth"
+      },
+      "render": {
+        "notHtml": "Content is not HTML and cannot be rendered"
+      }
     }
   }
 }

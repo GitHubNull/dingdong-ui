@@ -25,6 +25,7 @@ import fieldset from './fieldset'
 import validation from './validation'
 import searchInput from './search-input'
 import codeEditor from './code-editor'
+import httpMessageViewer from './http-message-viewer'
 import columnConfigEditor from './column-config-editor'
 import card from './card'
 import panel from './panel'
@@ -79,6 +80,7 @@ const entries: ShowcaseEntry[] = [
   validation,
   searchInput,
   codeEditor,
+  httpMessageViewer,
   columnConfigEditor,
   paginator,
   speeddial,

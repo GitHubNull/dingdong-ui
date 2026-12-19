@@ -150,3 +150,16 @@ export type {
 // ✅ 列表和树形展示
 // ✅ 空状态和占位符
 // ✅ 描述性信息展示
+// HTTP 报文查看器（容器 / 面板 / 四视图 / 视图标签）
+export { default as GHttpRawView } from './GHttpRawView.vue'
+export { default as GHttpPrettyView } from './GHttpPrettyView.vue'
+export { default as GHttpHexView } from './GHttpHexView.vue'
+export { default as GHttpRenderView } from './GHttpRenderView.vue'
+export { default as GHttpMessageViewTabs } from './GHttpMessageViewTabs.vue'
+export { default as GHttpMessagePanel } from './GHttpMessagePanel.vue'
+export { default as GHttpMessageViewer } from './GHttpMessageViewer.vue'
+export { default as GHttpMessageTabHeader } from './GHttpMessageTabHeader.vue'
+export { default as GHttpMessageToolbar } from './GHttpMessageToolbar.vue'
+export { default as GHttpMessageSearchBar } from './GHttpMessageSearchBar.vue'
+export { default as GHttpCodecResultModal } from './GHttpCodecResultModal.vue'
+export { default as GHttpPathFilterModal } from './GHttpPathFilterModal.vue'

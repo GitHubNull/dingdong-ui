@@ -248,6 +248,99 @@
     },
     "list": {
       "filterMessage": "{count} 条匹配结果"
+    },
+    "httpViewer": {
+      "request": "请求",
+      "response": "响应",
+      "noRequestSelected": "未选择请求",
+      "emptyRequest": "暂无请求数据",
+      "emptyRequestHint": "在左侧请求列表中选择一条请求查看完整报文",
+      "emptyResponse": "暂无响应数据",
+      "emptyResponseHint": "该请求暂时没有响应数据",
+      "views": {
+        "raw": "原始",
+        "pretty": "美化",
+        "hex": "十六进制",
+        "render": "渲染",
+        "auto": "自动"
+      },
+      "layout": {
+        "switch": "布局切换",
+        "tabs": "标签页",
+        "horizontal": "左右布局",
+        "vertical": "上下布局"
+      },
+      "toolbar": {
+        "sendTo": "发送到",
+        "view": "视图",
+        "export": "导出",
+        "sendToDecoder": "发送到编解码器",
+        "sendToComparerLeft": "发送到比较（左侧）",
+        "sendToComparerRight": "发送到比较（右侧）",
+        "exportVisiblePng": "可视区另存 PNG",
+        "exportCopyVisible": "复制可视区截图",
+        "exportFullPng": "完整报文另存 PNG",
+        "exportCopyFull": "复制完整报文截图",
+        "exportCopy": "复制",
+        "exportDownload": "下载",
+        "viewWhitespace": "显示/隐藏换行符",
+        "viewWordWrap": "软换行",
+        "viewLineNumbers": "显示/隐藏行号",
+        "viewFontSettings": "字体设置",
+        "moveTabLeft": "左移标签",
+        "moveTabRight": "右移标签"
+      },
+      "search": {
+        "placeholder": "搜索内容...",
+        "autoScroll": "自动滚动到匹配位置",
+        "prev": "上一个匹配",
+        "next": "下一个匹配",
+        "pin": "固定搜索栏",
+        "unpin": "取消固定",
+        "expand": "展开搜索栏",
+        "collapse": "收起搜索栏",
+        "matchCount": "{current} / {total}",
+        "noMatch": "无匹配"
+      },
+      "codec": {
+        "menu": "编解码",
+        "encode": "编码",
+        "decode": "解码",
+        "base64": "Base64",
+        "url": "URL",
+        "htmlEntity": "HTML 实体",
+        "unicode": "Unicode",
+        "hex": "Hex",
+        "resultTitle": "编解码结果",
+        "copy": "复制",
+        "copied": "已复制",
+        "noSelection": "未选中文本",
+        "failed": "编解码失败"
+      },
+      "pathFilter": {
+        "jsonPath": "JSONPath 筛选",
+        "xpath": "XPath 筛选",
+        "title": "路径筛选",
+        "expression": "筛选表达式",
+        "noMatch": "无匹配结果",
+        "invalid": "表达式错误：{error}",
+        "copy": "复制结果"
+      },
+      "pretty": {
+        "expandAll": "全部展开",
+        "collapseAll": "全部折叠",
+        "parseFailed": "格式化失败，已回退到原始显示"
+      },
+      "edit": {
+        "readonly": "只读",
+        "wrapDisabledHint": "编辑模式下软换行已关闭"
+      },
+      "virtual": {
+        "wrapDisabledLarge": "报文过大，软换行已停用以保持滚动性能"
+      },
+      "render": {
+        "notHtml": "当前内容不是 HTML，无法渲染"
+      }
     }
   }
 }
