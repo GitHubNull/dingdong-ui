@@ -2,6 +2,24 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.7.0] - 2026-12-19
+
+### Added
+
+- 新增 HTTP 报文查看器 `GHttpMessageViewer` 复合组件族（含 `GHttpMessagePanel`、`GHttpRawView`、`GHttpPrettyView`、`GHttpHexView`、`GHttpRenderView`、`GHttpMessageViewTabs`、`GHttpMessageToolbar`、`GHttpMessageTabHeader`、`GHttpMessageSearchBar`、`GHttpCodecResultModal`、`GHttpPathFilterModal`）：
+  - HTTP/JSON/XML/HTML/二进制内容嗅探与自动视图匹配；语法高亮、JSON/XML 节点折叠与全展全收、十六进制三列视图、`sandbox=""` iframe 渲染视图。
+  - 标签页 / 左右 / 上下布局切换、分栏拖拽占比（`v-model:split`）、标签拖拽或键盘换位（`v-model:tabOrder`）、单面板模式（`panels="request|response"`）。
+  - 原始视图报文编辑与 Ctrl+Z / Ctrl+Y 撤销重做（`maxUndoSteps`，默认 5 步，含 IME 守护）。
+  - 底部可伸缩搜索栏（点击/悬停展开、图钉固定、`shortcut` 快捷聚焦、`searchDefaults` 默认项、正则/大小写/全词/自动滚动与匹配定位）。
+  - 右键环形菜单编解码（Base64 / URL / HTML 实体 / Unicode / Hex 双向）与美化视图 JSONPath / XPath 子集筛选预览。
+  - 工具条「发送到」与导出事件（复制/下载内置浏览器兜底，`exportDownload` 可关）。
+  - `wheelZoom`（默认 `true`）：Ctrl+滚轮在 12/13/14/16/18px 档位间缩放悬停面板字号，与工具条字号菜单同步。
+- 组件展示站新增 `GHttpMessageViewer` 演示页（7 节）。
+
+### Changed
+
+- 报文查看器搜索栏收起态热区由 6px 空白细条扩至 17px（1px 边框 + 12px 提示条 + 4px 底部余量），常态显示「展开搜索栏」图标文字与抓手，悬停高亮预热后展开。
+
 ## [0.6.0] - 2026-12-04
 
 ### Added

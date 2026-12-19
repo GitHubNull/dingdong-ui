@@ -4,7 +4,7 @@
 
 > 本仓库是 [GitHubNull/dingdong](https://github.com/GitHubNull/dingdong) 的共享 UI 依赖，只提供通用界面能力，不包含抓包、拦截或攻击功能，也不得反向依赖主项目代码。边界与防漂移规则见 [愿景与边界](doc/项目定位/愿景与边界.md) 与 [与主项目的关系](doc/项目定位/与主项目的关系.md)。
 
-- 组件源：`basic/`（按钮、输入、下拉、开关等）、`form/`（表单、搜索、验证、列配置、标签输入）、`display/`（表格、面板、卡片、空态、虚拟列表，以及 PrimeVue 复刻批次：GDataTable、GTreeTable、GTree、GPickList、GOrderList、GOrganizationChart、GDataView、GVirtualScroller、GTimeline 等）、`feedback/`（弹窗、Toast、加载、提示、环形右键菜单、快捷操作 GSpeedDial）、`navigation/`（标签页、分页 GPagination/GPaginator、面包屑、抽屉）、`layout/`（Stack、Grid、PageLayout、ViewStack、Spacer 与 Splitter）、`icon/`（DdIcon 体系，含线性与实心 SVG）。
+- 组件源：`basic/`（按钮、输入、下拉、开关等）、`form/`（表单、搜索、验证、列配置、标签输入）、`display/`（表格、面板、卡片、空态、虚拟列表、HTTP 报文查看器 GHttpMessageViewer，以及 PrimeVue 复刻批次：GDataTable、GTreeTable、GTree、GPickList、GOrderList、GOrganizationChart、GDataView、GVirtualScroller、GTimeline 等）、`feedback/`（弹窗、Toast、加载、提示、环形右键菜单、快捷操作 GSpeedDial）、`navigation/`（标签页、分页 GPagination/GPaginator、面包屑、抽屉）、`layout/`（Stack、Grid、PageLayout、ViewStack、Spacer 与 Splitter）、`icon/`（DdIcon 体系，含线性与实心 SVG）。
 - 依赖：`vue`、`vue-i18n`、`@remixicon/vue`（peerDependencies）。
 - 本包以**源码**形式发布，由消费方 Vite/`@vitejs/plugin-vue` 编译 `.vue`，因此使用方需要 Vue 3 + Vite 环境，并需自备 TypeScript（源文件包含 TS 类型）。
 
@@ -176,6 +176,13 @@ optimizeDeps: { exclude: ['dingdong-ui'] }
 
 参考页：[数据表格](doc/参考/数据表格.md)、[树与列表](doc/参考/树与列表.md)、[反馈](doc/参考/反馈.md)、[表单](doc/参考/表单.md)、[导航](doc/参考/导航.md)。
 
+## HTTP 报文查看器
+
+> 随 `0.7.0` 发布到 npm。API 与限制见 [展示参考](doc/参考/展示.md#ghttpmessageviewer)。
+
+- `GHttpMessageViewer`：请求/响应报文成对或单面板查看，自动嗅探匹配原始/美化/十六进制/渲染视图；支持语法高亮、JSON/XML 折叠、布局切换与分栏拖拽、原始视图编辑与撤销（Ctrl+Z/Y）、伸缩搜索栏（Ctrl+F）、右键环形编解码与 JSONPath/XPath 筛选。
+- 字号支持工具条 5 档选择与 Ctrl+滚轮缩放（`wheelZoom` 默认开启，可关闭）。
+
 ## 词条（i18n）
 
 组件使用 `ui.*` / `common.*` 词条。默认词条随包提供：
@@ -217,7 +224,7 @@ pnpm pack
 推送 `v*` tag 触发 CI，通过 npm Trusted Publishing（OIDC）直接发布，无需 `NPM_TOKEN`：
 
 ```bash
-git tag v0.6.0
+git tag v0.7.0
 git push origin main --tags
 ```
 
