@@ -1,6 +1,6 @@
 {
   "name": "dingdong-ui",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "type": "module",
   "description": "Dingdong shared Vue 3 + Tailwind UI component library",
   "license": "MIT",
@@ -30,6 +30,9 @@
     "type-check": "vue-tsc --noEmit",
     "test": "vitest run",
     "pack": "pnpm pack"
+  },
+  "dependencies": {
+    "dingdong-icons": "^0.1.0"
   },
   "peerDependencies": {
     "@remixicon/vue": "^4.6.0",

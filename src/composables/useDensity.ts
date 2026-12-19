@@ -1,8 +1,9 @@
-import { computed, inject, provide, type ComputedRef, type InjectionKey } from 'vue'
+import { computed, inject, provide, type ComputedRef } from 'vue'
+import { DENSITY_KEY } from 'dingdong-icons'
 import type { ContainerDensity, ControlDensity, DensityKind } from '../components/ui/types/density'
 import { CONTROL_TO_CONTAINER, densityLevelOf, densityTokensOf, densityVariables } from '../components/ui/densityTokens'
 
-export const DENSITY_KEY: InjectionKey<ComputedRef<ControlDensity | undefined>> = Symbol('g-density')
+export { DENSITY_KEY }
 
 export function useDensity<K extends DensityKind>(value: () => unknown, kind: K, namespace: string) {
   const inherited = inject(DENSITY_KEY, computed<ControlDensity | undefined>(() => undefined))

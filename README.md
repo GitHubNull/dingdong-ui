@@ -4,8 +4,8 @@
 
 > 本仓库是 [GitHubNull/dingdong](https://github.com/GitHubNull/dingdong) 的共享 UI 依赖，只提供通用界面能力，不包含抓包、拦截或攻击功能，也不得反向依赖主项目代码。边界与防漂移规则见 [愿景与边界](doc/项目定位/愿景与边界.md) 与 [与主项目的关系](doc/项目定位/与主项目的关系.md)。
 
-- 组件源：`basic/`（按钮、输入、下拉、开关等）、`form/`（表单、搜索、验证、列配置、标签输入）、`display/`（表格、面板、卡片、空态、虚拟列表、HTTP 报文查看器 GHttpMessageViewer，以及 PrimeVue 复刻批次：GDataTable、GTreeTable、GTree、GPickList、GOrderList、GOrganizationChart、GDataView、GVirtualScroller、GTimeline 等）、`feedback/`（弹窗、Toast、加载、提示、环形右键菜单、快捷操作 GSpeedDial）、`navigation/`（标签页、分页 GPagination/GPaginator、面包屑、抽屉）、`layout/`（Stack、Grid、PageLayout、ViewStack、Spacer 与 Splitter）、`icon/`（DdIcon 体系，含线性与实心 SVG）。
-- 依赖：`vue`、`vue-i18n`、`@remixicon/vue`（peerDependencies）。
+- 组件源：`basic/`（按钮、输入、下拉、开关等）、`form/`（表单、搜索、验证、列配置、标签输入）、`display/`（表格、面板、卡片、空态、虚拟列表、HTTP 报文查看器 GHttpMessageViewer，以及 PrimeVue 复刻批次：GDataTable、GTreeTable、GTree、GPickList、GOrderList、GOrganizationChart、GDataView、GVirtualScroller、GTimeline 等）、`feedback/`（弹窗、Toast、加载、提示、环形右键菜单、快捷操作 GSpeedDial）、`navigation/`（标签页、分页 GPagination/GPaginator、面包屑、抽屉）、`layout/`（Stack、Grid、PageLayout、ViewStack、Spacer 与 Splitter）、`icon/`（兼容转发独立图标包 `dingdong-icons`）。
+- 依赖：`dingdong-icons`（dependencies，自动安装）；`vue`、`vue-i18n`、`@remixicon/vue`（peerDependencies）。
 - 本包以**源码**形式发布，由消费方 Vite/`@vitejs/plugin-vue` 编译 `.vue`，因此使用方需要 Vue 3 + Vite 环境，并需自备 TypeScript（源文件包含 TS 类型）。
 
 ## 安装
@@ -198,7 +198,11 @@ const i18n = createI18n({ legacy: false, locale: 'zh-CN', fallbackLocale: 'en-US
 
 ## 图标
 
-`DdIcon` 的 SVG 源随包提供（`src/assets/icons/dd-*.svg` 与 `solid/`）。图标注册表使用 Vite `import.meta.glob`；消费方需确保本包不被预打包（`optimizeDeps.exclude`）。
+图标体系（`DdIcon` 66 个线性/实心图标、`resolveFasIcon`、`feedbackIconMap`、RemixIcon 转出口）已独立为 [`dingdong-icons`](https://github.com/GitHubNull/dingdong-icons) 包，随 `dingdong-ui` 自动安装。
+
+- 新代码推荐：`import { DdIcon, DD_ICON_NAMES, resolveFasIcon } from 'dingdong-icons'`。
+- 兼容路径：`dingdong-ui/components/icon/index.ts` 与 `DdIcon.vue` 等原路径保留等价转发（仍不在 `dingdong-ui` 根 barrel）。
+- `dingdong-icons` 的 SVG 已在发布前编译为纯 TS 字符串表，无需 `optimizeDeps.exclude`；`dingdong-ui` 自身仍以源码发布，需保持 `optimizeDeps.exclude: ['dingdong-ui']`。
 
 ## 文档
 
@@ -224,7 +228,7 @@ pnpm pack
 推送 `v*` tag 触发 CI，通过 npm Trusted Publishing（OIDC）直接发布，无需 `NPM_TOKEN`：
 
 ```bash
-git tag v0.7.1
+git tag v0.8.0
 git push origin main --tags
 ```
 
@@ -233,8 +237,7 @@ git push origin main --tags
 ## 目录
 
 ```
-src/components/ui/        组件分包与 types
-src/assets/icons/         DdIcon SVG（线性 + 实心）
+src/components/ui/        组件分包与 types（icon/ 转发 dingdong-icons）
 src/assets/styles/        Tailwind 组件层样式
 src/composables/          useVirtualRows
 src/i18n/messages/        默认词条（zh-CN / en-US 的 ui、common）

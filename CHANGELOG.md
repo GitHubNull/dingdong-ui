@@ -2,6 +2,20 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.8.0] - 2026-12-19
+
+### Changed
+
+- 图标体系抽离为独立包 [`dingdong-icons`](https://github.com/GitHubNull/dingdong-icons)（`^0.1.0`，随本包 dependencies 自动安装）：`DdIcon`（66 组线性/实心图标）、`ddIconComponent`、`resolveFasIcon`、`feedbackIconMap` 与 `DENSITY_KEY` 统一迁入；`dingdong-ui/components/icon/*`、`DdIcon.vue` 与 `src/utils/fasIconMap.ts` 保留兼容转发，既有导入路径无需改动。
+- `dingdong-icons` 在发布前将 SVG 编译为纯 TS 字符串表，不再依赖 Vite `import.meta.glob` / `?raw`，消费方无需为其配置 `optimizeDeps.exclude`。
+- 跨包紧凑度上下文改用全局 `Symbol.for('dingdong.density')`，修复预打包与源码模块并存时 `DdIcon` 无法继承外层 `density` 的问题。
+- `DdIcon` 点缀色改为 `var(--dd-icon-accent, #f59e0b)`，默认观感不变，支持通过 CSS 变量覆盖。
+
+### Fixed
+
+- 补入 `dd-authz`、`dd-environment`、`dd-pipeline` 三个图标并同步新版 `dd-session` 图形，图标总数由 63 个增至 66 个。
+- 补齐 `fas fa-pen` 与 `fas fa-paste` 到 Remix Icon 的映射（`RiPencilLine` / `RiClipboardLine`），消除相关字符串图标渲染空白。
+
 ## [0.7.1] - 2026-12-19
 
 ### Added
