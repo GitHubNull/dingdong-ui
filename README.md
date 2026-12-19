@@ -224,7 +224,7 @@ pnpm pack
 推送 `v*` tag 触发 CI，通过 npm Trusted Publishing（OIDC）直接发布，无需 `NPM_TOKEN`：
 
 ```bash
-git tag v0.7.0
+git tag v0.7.1
 git push origin main --tags
 ```
 

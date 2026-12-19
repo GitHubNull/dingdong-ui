@@ -2,6 +2,16 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.7.1] - 2026-12-19
+
+### Added
+
+- `GHttpMessageViewer` 原始/美化视图支持悬停行号槽显示复制按钮，点击复制当前行展示文本（含缩进）并显示完成反馈（编辑态下不显示，避免遮挡光标定位）。
+
+### Changed
+
+- `GHttpMessageViewer` 行号槽由固定 56px 改为按行号位数自适应紧凑宽度（`calc(Nch + 1rem)`，常规报文约 29px），填充槽与编辑态左内边距同步对齐。
+
 ## [0.7.0] - 2026-12-19
 
 ### Added
