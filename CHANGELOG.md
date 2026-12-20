@@ -2,6 +2,12 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.9.1] - 2026-12-20
+
+### Fixed
+
+- 修正 `ddCompatIcons` 配色：迁移自 RemixIcon 的混合图标改用 `ddIconComponent(name, { defaultSize: 24 })` 保留品牌琥珀点缀；16 个纯点缀图标（check/close/plus/minus/expand/collapse/fullscreen 与箭头系列）与成功/警告/错误等语义状态图标继续使用 `ddMonoIconComponent` 单色跟随 `currentColor`。
+
 ## [0.9.0] - 2026-12-20
 
 ### Changed

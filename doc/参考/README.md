@@ -2,7 +2,7 @@
 
 本目录是组件公共 API 的**唯一事实源**：props、默认值、emits、slots、类型与已登记的限制以这里为准。教程与 README 只给结论和链接，不重复完整表格。
 
-> 最后核对：2026-12-20（`dingdong-ui@0.9.0`，依赖 `dingdong-icons ^0.5.0` 并完成 RemixIcon → `dd-*` 单色兼容组件全量迁移）。
+> 最后核对：2026-12-20（`dingdong-ui@0.9.1`，依赖 `dingdong-icons ^0.5.0` 并完成 RemixIcon → `dd-*` 单色兼容组件全量迁移）。
 
 ## 通用约定
 
@@ -13,7 +13,7 @@
 - **i18n**：使用文案的组件要求项目已安装并 provide `vue-i18n`；词条来自 `dingdong-ui/i18n`。
 - **类型**：公共类型从 `dingdong-ui/components/<分包>/index.ts` 或 `dingdong-ui` 根 barrel 导入；类型与组件实际 props 有差异时，以组件源码为准。
 - **可访问性**：组件只提供基础语义；业务侧需补充 `aria-label`、焦点管理与键盘路径。
-- **版本**：`0.9.0` 是当前 npm 版本（图标体系独立为 `dingdong-icons` 并保留兼容转发；组件与展示站图标迁移为 `dd-*` 单色兼容组件；含 PrimeVue 复刻组件、全库紧凑度 density、缺陷修复与 `GHttpMessageViewer` 报文查看器批次）。
+- **版本**：`0.9.1` 是当前 npm 版本（图标体系独立为 `dingdong-icons` 并保留兼容转发；组件与展示站图标迁移为 `dd-*` 单色兼容组件；含 PrimeVue 复刻组件、全库紧凑度 density、缺陷修复与 `GHttpMessageViewer` 报文查看器批次）。
 
 ## 紧凑度（density）契约
 

@@ -52,7 +52,7 @@ pnpm test
 pnpm pack --pack-destination tmp
 ```
 
-基线（2026-12-20，`0.9.0` 依赖 `dingdong-icons ^0.5.0` 并完成组件/测试/展示站 RemixIcon → `dd-*` 单色兼容组件全量迁移）：`type-check` 零错误；111 个 spec 文件（位于 `test/`）、912 个用例全绿；pack 成功且产物零 showcase/doc/test 泄漏；`pnpm-lock.yaml` 因 `dingdong-icons` 升级至 `0.5.0` 更新；`showcase`（Vite，12 个复刻组件页 + 「紧凑度」专题 + GHttpMessageViewer 共 254 节演示）构建通过（仅无等价 `dd-*` 的示例图标保留 RemixIcon，见 `dingdong-icons/docs/icon-gap-list.md`）。happy-dom 不计算真实布局，响应式结论必须用真实浏览器验收（Chrome DevTools MCP 隔离实例；375px 用 viewport emulate）。
+基线（2026-12-20，`0.9.1` 依赖 `dingdong-icons ^0.5.0` 并完成组件/测试/展示站 RemixIcon → `dd-*` 单色兼容组件全量迁移）：`type-check` 零错误；111 个 spec 文件（位于 `test/`）、912 个用例全绿；pack 成功且产物零 showcase/doc/test 泄漏；`pnpm-lock.yaml` 因 `dingdong-icons` 升级至 `0.5.0` 更新；`showcase`（Vite，12 个复刻组件页 + 「紧凑度」专题 + GHttpMessageViewer 共 254 节演示）构建通过（仅无等价 `dd-*` 的示例图标保留 RemixIcon，见 `dingdong-icons/docs/icon-gap-list.md`）。happy-dom 不计算真实布局，响应式结论必须用真实浏览器验收（Chrome DevTools MCP 隔离实例；375px 用 viewport emulate）。
 
 ## 完成定义
 
