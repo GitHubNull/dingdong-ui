@@ -39,12 +39,12 @@
         @node-select="lastSelected = $event.label"
       >
         <template #nodeicon="{ node }">
-          <RiFolderLine
+          <DdFolder
             v-if="node.children && node.children.length"
             class="text-amber-500"
             size="14"
           />
-          <RiFileLine v-else class="text-slate-400" size="14" />
+          <DdFile v-else class="text-slate-400" size="14" />
         </template>
       </GTree>
     </div>
@@ -59,7 +59,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiFileLine, RiFolderLine } from '@remixicon/vue'
+import { DdFile, DdFolder } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GTree } from '../../../../src/components/ui/display/index.ts'
 import type {

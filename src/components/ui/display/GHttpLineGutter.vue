@@ -11,8 +11,8 @@
       data-testid="copy-line"
       @click.stop="onCopy"
     >
-      <RiCheckLine v-if="copied" size="12" />
-      <RiFileCopyLine v-else size="12" />
+      <DdCheck v-if="copied" size="12" />
+      <DdCopy v-else size="12" />
     </button>
   </span>
 </template>
@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiCheckLine, RiFileCopyLine } from '@remixicon/vue'
+import { DdCheck, DdCopy } from '../icon/ddCompatIcons'
 import { copyHttpText } from './httpUtils/httpClipboard'
 
 const props = withDefaults(defineProps<{

@@ -16,7 +16,7 @@
         }"
       >
         <template #button="{ visible }">
-          <component :is="visible ? RiCloseLine : RiMenuLine" size="20" />
+          <component :is="visible ? DdClose : RiMenuLine" size="20" />
         </template>
         <template #item="{ item }">
           <span class="flex items-center gap-3">
@@ -32,7 +32,7 @@
     </div>
     <div v-if="logs.length" class="rounded border border-gray-200 bg-white p-3">
       <p class="mb-2 flex items-center gap-1 text-xs font-medium text-gray-500">
-        <RiHistoryLine size="14" />
+        <DdHistory size="14" />
         {{ t('动作日志', 'Action log') }}
       </p>
       <p v-for="(entry, index) in logs" :key="`${entry}-${index}`" class="text-xs text-gray-600">{{ entry }}</p>
@@ -48,16 +48,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import {
-  RiCloseLine,
-  RiFileCopyLine,
-  RiHeartLine,
-  RiHistoryLine,
-  RiMenuLine,
-  RiPrinterLine,
-  RiSaveLine,
-  RiShareLine
-} from '@remixicon/vue'
+import { DdClose, DdCopy, DdHistory, DdSave, DdShare } from '../../../../src/components/ui/icon/ddCompatIcons'
+import { RiHeartLine, RiMenuLine, RiPrinterLine } from '@remixicon/vue'
 import { i18n } from '../../../../src/i18n'
 import { GSpeedDial } from '../../../../src/components/ui/feedback/index.ts'
 import type { SpeedDialItem } from '../../../../src/components/ui/types/index.ts'
@@ -75,10 +67,10 @@ function pushLog(text: string): void {
 
 const actions = [
   { zh: '喜欢', en: 'Like', iconComponent: RiHeartLine },
-  { zh: '分享', en: 'Share', iconComponent: RiShareLine },
+  { zh: '分享', en: 'Share', iconComponent: DdShare },
   { zh: '打印', en: 'Print', iconComponent: RiPrinterLine },
-  { zh: '保存', en: 'Save', iconComponent: RiSaveLine },
-  { zh: '复制', en: 'Copy', iconComponent: RiFileCopyLine }
+  { zh: '保存', en: 'Save', iconComponent: DdSave },
+  { zh: '复制', en: 'Copy', iconComponent: DdCopy }
 ]
 
 const items = computed<SpeedDialItem[]>(() =>

@@ -1,7 +1,7 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, expect, it, vi } from 'vitest'
 import GAlert from '../../src/components/ui/feedback/GAlert.vue'
-import { RiCheckboxCircleLine } from '@remixicon/vue'
+import { DdCheckCircle } from '@/components/ui/icon/ddCompatIcons'
 vi.mock('vue', async () => { const { createRequire } = await import('node:module'); return createRequire(import.meta.url)('vue') as typeof import('vue') })
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 const wrappers: VueWrapper[] = []
@@ -10,7 +10,7 @@ it('renders closeText or the configured closeIcon and emits close exactly once',
   const w = mount(GAlert, { props: { closable: true, closeText: 'Dismiss' } }); wrappers.push(w)
   expect(w.find('.g-alert__close').text()).toBe('Dismiss')
   await w.setProps({ closeText: undefined, closeIcon: 'fas fa-check-circle' })
-  expect(w.findComponent(RiCheckboxCircleLine).exists()).toBe(true)
+  expect(w.findComponent(DdCheckCircle).exists()).toBe(true)
   await w.find('.g-alert__close').trigger('click')
   expect(w.emitted('close')).toEqual([[]])
   expect(w.emitted('update:modelValue')).toEqual([[false]])

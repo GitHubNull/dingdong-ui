@@ -28,7 +28,7 @@
     </span>
     
     <!-- Default user icon -->
-    <RiUserLine
+    <DdUser
       v-else
       size="16"
       class="g-avatar__icon"
@@ -40,7 +40,7 @@
 import { ref, computed, watch } from 'vue'
 import { useDensity } from '../../../composables/useDensity'
 import type { ControlDensity } from '../types/density'
-import { RiUserLine } from '@remixicon/vue'
+import { DdUser } from '../icon/ddCompatIcons'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
 import type { Component } from 'vue'
 

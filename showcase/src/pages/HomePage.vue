@@ -88,7 +88,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RiCodeSSlashLine, RiDatabase2Line, RiTranslate2, RiWindowLine } from '@remixicon/vue'
+import { DdCode, DdDatabase, DdWindow } from '../../../src/components/ui/icon/ddCompatIcons'
+import { RiTranslate2 } from '@remixicon/vue'
 import { i18n } from '../../../src/i18n'
 import { catalogComponents, findCatalog } from '../registry'
 import ComponentThumb from '../components/ComponentThumb.vue'
@@ -107,17 +108,17 @@ const stats = computed(() => [
 
 const features = computed(() => [
   {
-    icon: RiCodeSSlashLine,
+    icon: DdCode,
     title: t('源码发布', 'Source distributed'),
     description: t('npm 直接分发 src 源码，可读可改，不受构建产物限制。', 'Raw source ships in npm — readable, editable, no build artifacts.')
   },
   {
-    icon: RiWindowLine,
+    icon: DdWindow,
     title: t('Vue 3 + TypeScript', 'Vue 3 + TypeScript'),
     description: t('组合式 API 与完整类型，受控 v-model 贯穿所有交互组件。', 'Composition API with full types and controlled v-models.')
   },
   {
-    icon: RiDatabase2Line,
+    icon: DdDatabase,
     title: t('Tailwind + BEM', 'Tailwind + BEM'),
     description: t('Tailwind 预设 + g-BEM 类名，样式作用域清晰，易于覆盖。', 'Tailwind preset with g-BEM class names for predictable overrides.')
   },

@@ -55,15 +55,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Component } from 'vue'
-import {
-  RiArrowGoBackLine,
-  RiBankCardLine,
-  RiCheckboxBlankCircleLine,
-  RiMapPin2Line,
-  RiShoppingCart2Line,
-  RiTruckLine,
-  RiUserLine
-} from '@remixicon/vue'
+import { DdUndo, DdUser } from '../../../../src/components/ui/icon/ddCompatIcons'
+import { RiBankCardLine, RiCheckboxBlankCircleLine, RiMapPin2Line, RiShoppingCart2Line, RiTruckLine } from '@remixicon/vue'
 import { i18n } from '../../../../src/i18n'
 import { GTimeline } from '../../../../src/components/ui/display/index.ts'
 import { createTimelineEvents } from '../shared/data'
@@ -77,8 +70,8 @@ const decorations: Array<{ icon: Component; color: string; initials: string }> =
   { icon: RiShoppingCart2Line, color: 'bg-blue-500', initials: 'JD' },
   { icon: RiBankCardLine, color: 'bg-green-500', initials: 'SY' },
   { icon: RiTruckLine, color: 'bg-orange-500', initials: 'MK' },
-  { icon: RiUserLine, color: 'bg-violet-500', initials: 'LT' },
-  { icon: RiArrowGoBackLine, color: 'bg-rose-500', initials: 'KF' }
+  { icon: DdUser, color: 'bg-violet-500', initials: 'LT' },
+  { icon: DdUndo, color: 'bg-rose-500', initials: 'KF' }
 ]
 
 const localizedDetails = computed<Record<string, string[]>>(() => ({

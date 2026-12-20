@@ -13,13 +13,13 @@
           </div>
         </template>
         <template #default="{ node, expanded }">
-          <RiFolderOpenLine
+          <DdFolderOpen
             v-if="node.children && expanded"
             class="shrink-0 text-amber-500"
             size="16"
           />
-          <RiFolderLine v-else-if="node.children" class="shrink-0 text-amber-500" size="16" />
-          <RiFileTextLine v-else class="shrink-0 text-slate-400" size="16" />
+          <DdFolder v-else-if="node.children" class="shrink-0 text-amber-500" size="16" />
+          <DdFileText v-else class="shrink-0 text-slate-400" size="16" />
           <span class="truncate">{{ node.label }}</span>
           <span
             v-if="node.children && node.children.length"
@@ -43,7 +43,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiFileTextLine, RiFolderLine, RiFolderOpenLine } from '@remixicon/vue'
+import { DdFileText, DdFolder, DdFolderOpen } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GTree } from '../../../../src/components/ui/display/index.ts'
 import type { TreeExpandedKeys, TreeNode } from '../../../../src/components/ui/types/index.ts'

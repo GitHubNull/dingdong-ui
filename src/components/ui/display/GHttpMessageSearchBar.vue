@@ -22,7 +22,7 @@
       @keydown.enter.prevent="bar.onStripClick"
     >
       <span class="g-http-search-bar__grip" aria-hidden="true" />
-      <RiSearchLine size="11" class="g-http-search-bar__strip-icon" />
+      <DdSearch size="11" class="g-http-search-bar__strip-icon" />
       <span class="g-http-search-bar__strip-text">{{ t('ui.httpViewer.search.expand') }}</span>
       <span class="g-http-search-bar__grip" aria-hidden="true" />
     </div>
@@ -37,7 +37,7 @@
             :aria-label="t('ui.search.options')"
             data-testid="search-settings"
           >
-            <RiSettingsLine size="14" />
+            <DdSettings size="14" />
           </button>
         </template>
         <div class="g-http-toolbar__menu" data-testid="search-options-menu">
@@ -61,7 +61,7 @@
       </GDropdown>
 
       <div class="g-http-search-bar__inputwrap">
-        <RiSearchLine size="14" class="g-http-search-bar__icon" />
+        <DdSearch size="14" class="g-http-search-bar__icon" />
         <input
           ref="inputRef"
           v-model="query"
@@ -82,7 +82,7 @@
           data-testid="search-clear"
           @click="clearQuery"
         >
-          <RiCloseLine size="13" />
+          <DdClose size="13" />
         </button>
       </div>
 
@@ -98,7 +98,7 @@
         data-testid="search-prev"
         @click="emit('prev')"
       >
-        <RiArrowUpLine size="14" />
+        <DdArrowUp size="14" />
       </button>
       <button
         type="button"
@@ -108,7 +108,7 @@
         data-testid="search-next"
         @click="emit('next')"
       >
-        <RiArrowDownLine size="14" />
+        <DdArrowDown size="14" />
       </button>
       <button
         type="button"
@@ -119,8 +119,8 @@
         data-testid="search-pin"
         @click="bar.togglePin"
       >
-        <RiPushpinLine v-if="!bar.pinned.value" size="14" />
-        <RiPushpinFill v-else size="14" />
+        <DdPin v-if="!bar.pinned.value" size="14" />
+        <DdPinSolid v-else size="14" />
       </button>
       <button
         type="button"
@@ -130,7 +130,7 @@
         data-testid="search-collapse"
         @click="bar.collapse"
       >
-        <RiArrowDownSLine size="14" />
+        <DdChevronDown size="14" />
       </button>
     </div>
   </div>
@@ -139,16 +139,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  RiArrowDownLine,
-  RiArrowDownSLine,
-  RiArrowUpLine,
-  RiCloseLine,
-  RiPushpinFill,
-  RiPushpinLine,
-  RiSearchLine,
-  RiSettingsLine
-} from '@remixicon/vue'
+import { DdArrowDown, DdArrowUp, DdChevronDown, DdClose, DdPin, DdPinSolid, DdSearch, DdSettings } from '../icon/ddCompatIcons'
 import GDropdown from '../feedback/GDropdown.vue'
 import { useExpandableSearchBar } from './composables/useExpandableSearchBar'
 import { DEFAULT_SEARCH_OPTIONS } from './httpUtils/httpSearch'

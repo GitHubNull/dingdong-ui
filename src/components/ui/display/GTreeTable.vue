@@ -49,7 +49,7 @@
             <td :colspan="totalColspan" :style="densityCellStyle(density.level.value)">
               <slot name="loading">
                 <i v-if="loadingIcon" :class="loadingIcon" />
-                <RiLoader4Line v-else class="g-treetable__loading-icon" size="20" />
+                <DdLoader v-else class="g-treetable__loading-icon" size="20" />
               </slot>
             </td>
           </tr>
@@ -81,7 +81,7 @@
     <div v-if="loading && loadingMode !== 'icon'" class="g-treetable__loading-overlay" aria-busy="true">
       <slot name="loading">
         <i v-if="loadingIcon" :class="loadingIcon" />
-        <RiLoader4Line v-else class="g-treetable__loading-icon" size="28" />
+        <DdLoader v-else class="g-treetable__loading-icon" size="28" />
         <span class="sr-only">{{ t('ui.treeTable.loading') }}</span>
       </slot>
     </div>
@@ -91,7 +91,7 @@
 <script setup lang="ts">
 import { computed, nextTick, provide, ref, useSlots, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiLoader4Line } from '@remixicon/vue'
+import { DdLoader } from '../icon/ddCompatIcons'
 import TreeTableHead from './TreeTableHead.vue'
 import TreeTableRow from './TreeTableRow.vue'
 import TreeTablePaginator from './TreeTablePaginator.vue'

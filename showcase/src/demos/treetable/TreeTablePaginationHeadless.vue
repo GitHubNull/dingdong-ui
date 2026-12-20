@@ -14,7 +14,7 @@
             :aria-label="t('上一页', 'Previous page')"
             @click="prevPageCallback"
           >
-            <RiArrowLeftSLine size="16" />
+            <DdChevronLeft size="16" />
             {{ t('上一页', 'Prev') }}
           </button>
           <div class="text-sm font-medium text-slate-700">
@@ -32,7 +32,7 @@
             @click="nextPageCallback"
           >
             {{ t('下一页', 'Next') }}
-            <RiArrowRightSLine size="16" />
+            <DdChevronRight size="16" />
           </button>
         </div>
       </template>
@@ -45,7 +45,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiArrowLeftSLine, RiArrowRightSLine } from '@remixicon/vue'
+import { DdChevronLeft, DdChevronRight } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GColumn, GTreeTable } from '../../../../src/components/ui/display/index.ts'
 import type { TreeNode } from '../../../../src/components/ui/types/index.ts'

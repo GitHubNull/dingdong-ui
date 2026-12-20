@@ -10,7 +10,7 @@
     />
     <div v-if="tags.length" class="max-w-xl rounded border border-gray-200 bg-white p-3">
       <p class="mb-2 flex items-center gap-1 text-xs font-medium text-gray-500">
-        <RiHistoryLine size="14" />
+        <DdHistory size="14" />
         {{ t('事件日志（最近 5 条）', 'Event log (latest 5)') }}
       </p>
       <p v-for="(entry, index) in log" :key="`${entry}-${index}`" class="mb-1 text-xs text-gray-600">{{ entry }}</p>
@@ -24,7 +24,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiHistoryLine } from '@remixicon/vue'
+import { DdHistory } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GInputTags } from '../../../../src/components/ui/form/index.ts'
 

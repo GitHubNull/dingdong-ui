@@ -25,7 +25,7 @@
             :disabled="disabled"
             @click.stop="removeAt(index)"
           >
-            <RiCloseLine size="14" />
+            <DdClose size="14" />
           </button>
         </slot>
       </li>
@@ -77,7 +77,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiCloseLine } from '@remixicon/vue'
+import { DdClose } from '../icon/ddCompatIcons'
 import TagsOverlay from './TagsOverlay.vue'
 import {
   addTags,

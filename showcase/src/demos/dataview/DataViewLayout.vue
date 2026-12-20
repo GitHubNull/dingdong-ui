@@ -15,7 +15,7 @@
               :aria-pressed="layout === 'list'"
               @click="layout = 'list'"
             >
-              <RiListUnordered size="15" />
+              <DdList size="15" />
               {{ t('列表', 'List') }}
             </button>
             <button
@@ -25,7 +25,7 @@
               :aria-pressed="layout === 'grid'"
               @click="layout = 'grid'"
             >
-              <RiLayoutGridLine size="15" />
+              <DdLayoutGrid size="15" />
               {{ t('网格', 'Grid') }}
             </button>
           </div>
@@ -42,7 +42,7 @@
                     :class="thumbClass(item.id)"
                     aria-hidden="true"
                   >
-                    <RiImageLine size="40" class="text-white/80" />
+                    <DdImage size="40" class="text-white/80" />
                   </div>
                   <span
                     class="absolute left-1 top-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
@@ -100,7 +100,7 @@
             :class="{ 'border-t border-slate-200': index !== 0 }"
           >
             <div class="flex h-28 w-full shrink-0 items-center justify-center rounded-md sm:w-40" :class="thumbClass(item.id)" aria-hidden="true">
-              <RiImageLine size="36" class="text-white/80" />
+              <DdImage size="36" class="text-white/80" />
             </div>
             <div class="flex min-w-0 flex-1 flex-col gap-1">
               <span class="text-sm font-medium text-slate-500">{{ categoryLabel(item.category) }}</span>
@@ -149,14 +149,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import {
-  RiHeartLine,
-  RiImageLine,
-  RiLayoutGridLine,
-  RiListUnordered,
-  RiShoppingCartLine,
-  RiStarFill
-} from '@remixicon/vue'
+import { DdImage, DdLayoutGrid, DdList } from '../../../../src/components/ui/icon/ddCompatIcons'
+import { RiHeartLine, RiShoppingCartLine, RiStarFill } from '@remixicon/vue'
 import { i18n } from '../../../../src/i18n'
 import { GDataView } from '../../../../src/components/ui/display/index.ts'
 import { INVENTORY_LABEL, createProducts, inventoryBadgeClass } from '../shared/data'

@@ -23,7 +23,7 @@
               :aria-pressed="layout === 'list'"
               @click="layout = 'list'"
             >
-              <RiListUnordered size="15" />
+              <DdList size="15" />
               {{ t('列表', 'List') }}
             </button>
             <button
@@ -33,7 +33,7 @@
               :aria-pressed="layout === 'grid'"
               @click="layout = 'grid'"
             >
-              <RiLayoutGridLine size="15" />
+              <DdLayoutGrid size="15" />
               {{ t('网格', 'Grid') }}
             </button>
           </div>
@@ -59,7 +59,7 @@
             :class="{ 'border-t border-slate-200': index !== 0 }"
           >
             <div class="flex h-24 w-full shrink-0 items-center justify-center rounded-md sm:w-32" :class="thumbClass(item.id)" aria-hidden="true">
-              <RiImageLine size="32" class="text-white/80" />
+              <DdImage size="32" class="text-white/80" />
             </div>
             <div class="flex min-w-0 flex-1 flex-col gap-1">
               <span class="text-sm font-medium text-slate-500">{{ categoryLabel(item.category) }}</span>
@@ -98,7 +98,7 @@
                       :class="thumbClass(item.id)"
                       aria-hidden="true"
                     >
-                      <RiImageLine size="36" class="text-white/80" />
+                      <DdImage size="36" class="text-white/80" />
                     </div>
                     <span
                       class="absolute left-1 top-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
@@ -133,11 +133,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import {
-  RiImageLine,
-  RiLayoutGridLine,
-  RiListUnordered
-} from '@remixicon/vue'
+import { DdImage, DdLayoutGrid, DdList } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GDataView, GSkeleton } from '../../../../src/components/ui/display/index.ts'
 import { INVENTORY_LABEL, btnClass, createProducts, inventoryBadgeClass } from '../shared/data'

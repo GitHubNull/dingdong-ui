@@ -8,7 +8,7 @@
         :disabled="loading"
         @click="refresh"
       >
-        <RiRefreshLine size="14" />
+        <DdRefresh size="14" />
         {{ t('刷新', 'Refresh') }}
       </button>
     </div>
@@ -29,12 +29,12 @@
             aria-hidden="true"
           />
           <template v-else>
-            <RiFolderLine
+            <DdFolder
               v-if="node.children && node.children.length"
               class="shrink-0 text-amber-500"
               size="14"
             />
-            <RiFileLine v-else class="shrink-0 text-slate-400" size="14" />
+            <DdFile v-else class="shrink-0 text-slate-400" size="14" />
             <span class="truncate">{{ node.label }}</span>
           </template>
         </template>
@@ -48,7 +48,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { RiFileLine, RiFolderLine, RiRefreshLine } from '@remixicon/vue'
+import { DdFile, DdFolder, DdRefresh } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GSkeleton, GTree } from '../../../../src/components/ui/display/index.ts'
 import type { TreeExpandedKeys, TreeNode } from '../../../../src/components/ui/types/index.ts'

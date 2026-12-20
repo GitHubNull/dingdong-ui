@@ -7,8 +7,8 @@
         :aria-label="t('自定义展开指示器的树', 'Tree with custom toggle indicators')"
       >
         <template #nodetoggleicon="{ expanded }">
-          <RiIndeterminateCircleLine v-if="expanded" class="text-sky-600" size="16" />
-          <RiAddCircleLine v-else class="text-sky-600" size="16" />
+          <DdMinus v-if="expanded" class="text-sky-600" size="16" />
+          <DdPlus v-else class="text-sky-600" size="16" />
         </template>
       </GTree>
     </div>
@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiAddCircleLine, RiIndeterminateCircleLine } from '@remixicon/vue'
+import { DdMinus, DdPlus } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GTree } from '../../../../src/components/ui/display/index.ts'
 import type { TreeExpandedKeys, TreeNode } from '../../../../src/components/ui/types/index.ts'

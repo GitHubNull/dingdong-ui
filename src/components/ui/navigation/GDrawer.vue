@@ -41,7 +41,7 @@
               @click="handleClose"
               :aria-label="displayCloseText"
             >
-              <RiCloseLine size="16" />
+              <DdClose size="16" />
             </button>
           </div>
           
@@ -63,7 +63,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, ref, watch, onUnmounted } from 'vue'
-import { RiCloseLine } from '@remixicon/vue'
+import { DdClose } from '../icon/ddCompatIcons'
 import { useFeedbackDialog } from '../feedback/useFeedbackDialog'
 import { useDensity } from '../../../composables/useDensity'
 import type { ContainerDensity } from '../types/density'

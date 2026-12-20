@@ -10,7 +10,7 @@
       @mousedown="startRepeat(decrement)"
       @mouseup="stopRepeat"
       @mouseleave="stopRepeat"
-    ><RiSubtractLine size="12" /></button>
+    ><DdMinus size="12" /></button>
     <div v-if="$slots.prefix" class="g-number-input__prefix"><slot name="prefix" /></div>
     <input
       ref="inputRef"
@@ -43,7 +43,7 @@
         @mouseup="stopRepeat"
         @mouseleave="stopRepeat"
       >
-        <RiAddLine size="12" />
+        <DdPlus size="12" />
       </button>
       <button
         v-if="controlsPosition === 'right'"
@@ -56,17 +56,16 @@
         @mouseup="stopRepeat"
         @mouseleave="stopRepeat"
       >
-        <RiSubtractLine size="12" />
+        <DdMinus size="12" />
       </button>
     </div>
-
 
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, useSlots, getCurrentInstance } from 'vue'
-import { RiAddLine, RiSubtractLine } from '@remixicon/vue'
+import { DdMinus, DdPlus } from '../icon/ddCompatIcons'
 import {
   buildNumberInputClasses,
   buildNumberInputFieldClasses,

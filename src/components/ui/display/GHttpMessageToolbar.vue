@@ -4,7 +4,7 @@
     <GDropdown v-if="sendTargets.length > 0" trigger="click" placement="bottom-end" :arrow="false">
       <template #trigger>
         <button type="button" class="g-http-toolbar__btn" :title="t('ui.httpViewer.toolbar.sendTo')" :aria-label="t('ui.httpViewer.toolbar.sendTo')" data-testid="send-to-btn">
-          <RiSendPlaneLine size="15" />
+          <DdSend size="15" />
         </button>
       </template>
       <div class="g-http-toolbar__menu">
@@ -27,7 +27,7 @@
     <GDropdown trigger="click" placement="bottom-end" :arrow="false">
       <template #trigger>
         <button type="button" class="g-http-toolbar__btn" :title="t('ui.httpViewer.toolbar.view')" :aria-label="t('ui.httpViewer.toolbar.view')" data-testid="view-options-btn">
-          <RiEyeLine size="15" />
+          <DdEye size="15" />
         </button>
       </template>
       <div class="g-http-toolbar__menu">
@@ -42,7 +42,7 @@
         >
           <component :is="item.icon" size="14" class="g-http-toolbar__menu-icon" />
           <span>{{ t(item.labelKey) }}</span>
-          <RiCheckLine v-if="state[item.key]" size="13" class="g-http-toolbar__check" data-testid="check" />
+          <DdCheck v-if="state[item.key]" size="13" class="g-http-toolbar__check" data-testid="check" />
         </button>
         <div class="g-http-toolbar__menu-title">{{ t('ui.httpViewer.toolbar.viewFontSettings') }}</div>
         <button
@@ -54,9 +54,9 @@
           :data-font-size="size"
           @click="state.fontSize = size"
         >
-          <RiFontSize size="14" class="g-http-toolbar__menu-icon" />
+          <DdFontSize size="14" class="g-http-toolbar__menu-icon" />
           <span>{{ size }}px</span>
-          <RiCheckLine v-if="state.fontSize === size" size="13" class="g-http-toolbar__check" />
+          <DdCheck v-if="state.fontSize === size" size="13" class="g-http-toolbar__check" />
         </button>
       </div>
     </GDropdown>
@@ -65,7 +65,7 @@
     <GDropdown trigger="click" placement="bottom-end" :arrow="false">
       <template #trigger>
         <button type="button" class="g-http-toolbar__btn" :title="t('ui.httpViewer.toolbar.export')" :aria-label="t('ui.httpViewer.toolbar.export')" data-testid="export-btn">
-          <RiDownloadLine size="15" />
+          <DdDownload size="15" />
         </button>
       </template>
       <div class="g-http-toolbar__menu">
@@ -89,18 +89,7 @@
 <script setup lang="ts">
 import { computed, inject, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  RiCheckLine,
-  RiDownloadLine,
-  RiEyeLine,
-  RiFileCopyLine,
-  RiFontSize,
-  RiImageLine,
-  RiListOrdered2,
-  RiParagraph,
-  RiSendPlaneLine,
-  RiTextWrap
-} from '@remixicon/vue'
+import { DdCheck, DdCopy, DdDownload, DdEye, DdFontSize, DdImage, DdListOrdered, DdParagraph, DdSend, DdTextWrap } from '../icon/ddCompatIcons'
 import GDropdown from '../feedback/GDropdown.vue'
 import { ddIconComponent } from '../icon/ddIconComponent'
 import { HTTP_VIEWER_STATE_KEY, type HttpViewerState } from './composables/useHttpViewerState'
@@ -148,9 +137,9 @@ const state = computed<HttpViewerState>(() => {
 type ViewOptionKey = 'showWhitespace' | 'wordWrap' | 'showLineNumbers'
 
 const VIEW_ITEMS: Array<{ key: ViewOptionKey; labelKey: string; testid: string; icon: Component }> = [
-  { key: 'showWhitespace', labelKey: 'ui.httpViewer.toolbar.viewWhitespace', testid: 'toggle-whitespace', icon: RiParagraph },
-  { key: 'wordWrap', labelKey: 'ui.httpViewer.toolbar.viewWordWrap', testid: 'toggle-wordwrap', icon: RiTextWrap },
-  { key: 'showLineNumbers', labelKey: 'ui.httpViewer.toolbar.viewLineNumbers', testid: 'toggle-linenumbers', icon: RiListOrdered2 }
+  { key: 'showWhitespace', labelKey: 'ui.httpViewer.toolbar.viewWhitespace', testid: 'toggle-whitespace', icon: DdParagraph },
+  { key: 'wordWrap', labelKey: 'ui.httpViewer.toolbar.viewWordWrap', testid: 'toggle-wordwrap', icon: DdTextWrap },
+  { key: 'showLineNumbers', labelKey: 'ui.httpViewer.toolbar.viewLineNumbers', testid: 'toggle-linenumbers', icon: DdListOrdered }
 ]
 
 function toggleViewOption(key: ViewOptionKey): void {
@@ -172,12 +161,12 @@ function iconOf(target: SendTarget): Component | undefined {
 }
 
 const EXPORT_ITEMS: Array<{ format: ExportFormat; labelKey: string; icon: Component }> = [
-  { format: 'visiblePng', labelKey: 'ui.httpViewer.toolbar.exportVisiblePng', icon: RiImageLine },
-  { format: 'copyVisible', labelKey: 'ui.httpViewer.toolbar.exportCopyVisible', icon: RiFileCopyLine },
-  { format: 'fullPng', labelKey: 'ui.httpViewer.toolbar.exportFullPng', icon: RiImageLine },
-  { format: 'copyFull', labelKey: 'ui.httpViewer.toolbar.exportCopyFull', icon: RiFileCopyLine },
-  { format: 'copy', labelKey: 'ui.httpViewer.toolbar.exportCopy', icon: RiFileCopyLine },
-  { format: 'download', labelKey: 'ui.httpViewer.toolbar.exportDownload', icon: RiDownloadLine }
+  { format: 'visiblePng', labelKey: 'ui.httpViewer.toolbar.exportVisiblePng', icon: DdImage },
+  { format: 'copyVisible', labelKey: 'ui.httpViewer.toolbar.exportCopyVisible', icon: DdCopy },
+  { format: 'fullPng', labelKey: 'ui.httpViewer.toolbar.exportFullPng', icon: DdImage },
+  { format: 'copyFull', labelKey: 'ui.httpViewer.toolbar.exportCopyFull', icon: DdCopy },
+  { format: 'copy', labelKey: 'ui.httpViewer.toolbar.exportCopy', icon: DdCopy },
+  { format: 'download', labelKey: 'ui.httpViewer.toolbar.exportDownload', icon: DdDownload }
 ]
 </script>
 

@@ -22,7 +22,7 @@
                 :class="thumbClass(item.id)"
                 aria-hidden="true"
               >
-                <RiImageLine size="36" class="text-white/80" />
+                <DdImage size="36" class="text-white/80" />
               </div>
               <span
                 class="absolute left-1 top-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
@@ -76,7 +76,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiImageLine, RiShoppingCartLine, RiStarFill } from '@remixicon/vue'
+import { DdImage } from '../../../../src/components/ui/icon/ddCompatIcons'
+import { RiShoppingCartLine, RiStarFill } from '@remixicon/vue'
 import { i18n } from '../../../../src/i18n'
 import { GDataView } from '../../../../src/components/ui/display/index.ts'
 import { INVENTORY_LABEL, createProducts, inventoryBadgeClass } from '../shared/data'

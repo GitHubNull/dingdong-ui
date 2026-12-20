@@ -9,7 +9,7 @@
           :aria-label="t('第一页', 'First page')"
           @click="goFirst"
         >
-          <RiArrowLeftDoubleLine size="16" />
+          <DdChevronDoubleLeft size="16" />
         </button>
         <button
           type="button"
@@ -18,7 +18,7 @@
           :aria-label="t('上一页', 'Previous page')"
           @click="prev"
         >
-          <RiArrowLeftLine size="16" />
+          <DdArrowLeft size="16" />
         </button>
         <button
           type="button"
@@ -27,7 +27,7 @@
           :aria-label="t('下一页', 'Next page')"
           @click="next"
         >
-          <RiArrowRightLine size="16" />
+          <DdArrowRight size="16" />
         </button>
         <button
           type="button"
@@ -36,7 +36,7 @@
           :aria-label="t('最后一页', 'Last page')"
           @click="goLast"
         >
-          <RiArrowRightDoubleLine size="16" />
+          <DdChevronDoubleRight size="16" />
         </button>
       </div>
       <span class="text-xs text-gray-500">{{ infoText }}</span>
@@ -104,7 +104,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiArrowLeftDoubleLine, RiArrowLeftLine, RiArrowRightDoubleLine, RiArrowRightLine } from '@remixicon/vue'
+import { DdArrowLeft, DdArrowRight, DdChevronDoubleLeft, DdChevronDoubleRight } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GColumn, GDataTable } from '../../../../src/components/ui/display/index.ts'
 import type { PageEvent } from '../../../../src/components/ui/types/index.ts'

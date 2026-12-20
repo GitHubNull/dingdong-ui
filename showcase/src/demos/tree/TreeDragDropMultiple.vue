@@ -8,7 +8,7 @@
         :disabled="!selectedKeys.length"
         @click="moveSelectedToArchive"
       >
-        <RiDragMoveLine size="14" />
+        <DdDrag size="14" />
         {{ t('移入「归档」', 'Move into Archive') }}
       </button>
       <button
@@ -46,7 +46,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiDragMoveLine } from '@remixicon/vue'
+import { DdDrag } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GTree } from '../../../../src/components/ui/display/index.ts'
 import type {

@@ -26,7 +26,7 @@
             :class="{ 'border-t border-slate-200': index !== 0 }"
           >
             <div class="flex h-24 w-full shrink-0 items-center justify-center rounded-md sm:w-32" :class="thumbClass(item.id)" aria-hidden="true">
-              <RiImageLine size="32" class="text-white/80" />
+              <DdImage size="32" class="text-white/80" />
             </div>
             <div class="flex min-w-0 flex-1 flex-col gap-1">
               <span class="text-sm font-medium text-slate-500">{{ categoryLabel(item.category) }}</span>
@@ -55,7 +55,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiImageLine, RiStarFill } from '@remixicon/vue'
+import { DdImage } from '../../../../src/components/ui/icon/ddCompatIcons'
+import { RiStarFill } from '@remixicon/vue'
 import { i18n } from '../../../../src/i18n'
 import { GDataView } from '../../../../src/components/ui/display/index.ts'
 import { createProducts, inputClass } from '../shared/data'

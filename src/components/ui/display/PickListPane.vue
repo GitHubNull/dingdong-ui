@@ -12,7 +12,7 @@
         :aria-label="filterPlaceholder"
         @input="$emit('filter-input', ($event.target as HTMLInputElement).value)"
       />
-      <RiSearchLine class="g-picklist__filter-icon" size="16" aria-hidden="true" />
+      <DdSearch class="g-picklist__filter-icon" size="16" aria-hidden="true" />
       <span class="sr-only" role="status">{{ filterAnnouncement }}</span>
     </div>
     <ul
@@ -50,8 +50,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiSearchLine } from '@remixicon/vue'
-
+import { DdSearch } from '../icon/ddCompatIcons'
 const { t } = useI18n()
 
 const props = withDefaults(

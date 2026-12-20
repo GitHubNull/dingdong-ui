@@ -9,7 +9,7 @@
         :aria-label="t('ui.paginator.first')"
         @click="changePage(0)"
       >
-        <RiArrowLeftDoubleLine size="16" />
+        <DdChevronDoubleLeft size="16" />
       </button>
       <button
         v-else-if="token === 'PrevPageLink'"
@@ -19,7 +19,7 @@
         :aria-label="t('ui.paginator.previous')"
         @click="changePage(currentState.first - rowsRef)"
       >
-        <RiArrowLeftLine size="16" />
+        <DdArrowLeft size="16" />
       </button>
       <span v-else-if="token === 'PageLinks'" class="g-paginator__pages">
         <button
@@ -43,7 +43,7 @@
         :aria-label="t('ui.paginator.next')"
         @click="changePage(currentState.first + rowsRef)"
       >
-        <RiArrowRightLine size="16" />
+        <DdArrowRight size="16" />
       </button>
       <button
         v-else-if="token === 'LastPageLink'"
@@ -53,7 +53,7 @@
         :aria-label="t('ui.paginator.last')"
         @click="changePage((currentState.pageCount - 1) * rowsRef)"
       >
-        <RiArrowRightDoubleLine size="16" />
+        <DdChevronDoubleRight size="16" />
       </button>
       <span v-else-if="token === 'RowsPerPageDropdown' && rowsOptions.length > 0" class="g-paginator__rows">
         <GSelect
@@ -98,7 +98,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiArrowLeftDoubleLine, RiArrowLeftLine, RiArrowRightDoubleLine, RiArrowRightLine } from '@remixicon/vue'
+import { DdArrowLeft, DdArrowRight, DdChevronDoubleLeft, DdChevronDoubleRight } from '../icon/ddCompatIcons'
 import GSelect from '../basic/GSelect.vue'
 import GInput from '../basic/GInput.vue'
 import type { PageEvent, PaginatorProps } from '../types'

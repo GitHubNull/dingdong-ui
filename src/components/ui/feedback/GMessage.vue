@@ -26,7 +26,7 @@
             @click="close(message.id)"
             :aria-label="t('ui.message.close')"
           >
-            <RiCloseLine size="14" />
+            <DdClose size="14" />
           </button>
         </div>
       </TransitionGroup>
@@ -41,7 +41,7 @@ import { useDensity } from '../../../composables/useDensity'
 import type { ControlDensity } from '../types/density'
 
 defineOptions({ inheritAttrs: false })
-import { RiCloseLine } from '@remixicon/vue'
+import { DdClose } from '../icon/ddCompatIcons'
 import { feedbackIconMap } from '../../../utils/fasIconMap'
 import type { Component } from 'vue'
 

@@ -112,16 +112,7 @@
 <script setup lang="ts">
 import { computed, ref, toRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  RiArrowDownDoubleLine,
-  RiArrowDownSLine,
-  RiArrowLeftDoubleLine,
-  RiArrowLeftSLine,
-  RiArrowRightDoubleLine,
-  RiArrowRightSLine,
-  RiArrowUpDoubleLine,
-  RiArrowUpSLine
-} from '@remixicon/vue'
+import { DdChevronDoubleDown, DdChevronDoubleLeft, DdChevronDoubleRight, DdChevronDoubleUp, DdChevronDown, DdChevronLeft, DdChevronRight, DdChevronUp } from '../icon/ddCompatIcons'
 import PickListPane from './PickListPane.vue'
 import { useListSelection } from './composables/useListSelection'
 import { useResponsiveStack } from './composables/useResponsiveStack'
@@ -323,17 +314,17 @@ function onPaneMove(side: 'source' | 'target', originalEvent: Event, direction: 
 }
 
 const reorderControls = computed(() => [
-  { direction: 'up' as const, icon: RiArrowUpSLine, label: t('ui.orderList.moveUp'), buttonProps: props.moveUpButtonProps },
-  { direction: 'top' as const, icon: RiArrowUpDoubleLine, label: t('ui.orderList.moveTop'), buttonProps: props.moveTopButtonProps },
-  { direction: 'down' as const, icon: RiArrowDownSLine, label: t('ui.orderList.moveDown'), buttonProps: props.moveDownButtonProps },
-  { direction: 'bottom' as const, icon: RiArrowDownDoubleLine, label: t('ui.orderList.moveBottom'), buttonProps: props.moveBottomButtonProps }
+  { direction: 'up' as const, icon: DdChevronUp, label: t('ui.orderList.moveUp'), buttonProps: props.moveUpButtonProps },
+  { direction: 'top' as const, icon: DdChevronDoubleUp, label: t('ui.orderList.moveTop'), buttonProps: props.moveTopButtonProps },
+  { direction: 'down' as const, icon: DdChevronDown, label: t('ui.orderList.moveDown'), buttonProps: props.moveDownButtonProps },
+  { direction: 'bottom' as const, icon: DdChevronDoubleDown, label: t('ui.orderList.moveBottom'), buttonProps: props.moveBottomButtonProps }
 ])
 
 /** 转移方向图标随堆叠状态换向：宽屏左右、窄屏上下（对齐官方 viewChanged） */
 const transferControls = computed(() => [
   {
     event: 'move-to-target',
-    icon: stacked.value ? RiArrowDownSLine : RiArrowRightSLine,
+    icon: stacked.value ? DdChevronDown : DdChevronRight,
     label: t('ui.pickList.moveToTarget'),
     buttonProps: props.moveToTargetProps,
     disabled: transferable(sourceSelection.selected.value, 'source').length === 0,
@@ -341,7 +332,7 @@ const transferControls = computed(() => [
   },
   {
     event: 'move-all-to-target',
-    icon: stacked.value ? RiArrowDownDoubleLine : RiArrowRightDoubleLine,
+    icon: stacked.value ? DdChevronDoubleDown : DdChevronDoubleRight,
     label: t('ui.pickList.moveAllToTarget'),
     buttonProps: props.moveAllToTargetProps,
     disabled: transferable(sourceItems.value, 'source').length === 0,
@@ -349,7 +340,7 @@ const transferControls = computed(() => [
   },
   {
     event: 'move-to-source',
-    icon: stacked.value ? RiArrowUpSLine : RiArrowLeftSLine,
+    icon: stacked.value ? DdChevronUp : DdChevronLeft,
     label: t('ui.pickList.moveToSource'),
     buttonProps: props.moveToSourceProps,
     disabled: transferable(targetSelection.selected.value, 'target').length === 0,
@@ -357,7 +348,7 @@ const transferControls = computed(() => [
   },
   {
     event: 'move-all-to-source',
-    icon: stacked.value ? RiArrowUpDoubleLine : RiArrowLeftDoubleLine,
+    icon: stacked.value ? DdChevronDoubleUp : DdChevronDoubleLeft,
     label: t('ui.pickList.moveAllToSource'),
     buttonProps: props.moveAllToSourceProps,
     disabled: transferable(targetItems.value, 'target').length === 0,

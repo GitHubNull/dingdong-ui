@@ -1,5 +1,5 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { RiFolderLine, RiGlobalLine, RiSettingsLine } from '@remixicon/vue'
+import { DdFolder, DdGlobe, DdSettings } from '@/components/ui/icon/ddCompatIcons'
 import { afterEach } from 'vitest'
 import { nextTick } from 'vue'
 import { i18n } from '@/i18n'
@@ -22,17 +22,17 @@ export function track<T extends VueWrapper>(wrapper: T): T {
 export function baseItems(): RadialMenuItem[] {
   return [
     {
-      id: 'file', label: '文件', icon: RiFolderLine,
+      id: 'file', label: '文件', icon: DdFolder,
       children: [
-        { id: 'open', label: '打开', icon: RiFolderLine },
-        { id: 'copy', label: '复制', icon: RiFolderLine }
+        { id: 'open', label: '打开', icon: DdFolder },
+        { id: 'copy', label: '复制', icon: DdFolder }
       ]
     },
     {
-      id: 'edit', label: '编辑', icon: RiGlobalLine,
-      children: [{ id: 'cut', label: '剪切', icon: RiGlobalLine }]
+      id: 'edit', label: '编辑', icon: DdGlobe,
+      children: [{ id: 'cut', label: '剪切', icon: DdGlobe }]
     },
-    { id: 'view', label: '视图', icon: RiSettingsLine }
+    { id: 'view', label: '视图', icon: DdSettings }
   ]
 }
 

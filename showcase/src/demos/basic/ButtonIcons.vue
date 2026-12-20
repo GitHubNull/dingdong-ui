@@ -15,7 +15,7 @@
   </div>
   <div class="mt-4">
     <GButton variant="secondary">
-      <template #icon><RiAddLine size="16" /></template>
+      <template #icon><DdPlus size="16" /></template>
       {{ t('图标插槽优先于 icon 属性', 'Icon slot overrides icon prop') }}
     </GButton>
   </div>
@@ -23,7 +23,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RiAddLine } from '@remixicon/vue'
+import { DdPlus } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GButton } from '../../../../src/components/ui/basic/index.ts'
 

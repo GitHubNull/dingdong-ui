@@ -15,8 +15,8 @@
         :aria-label="t('受控折叠组织架构图', 'Controlled organization chart')"
       >
         <template #toggleicon="{ collapsed }">
-          <RiArrowRightSLine v-if="collapsed" size="16" />
-          <RiArrowDownSLine v-else size="16" />
+          <DdChevronRight v-if="collapsed" size="16" />
+          <DdChevronDown v-else size="16" />
         </template>
       </GOrganizationChart>
     </div>
@@ -33,7 +33,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiArrowDownSLine, RiArrowRightSLine } from '@remixicon/vue'
+import { DdChevronDown, DdChevronRight } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GOrganizationChart } from '../../../../src/components/ui/display/index.ts'
 import type { OrganizationChartCollapsedKeys, TreeNode } from '../../../../src/components/ui/types/index.ts'

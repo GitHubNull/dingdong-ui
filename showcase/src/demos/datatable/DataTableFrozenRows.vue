@@ -15,7 +15,7 @@
       <GColumn field="name" :header="t('姓名', 'Name')" :style="{ minWidth: '11rem' }">
         <template #body="{ data, frozenRow }">
           <div class="flex items-center gap-2">
-            <RiLockLine v-if="frozenRow" size="14" class="shrink-0 text-amber-600" aria-hidden="true" />
+            <DdLock v-if="frozenRow" size="14" class="shrink-0 text-amber-600" aria-hidden="true" />
             <span :class="frozenRow ? 'font-semibold' : 'font-medium'">{{ data.name }}</span>
             <span
               v-if="frozenRow"
@@ -58,8 +58,8 @@
             :aria-label="frozenRow ? t('解锁该行', 'Unlock row') : t('锁定该行', 'Lock row')"
             @click.stop="toggleLock(data, frozenRow, index)"
           >
-            <RiLockUnlockLine v-if="frozenRow" size="16" />
-            <RiLockLine v-else size="16" />
+            <DdUnlock v-if="frozenRow" size="16" />
+            <DdLock v-else size="16" />
           </button>
         </template>
       </GColumn>
@@ -72,7 +72,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiLockLine, RiLockUnlockLine } from '@remixicon/vue'
+import { DdLock, DdUnlock } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GColumn, GDataTable } from '../../../../src/components/ui/display/index.ts'
 import {

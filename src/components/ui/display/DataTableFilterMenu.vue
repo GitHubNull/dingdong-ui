@@ -9,7 +9,7 @@
       v-bind="ctx.props.filterButtonProps"
       @click.stop="toggle"
     >
-      <RiFilter3Line size="14" />
+      <DdFilter size="14" />
     </button>
     <div
       v-if="open"
@@ -59,7 +59,7 @@
           :aria-label="t('ui.dataTable.removeRule')"
           @click="removeConstraint(index)"
         >
-          <RiDeleteBinLine size="14" />
+          <DdDelete size="14" />
         </button>
       </div>
       <button
@@ -68,7 +68,7 @@
         class="g-datatable__filter-add"
         @click="addConstraint"
       >
-        <RiAddLine size="14" />
+        <DdPlus size="14" />
         <span>{{ t('ui.dataTable.addRule') }}</span>
       </button>
       <div class="g-datatable__filter-menu-footer">
@@ -86,7 +86,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, reactive, ref, inject, watch, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiAddLine, RiDeleteBinLine, RiFilter3Line } from '@remixicon/vue'
+import { DdDelete, DdFilter, DdPlus } from '../icon/ddCompatIcons'
 import { G_DATA_TABLE_CONTEXT } from './dataTableContext'
 import type { GColumnInstance } from './columnRegistry'
 import { cloneFilters, defaultMatchMode, getFilterMeta, isEmptyFilterValue, isFilterMeta } from './dataTableFilter'

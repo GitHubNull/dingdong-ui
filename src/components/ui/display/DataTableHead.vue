@@ -18,9 +18,9 @@
             <ColumnSlot v-if="cell.slots.header" :density="cell.density?.value" :slot="cell.slots.header" :scope="headerScope(cell)" />
             <span v-else>{{ cell.props.header }}</span>
             <span v-if="cell.props.sortable" class="g-datatable__sort-icon">
-              <RiArrowUpLine v-if="sortOrderOf(cell) === 1" size="14" />
-              <RiArrowDownLine v-else-if="sortOrderOf(cell) === -1" size="14" />
-              <RiArrowUpDownLine v-else size="14" class="g-datatable__sort-icon--inactive" />
+              <DdArrowUp v-if="sortOrderOf(cell) === 1" size="14" />
+              <DdArrowDown v-else-if="sortOrderOf(cell) === -1" size="14" />
+              <DdSort v-else size="14" class="g-datatable__sort-icon--inactive" />
             </span>
             <span
               v-if="multiSortBadge(cell) !== null"
@@ -67,9 +67,9 @@
           <ColumnSlot v-if="column.slots.header" :density="column.density?.value" :slot="column.slots.header" :scope="headerScope(column)" />
           <span v-else>{{ column.props.header }}</span>
           <span v-if="column.props.sortable" class="g-datatable__sort-icon">
-            <RiArrowUpLine v-if="sortOrderOf(column) === 1" size="14" />
-            <RiArrowDownLine v-else-if="sortOrderOf(column) === -1" size="14" />
-            <RiArrowUpDownLine v-else size="14" class="g-datatable__sort-icon--inactive" />
+            <DdArrowUp v-if="sortOrderOf(column) === 1" size="14" />
+            <DdArrowDown v-else-if="sortOrderOf(column) === -1" size="14" />
+            <DdSort v-else size="14" class="g-datatable__sort-icon--inactive" />
           </span>
           <span
             v-if="multiSortBadge(column) !== null"
@@ -121,7 +121,7 @@
 <script setup lang="ts">
 import { computed, inject, reactive, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiArrowDownLine, RiArrowUpDownLine, RiArrowUpLine } from '@remixicon/vue'
+import { DdArrowDown, DdArrowUp, DdSort } from '../icon/ddCompatIcons'
 import ColumnSlot from './ColumnSlot'
 import DataTableFilterMenu from './DataTableFilterMenu.vue'
 import { G_DATA_TABLE_CONTEXT } from './dataTableContext'

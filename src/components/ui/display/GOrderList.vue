@@ -67,12 +67,7 @@
 <script setup lang="ts">
 import { computed, ref, toRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  RiArrowDownDoubleLine,
-  RiArrowDownSLine,
-  RiArrowUpDoubleLine,
-  RiArrowUpSLine
-} from '@remixicon/vue'
+import { DdChevronDoubleDown, DdChevronDoubleUp, DdChevronDown, DdChevronUp } from '../icon/ddCompatIcons'
 import type { ListReorderEvent, OrderListMoveDirection, OrderListProps } from '../types'
 import { useListSelection } from './composables/useListSelection'
 import { useResponsiveStack } from './composables/useResponsiveStack'
@@ -172,10 +167,10 @@ const rootClasses = computed(() => [
 ])
 
 const controls: { direction: OrderListMoveDirection; icon: any; label: string }[] = [
-  { direction: 'up', icon: RiArrowUpSLine, label: t('ui.orderList.moveUp') },
-  { direction: 'top', icon: RiArrowUpDoubleLine, label: t('ui.orderList.moveTop') },
-  { direction: 'down', icon: RiArrowDownSLine, label: t('ui.orderList.moveDown') },
-  { direction: 'bottom', icon: RiArrowDownDoubleLine, label: t('ui.orderList.moveBottom') }
+  { direction: 'up', icon: DdChevronUp, label: t('ui.orderList.moveUp') },
+  { direction: 'top', icon: DdChevronDoubleUp, label: t('ui.orderList.moveTop') },
+  { direction: 'down', icon: DdChevronDown, label: t('ui.orderList.moveDown') },
+  { direction: 'bottom', icon: DdChevronDoubleDown, label: t('ui.orderList.moveBottom') }
 ]
 
 function controlButtonProps(direction: OrderListMoveDirection): Record<string, any> {

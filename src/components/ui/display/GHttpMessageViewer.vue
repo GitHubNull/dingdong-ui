@@ -30,7 +30,7 @@
         <GDropdown trigger="click" placement="bottom-end" :arrow="false">
           <template #trigger>
             <button type="button" class="g-http-toolbar__btn" :title="t('ui.httpViewer.layout.switch')" :aria-label="t('ui.httpViewer.layout.switch')" data-testid="layout-switch-btn">
-              <RiLayoutLine size="15" />
+              <DdLayout size="15" />
             </button>
           </template>
           <div class="g-http-toolbar__menu">
@@ -56,7 +56,7 @@
       <GDropdown trigger="click" placement="bottom-end" :arrow="false">
         <template #trigger>
           <button type="button" class="g-http-toolbar__btn" :title="t('ui.httpViewer.layout.switch')" :aria-label="t('ui.httpViewer.layout.switch')" data-testid="layout-switch-btn">
-            <RiLayoutLine size="15" />
+            <DdLayout size="15" />
           </button>
         </template>
         <div class="g-http-toolbar__menu">
@@ -165,7 +165,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiLayoutLine } from '@remixicon/vue'
+import { DdLayout } from '../icon/ddCompatIcons'
 import GDropdown from '../feedback/GDropdown.vue'
 import GSplitter from '../layout/GSplitter.vue'
 import GHttpMessagePanel from './GHttpMessagePanel.vue'

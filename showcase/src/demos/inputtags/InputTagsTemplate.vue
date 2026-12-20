@@ -15,7 +15,7 @@
             :aria-label="t('移除标签', 'Remove tag')"
             @click="removeCallback()"
           >
-            <RiCloseLine size="12" />
+            <DdClose size="12" />
           </button>
         </span>
       </template>
@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiCloseLine } from '@remixicon/vue'
+import { DdClose } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GInputTags } from '../../../../src/components/ui/form/index.ts'
 

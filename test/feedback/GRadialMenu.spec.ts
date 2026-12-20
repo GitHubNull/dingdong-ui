@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from '@vue/test-utils'
-import { RiSettingsLine } from '@remixicon/vue'
+import { DdSettings } from '@/components/ui/icon/ddCompatIcons'
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick, h } from 'vue'
 
@@ -321,7 +321,7 @@ describe('GRadialMenu nesting limits', () => {
 describe('GRadialMenu hub shortcut', () => {
   it('renders the configured hub item, shows its label and runs the command', async () => {
     const command = vi.fn()
-    const hubItem: RadialMenuItem = { id: 'new', label: '新建', icon: RiSettingsLine, command }
+    const hubItem: RadialMenuItem = { id: 'new', label: '新建', icon: DdSettings, command }
     const wrapper = mountMenu({ hubItem })
     await openAt(wrapper)
 

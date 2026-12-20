@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from '@vue/test-utils'
-import { RiSettingsLine } from '@remixicon/vue'
+import { DdSettings } from '@/components/ui/icon/ddCompatIcons'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import type { VueWrapper } from '@vue/test-utils'
@@ -126,7 +126,7 @@ describe('GRadialMenu keyboard navigation', () => {
 
   it('focuses the hub with Home and runs the hub shortcut with Enter', async () => {
     const command = vi.fn()
-    const hubItem: RadialMenuItem = { id: 'home', label: '首页', icon: RiSettingsLine, command }
+    const hubItem: RadialMenuItem = { id: 'home', label: '首页', icon: DdSettings, command }
     const wrapper = mountMenu({ hubItem })
     await openAt(wrapper)
 

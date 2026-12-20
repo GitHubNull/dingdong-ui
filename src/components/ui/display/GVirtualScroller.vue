@@ -42,7 +42,7 @@
       </template>
     </div>
     <div v-if="maskActive" class="g-virtual-scroller__loader" aria-busy="true">
-      <RiLoader4Line class="g-virtual-scroller__loader-icon" size="28" />
+      <DdLoader class="g-virtual-scroller__loader-icon" size="28" />
       <span class="sr-only">{{ t('ui.virtualScroller.loading') }}</span>
     </div>
   </div>
@@ -51,7 +51,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useSlots, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiLoader4Line } from '@remixicon/vue'
+import { DdLoader } from '../icon/ddCompatIcons'
 import type { VirtualScrollerLazyLoadEvent, VirtualScrollerProps } from '../types'
 import { alignRangeToStep, computeVirtualRange, type VirtualRange } from './virtualRange'
 import { useDensity } from '../../../composables/useDensity'

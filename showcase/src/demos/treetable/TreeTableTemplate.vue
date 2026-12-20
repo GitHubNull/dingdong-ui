@@ -29,7 +29,7 @@
               :aria-label="t('搜索', 'Search')"
               @click="onAction('search', node)"
             >
-              <RiSearchLine size="14" />
+              <DdSearch size="14" />
             </button>
             <button
               type="button"
@@ -37,7 +37,7 @@
               :aria-label="t('编辑', 'Edit')"
               @click="onAction('edit', node)"
             >
-              <RiPencilLine size="14" />
+              <DdEdit size="14" />
             </button>
           </div>
         </template>
@@ -50,7 +50,7 @@
             class="inline-flex items-center gap-1 rounded-md bg-amber-500 px-3 py-1 text-sm text-white hover:bg-amber-600"
             @click="reload"
           >
-            <RiRefreshLine size="14" />
+            <DdRefresh size="14" />
             {{ t('重新加载', 'Reload') }}
           </button>
           <span class="text-xs text-slate-500">{{ message || t('点击行内按钮查看操作反馈。', 'Click the row actions to see feedback.') }}</span>
@@ -65,7 +65,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiPencilLine, RiRefreshLine, RiSearchLine } from '@remixicon/vue'
+import { DdEdit, DdRefresh, DdSearch } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GBadge, GColumn, GTreeTable } from '../../../../src/components/ui/display/index.ts'
 import type { TreeNode } from '../../../../src/components/ui/types/index.ts'

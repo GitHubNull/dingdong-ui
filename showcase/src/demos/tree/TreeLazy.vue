@@ -8,17 +8,17 @@
         @node-expand="onNodeExpand"
       >
         <template #default="{ node, expanded }">
-          <RiFolderOpenLine
+          <DdFolderOpen
             v-if="expanded && (node.children?.length || node.leaf === false)"
             class="shrink-0 text-amber-500"
             size="14"
           />
-          <RiFolderLine
+          <DdFolder
             v-else-if="node.children?.length || node.leaf === false"
             class="shrink-0 text-amber-500"
             size="14"
           />
-          <RiFileLine v-else class="shrink-0 text-slate-400" size="14" />
+          <DdFile v-else class="shrink-0 text-slate-400" size="14" />
           <span class="truncate">{{ node.label }}</span>
         </template>
       </GTree>
@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiFileLine, RiFolderLine, RiFolderOpenLine } from '@remixicon/vue'
+import { DdFile, DdFolder, DdFolderOpen } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GTree } from '../../../../src/components/ui/display/index.ts'
 import type { TreeNode } from '../../../../src/components/ui/types/index.ts'

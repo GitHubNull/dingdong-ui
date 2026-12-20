@@ -11,8 +11,8 @@
       :aria-label="copied ? t('已复制', 'Copied') : t('复制代码', 'Copy code')"
       @click="copy"
     >
-      <RiCheckLine v-if="copied" size="16" class="text-green-600" />
-      <RiFileCopyLine v-else size="16" />
+      <DdCheck v-if="copied" size="16" class="text-green-600" />
+      <DdCopy v-else size="16" />
     </button>
     <pre :style="cappedStyle"><code><span v-for="(line, i) in lines" :key="i" class="codeblock__line"><span class="codeblock__lineno">{{ i + 1 }}</span><span class="codeblock__code"><span v-for="(token, j) in line" :key="j" :class="token.cls">{{ token.text }}</span></span></span></code></pre>
   </div>
@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiCheckLine, RiFileCopyLine } from '@remixicon/vue'
+import { DdCheck, DdCopy } from '../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../src/i18n'
 
 const props = withDefaults(

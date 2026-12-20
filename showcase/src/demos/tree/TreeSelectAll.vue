@@ -2,8 +2,8 @@
   <div class="space-y-2">
     <div class="flex flex-wrap items-center gap-2">
       <button type="button" :class="btnClass" class="inline-flex items-center gap-1" @click="toggleAll">
-        <RiCloseLine v-if="isAllSelected" size="14" />
-        <RiCheckboxCircleLine v-else size="14" />
+        <DdClose v-if="isAllSelected" size="14" />
+        <DdCheckCircle v-else size="14" />
         {{ isAllSelected ? t('取消全选', 'Unselect all') : t('全选', 'Select all') }}
       </button>
       <span class="text-xs text-slate-500">
@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiCheckboxCircleLine, RiCloseLine } from '@remixicon/vue'
+import { DdCheckCircle, DdClose } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GTree } from '../../../../src/components/ui/display/index.ts'
 import type {

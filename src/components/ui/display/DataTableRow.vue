@@ -54,8 +54,8 @@
         >
           <i v-if="isExpanded && ctx.props.expandedRowIcon" :class="ctx.props.expandedRowIcon" />
           <i v-else-if="!isExpanded && ctx.props.collapsedRowIcon" :class="ctx.props.collapsedRowIcon" />
-          <RiArrowDownSLine v-else-if="isExpanded" size="16" />
-          <RiArrowRightSLine v-else size="16" />
+          <DdChevronDown v-else-if="isExpanded" size="16" />
+          <DdChevronRight v-else size="16" />
         </button>
         <!-- 行拖拽列 -->
         <span
@@ -67,7 +67,7 @@
           @dragend="ctx.reorder.onRowDragEnd()"
         >
           <i v-if="column.props.rowReorderIcon" :class="column.props.rowReorderIcon" />
-          <RiDraggable v-else size="16" />
+          <DdDrag v-else size="16" />
         </span>
         <!-- 行编辑列 -->
         <span v-else-if="column.props.rowEditor" class="g-datatable__row-editor">
@@ -79,7 +79,7 @@
               v-bind="ctx.props.editButtonProps"
               @click.stop="ctx.editing.saveRowEdit(flatRow.row, flatRow.dataIndex)"
             >
-              <RiCheckLine size="16" />
+              <DdCheck size="16" />
             </button>
             <button
               type="button"
@@ -88,7 +88,7 @@
               v-bind="ctx.props.editButtonProps"
               @click.stop="ctx.editing.cancelRowEdit(flatRow.row, flatRow.dataIndex)"
             >
-              <RiCloseLine size="16" />
+              <DdClose size="16" />
             </button>
           </template>
           <button
@@ -99,7 +99,7 @@
             v-bind="ctx.props.editButtonProps"
             @click.stop="ctx.editing.startRowEdit(flatRow.row, flatRow.dataIndex)"
           >
-            <RiPencilLine size="16" />
+            <DdEdit size="16" />
           </button>
         </span>
         <!-- 编辑态单元格 -->
@@ -125,7 +125,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiArrowDownSLine, RiArrowRightSLine, RiCheckLine, RiCloseLine, RiDraggable, RiPencilLine } from '@remixicon/vue'
+import { DdCheck, DdChevronDown, DdChevronRight, DdClose, DdDrag, DdEdit } from '../icon/ddCompatIcons'
 import ColumnSlot from './ColumnSlot'
 import DataTableCell from './DataTableCell.vue'
 import { G_DATA_TABLE_CONTEXT } from './dataTableContext'

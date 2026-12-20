@@ -14,7 +14,7 @@
       <template #empty>
         <div class="flex flex-col items-center gap-3 px-4 py-10 text-center">
           <span class="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-            <RiInboxLine size="24" />
+            <DdEmptyBox size="24" />
           </span>
           <div class="space-y-1">
             <p class="m-0 text-sm font-medium text-slate-700">{{ t('暂无文件', 'No files yet') }}</p>
@@ -46,7 +46,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiFolderAddLine, RiInboxLine } from '@remixicon/vue'
+import { DdEmptyBox } from '../../../../src/components/ui/icon/ddCompatIcons'
+import { RiFolderAddLine } from '@remixicon/vue'
 import { i18n } from '../../../../src/i18n'
 import { GBadge, GColumn, GTreeTable } from '../../../../src/components/ui/display/index.ts'
 import type { TreeNode } from '../../../../src/components/ui/types/index.ts'

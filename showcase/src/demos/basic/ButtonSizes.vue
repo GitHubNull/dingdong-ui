@@ -4,7 +4,7 @@
   </div>
   <div class="mt-4 flex flex-wrap items-end gap-3">
     <GButton size="sm" layout="vertical">
-      <template #icon><RiAddLine size="16" /></template>
+      <template #icon><DdPlus size="16" /></template>
       {{ t('竖排图标', 'Vertical') }}
     </GButton>
     <GButton size="lg" layout="horizontal" icon="fas fa-download">{{ t('下载', 'Download') }}</GButton>
@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RiAddLine } from '@remixicon/vue'
+import { DdPlus } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GButton } from '../../../../src/components/ui/basic/index.ts'
 

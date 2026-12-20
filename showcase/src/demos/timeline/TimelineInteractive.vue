@@ -10,7 +10,7 @@
         </div>
         <GButton variant="secondary" size="sm" @click="reset">
           <template #icon>
-            <RiRefreshLine size="14" />
+            <DdRefresh size="14" />
           </template>
           {{ t('重置', 'Reset') }}
         </GButton>
@@ -30,7 +30,7 @@
             :aria-label="`${t('完成步骤', 'Complete step')}: ${item.label}`"
             @click="complete(item.id)"
           >
-            <RiCheckLine v-if="statusOf(item.id) === 'completed'" size="16" />
+            <DdCheck v-if="statusOf(item.id) === 'completed'" size="16" />
             <component :is="item.icon" v-else size="16" />
           </button>
         </template>
@@ -52,7 +52,7 @@
         v-if="completed.length === steps.length"
         class="mt-4 flex flex-col items-center gap-1 rounded-lg border border-green-200 bg-green-50 p-4"
       >
-        <RiCheckboxCircleLine size="24" class="text-green-500" />
+        <DdCheckCircle size="24" class="text-green-500" />
         <p class="text-sm font-semibold text-green-700">{{ t('引导已完成！', 'Onboarding Complete!') }}</p>
         <p class="text-xs text-green-600">{{ t('你已完成全部步骤。', "You've completed all the steps.") }}</p>
       </div>
@@ -65,16 +65,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import {
-  RiCheckLine,
-  RiCheckboxCircleLine,
-  RiIdCardLine,
-  RiMailLine,
-  RiRefreshLine,
-  RiShoppingBagLine,
-  RiStarLine,
-  RiUserAddLine
-} from '@remixicon/vue'
+import { DdCheck, DdCheckCircle, DdRefresh } from '../../../../src/components/ui/icon/ddCompatIcons'
+import { RiIdCardLine, RiMailLine, RiShoppingBagLine, RiStarLine, RiUserAddLine } from '@remixicon/vue'
 import { i18n } from '../../../../src/i18n'
 import { GButton } from '../../../../src/components/ui/basic/index.ts'
 import { GTimeline } from '../../../../src/components/ui/display/index.ts'

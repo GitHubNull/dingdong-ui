@@ -27,7 +27,7 @@
         @click="handlePrevPage"
         :aria-label="displayPrevText"
       >
-        <RiArrowLeftLine size="14" />
+        <DdArrowLeft size="14" />
         <span v-if="showPrevNext" class="ml-1">{{ displayPrevText }}</span>
       </button>
       
@@ -93,7 +93,7 @@
         :aria-label="displayNextText"
       >
         <span v-if="showPrevNext" class="mr-1">{{ displayNextText }}</span>
-        <RiArrowRightLine size="14" />
+        <DdArrowRight size="14" />
       </button>
     </div>
     
@@ -124,8 +124,7 @@ import type { ControlDensity } from '../types/density'
 import { usePaginationState } from './usePaginationState'
 import GSelect from '../basic/GSelect.vue'
 import GInput from '../basic/GInput.vue'
-import { RiArrowLeftLine, RiArrowRightLine } from '@remixicon/vue'
-
+import { DdArrowLeft, DdArrowRight } from '../icon/ddCompatIcons'
 interface PaginationProps {
   density?: ControlDensity
   current?: number

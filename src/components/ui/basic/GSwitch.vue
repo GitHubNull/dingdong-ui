@@ -11,7 +11,7 @@
     <div :class="switchClasses" :style="{ backgroundColor: modelValue ? checkedColor : uncheckedColor }">
       <div :class="[thumbClasses, { 'g-switch__thumb--checked': modelValue }]">
         <!-- Loading icon -->
-        <RiLoader4Line
+        <DdLoader
           v-if="loading"
           :size="iconSize"
           class="g-switch__loading-icon"
@@ -38,7 +38,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { isControlDisabled } from './controlState'
-import { RiLoader4Line } from '@remixicon/vue'
+import { DdLoader } from '../icon/ddCompatIcons'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
 import type { Component } from 'vue'
 import type { ControlDensity } from '../types/density'

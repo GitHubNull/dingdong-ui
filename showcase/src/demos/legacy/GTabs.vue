@@ -69,7 +69,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { Component } from 'vue'
-import { RiDashboardLine, RiGlobalLine, RiSettingsLine } from '@remixicon/vue'
+import { DdDashboard, DdGlobe, DdSettings } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GTabs, GTabPanel } from '../../../../src/components/ui/navigation/index.ts'
 
@@ -85,9 +85,9 @@ interface DemoTab {
 }
 
 const tabs = computed<DemoTab[]>(() => [
-  { name: 'overview', label: t('概览', 'Overview'), icon: RiDashboardLine },
-  { name: 'traffic', label: t('流量', 'Traffic'), icon: RiGlobalLine },
-  { name: 'settings', label: t('设置', 'Settings'), icon: RiSettingsLine }
+  { name: 'overview', label: t('概览', 'Overview'), icon: DdDashboard },
+  { name: 'traffic', label: t('流量', 'Traffic'), icon: DdGlobe },
+  { name: 'settings', label: t('设置', 'Settings'), icon: DdSettings }
 ])
 
 const activeTab = ref('overview')

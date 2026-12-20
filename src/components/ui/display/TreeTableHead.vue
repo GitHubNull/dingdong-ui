@@ -15,9 +15,9 @@
           <ColumnSlot v-if="column.slots.header" :density="column.density?.value" :slot="column.slots.header" :scope="headerScope(column)" />
           <span v-else>{{ column.props.header }}</span>
           <span v-if="column.props.sortable" class="g-treetable__sort-icon">
-            <RiArrowUpLine v-if="sortOrderOf(column) === 1" size="14" />
-            <RiArrowDownLine v-else-if="sortOrderOf(column) === -1" size="14" />
-            <RiArrowUpDownLine v-else size="14" class="g-treetable__sort-icon--inactive" />
+            <DdArrowUp v-if="sortOrderOf(column) === 1" size="14" />
+            <DdArrowDown v-else-if="sortOrderOf(column) === -1" size="14" />
+            <DdSort v-else size="14" class="g-treetable__sort-icon--inactive" />
           </span>
           <span
             v-if="multiSortBadge(column) !== null"
@@ -63,7 +63,7 @@
 <script setup lang="ts">
 import { computed, inject, reactive, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiArrowDownLine, RiArrowUpDownLine, RiArrowUpLine } from '@remixicon/vue'
+import { DdArrowDown, DdArrowUp, DdSort } from '../icon/ddCompatIcons'
 import ColumnSlot from './ColumnSlot'
 import { G_TREE_TABLE_CONTEXT } from './treeTableContext'
 import { columnDensityStyle, type GColumnInstance } from './columnRegistry'

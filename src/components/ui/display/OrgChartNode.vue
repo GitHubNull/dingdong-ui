@@ -31,8 +31,8 @@
         @click.stop="api.toggleCollapse(nodeKey)"
       >
         <slot name="toggleicon" :collapsed="collapsed">
-          <RiAddLine v-if="collapsed" size="14" />
-          <RiSubtractLine v-else size="14" />
+          <DdPlus v-if="collapsed" size="14" />
+          <DdMinus v-else size="14" />
         </slot>
       </button>
     </div>
@@ -52,7 +52,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiAddLine, RiSubtractLine } from '@remixicon/vue'
+import { DdMinus, DdPlus } from '../icon/ddCompatIcons'
 import { G_ORG_CHART_API } from './orgChartContext'
 import { nodeKey as resolveNodeKey } from './treeUtils'
 import type { TreeNode } from '../types'

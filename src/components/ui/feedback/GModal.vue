@@ -28,7 +28,7 @@
                   :aria-label="t('ui.modal.close')"
                   @click="handleClose"
                 >
-                  <RiCloseLine size="16" />
+                  <DdClose size="16" />
                 </button>
               </div>
             </div>
@@ -52,7 +52,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
-import { RiCloseLine } from '@remixicon/vue'
+import { DdClose } from '../icon/ddCompatIcons'
 import { useFeedbackDialog } from './useFeedbackDialog'
 import { useDensity } from '../../../composables/useDensity'
 import type { ContainerDensity } from '../types/density'

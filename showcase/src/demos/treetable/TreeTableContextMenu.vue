@@ -32,11 +32,11 @@
     >
       <p class="m-0 truncate px-3 py-1 text-xs text-slate-500">{{ contextNode?.name }}</p>
       <button type="button" class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-slate-700 hover:bg-slate-100" role="menuitem" @click="viewNode">
-        <RiEyeLine size="14" />
+        <DdEye size="14" />
         {{ t('查看', 'View') }}
       </button>
       <button type="button" class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-red-600 hover:bg-red-50" role="menuitem" @click="deleteNode">
-        <RiDeleteBinLine size="14" />
+        <DdDelete size="14" />
         {{ t('删除', 'Delete') }}
       </button>
     </div>
@@ -49,7 +49,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { RiDeleteBinLine, RiEyeLine } from '@remixicon/vue'
+import { DdDelete, DdEye } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GBadge, GColumn, GTreeTable } from '../../../../src/components/ui/display/index.ts'
 import type { TreeNode } from '../../../../src/components/ui/types/index.ts'

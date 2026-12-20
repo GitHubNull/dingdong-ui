@@ -26,7 +26,7 @@
       <GColumn field="name" :header="t('名称', 'Name')" :style="{ minWidth: '17rem' }">
         <template #body="{ node }">
           <span v-if="node.loading" class="inline-flex items-center gap-2 text-slate-500">
-            <RiLoader4Line class="animate-spin" size="14" />
+            <DdLoader class="animate-spin" size="14" />
             {{ node.name }}
           </span>
           <span v-else>{{ node.name }}</span>
@@ -47,7 +47,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { RiLoader4Line } from '@remixicon/vue'
+import { DdLoader } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GBadge, GColumn, GTreeTable } from '../../../../src/components/ui/display/index.ts'
 import type { TreeNode } from '../../../../src/components/ui/types/index.ts'

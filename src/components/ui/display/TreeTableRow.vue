@@ -40,8 +40,8 @@
             :aria-expanded="expanded"
             @click.stop="ctx.toggleExpand(flat)"
           >
-            <RiArrowDownSLine v-if="expanded" size="16" />
-            <RiArrowRightSLine v-else size="16" />
+            <DdChevronDown v-if="expanded" size="16" />
+            <DdChevronRight v-else size="16" />
           </button>
           <span v-else class="g-treetable__toggler-spacer" />
           <input
@@ -70,7 +70,7 @@
 <script setup lang="ts">
 import { computed, inject, watchEffect, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiArrowDownSLine, RiArrowRightSLine } from '@remixicon/vue'
+import { DdChevronDown, DdChevronRight } from '../icon/ddCompatIcons'
 import ColumnSlot from './ColumnSlot'
 import { G_TREE_TABLE_CONTEXT } from './treeTableContext'
 import type { FlatTreeNode } from './treeUtils'

@@ -8,7 +8,7 @@
         :disabled="nodes.length === 0"
         @click="clearNodes"
       >
-        <RiDeleteBinLine size="14" />
+        <DdDelete size="14" />
         {{ t('清空数据', 'Clear') }}
       </button>
       <span class="text-xs text-slate-500">{{ t('当前节点', 'Nodes') }} {{ nodes.length }}</span>
@@ -22,7 +22,7 @@
         <template #empty>
           <div class="flex flex-col items-center justify-center gap-2 py-8 text-center">
             <div class="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-              <RiFolderOpenLine size="24" />
+              <DdFolderOpen size="24" />
             </div>
             <p class="font-semibold text-slate-700">{{ t('还没有文件夹', 'No folders yet') }}</p>
             <p class="text-xs text-slate-500">
@@ -44,7 +44,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiDeleteBinLine, RiFolderAddLine, RiFolderOpenLine } from '@remixicon/vue'
+import { DdDelete, DdFolderOpen } from '../../../../src/components/ui/icon/ddCompatIcons'
+import { RiFolderAddLine } from '@remixicon/vue'
 import { i18n } from '../../../../src/i18n'
 import { GTree } from '../../../../src/components/ui/display/index.ts'
 import type { TreeExpandedKeys, TreeNode } from '../../../../src/components/ui/types/index.ts'

@@ -99,8 +99,8 @@
         <template #body="{ data }">
           <div class="inline-flex items-center gap-1">
             <span>{{ data.thisYearSales }}%</span>
-            <RiArrowUpLine v-if="data.thisYearSales >= data.lastYearSales" size="12" class="text-green-500" />
-            <RiArrowDownLine v-else size="12" class="text-red-500" />
+            <DdArrowUp v-if="data.thisYearSales >= data.lastYearSales" size="12" class="text-green-500" />
+            <DdArrowDown v-else size="12" class="text-red-500" />
           </div>
         </template>
       </GColumn>
@@ -126,7 +126,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiArrowDownLine, RiArrowUpLine } from '@remixicon/vue'
+import { DdArrowDown, DdArrowUp } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GColumn, GColumnGroup, GDataTable, GRow } from '../../../../src/components/ui/display/index.ts'
 import type { DataTableFilterMeta } from '../../../../src/components/ui/types/index.ts'

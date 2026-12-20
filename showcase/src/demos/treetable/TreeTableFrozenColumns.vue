@@ -16,8 +16,8 @@
       <GColumn field="name" :header="t('名称', 'Name')" frozen :style="{ width: '18rem' }">
         <template #body="{ node }">
           <span class="inline-flex min-w-0 items-center gap-1.5">
-            <RiFolder3Line v-if="node.children?.length" class="shrink-0 text-amber-500" size="16" />
-            <RiFileTextLine v-else class="shrink-0 text-slate-400" size="16" />
+            <DdFolder v-if="node.children?.length" class="shrink-0 text-amber-500" size="16" />
+            <DdFileText v-else class="shrink-0 text-slate-400" size="16" />
             <span class="truncate font-medium">{{ node.name }}</span>
           </span>
         </template>
@@ -52,7 +52,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiFileTextLine, RiFolder3Line } from '@remixicon/vue'
+import { DdFileText, DdFolder } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GBadge, GColumn, GTreeTable } from '../../../../src/components/ui/display/index.ts'
 import type { TreeNode } from '../../../../src/components/ui/types/index.ts'

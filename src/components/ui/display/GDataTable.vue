@@ -55,7 +55,7 @@
     <div v-if="loading" class="g-datatable__loading-overlay" aria-busy="true">
       <slot name="loading">
         <i v-if="loadingIcon" class="g-datatable__loading-icon" :class="loadingIcon" />
-        <RiLoader4Line v-else class="g-datatable__loading-icon" size="28" />
+        <DdLoader v-else class="g-datatable__loading-icon" size="28" />
         <span class="sr-only">{{ t('ui.dataTable.loading') }}</span>
       </slot>
     </div>
@@ -66,7 +66,7 @@
 import { computed, provide, ref, useSlots, watch } from 'vue'
 import { useDensity } from '../../../composables/useDensity'
 import { useI18n } from 'vue-i18n'
-import { RiLoader4Line } from '@remixicon/vue'
+import { DdLoader } from '../icon/ddCompatIcons'
 import GPaginator from '../navigation/GPaginator.vue'
 import DataTableBody from './DataTableBody.vue'
 import DataTableFooter from './DataTableFooter.vue'

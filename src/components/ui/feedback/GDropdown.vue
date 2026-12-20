@@ -4,7 +4,7 @@
       @click="handleTriggerClick"
       @mouseenter="trigger === 'hover' && openDropdown()"
       @mouseleave="trigger === 'hover' && startCloseTimer()">
-      <slot name="trigger"><GButton :disabled="disabled">Dropdown<RiArrowDownLine size="14" /></GButton></slot>
+      <slot name="trigger"><GButton :disabled="disabled">Dropdown<DdArrowDown size="14" /></GButton></slot>
     </div>
     <Transition name="dropdown">
       <div v-if="visible" :class="dropdownClasses" :style="menuStyle" :data-placement="placement"
@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { RiArrowDownLine } from '@remixicon/vue'
+import { DdArrowDown } from '../icon/ddCompatIcons'
 import GButton from '../basic/GButton.vue'
 import { useDensity } from '../../../composables/useDensity'
 import type { ContainerDensity } from '../types/density'

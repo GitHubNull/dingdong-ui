@@ -38,8 +38,8 @@
             :aria-label="flatRow.expanded ? t('ui.dataTable.collapseRow') : t('ui.dataTable.expandRow')"
             @click="ctx.state.toggleGroupExpansion(flatRow.groupValue, $event)"
           >
-            <RiArrowDownSLine v-if="flatRow.expanded" size="16" />
-            <RiArrowRightSLine v-else size="16" />
+            <DdChevronDown v-if="flatRow.expanded" size="16" />
+            <DdChevronRight v-else size="16" />
           </button>
           <ColumnSlot
             v-if="ctx.slots.groupheader"
@@ -74,7 +74,7 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onMounted, onUpdated, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiArrowDownSLine, RiArrowRightSLine } from '@remixicon/vue'
+import { DdChevronDown, DdChevronRight } from '../icon/ddCompatIcons'
 import ColumnSlot from './ColumnSlot'
 import DataTableRow from './DataTableRow.vue'
 import DataTableCell from './DataTableCell.vue'

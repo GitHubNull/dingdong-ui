@@ -36,9 +36,9 @@
         @click.stop="ctx.toggleNode($event, node, key)"
       >
         <ColumnSlot v-if="ctx.slots.nodetoggleicon" :slot="ctx.slots.nodetoggleicon" :scope="{ node, expanded }" />
-        <RiLoader4Line v-else-if="node.loading && ctx.props.loadingMode === 'icon'" class="g-tree__toggler-spinner" size="14" />
-        <RiArrowDownSLine v-else-if="expanded" size="14" />
-        <RiArrowRightSLine v-else size="14" />
+        <DdLoader v-else-if="node.loading && ctx.props.loadingMode === 'icon'" class="g-tree__toggler-spinner" size="14" />
+        <DdChevronDown v-else-if="expanded" size="14" />
+        <DdChevronRight v-else size="14" />
       </button>
       <span v-else class="g-tree__toggler g-tree__toggler--leaf" />
       <input
@@ -78,7 +78,7 @@
 <script setup lang="ts">
 import { computed, inject, ref, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiArrowDownSLine, RiArrowRightSLine, RiLoader4Line } from '@remixicon/vue'
+import { DdChevronDown, DdChevronRight, DdLoader } from '../icon/ddCompatIcons'
 import ColumnSlot from './ColumnSlot'
 import { G_TREE_CONTEXT, treeDragState } from './treeContext'
 import { nodeKey } from './treeUtils'

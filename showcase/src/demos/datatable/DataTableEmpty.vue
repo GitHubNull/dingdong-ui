@@ -30,7 +30,7 @@
       <template #empty>
         <div class="flex flex-col items-center justify-center gap-2 py-10 text-center">
           <span class="flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-gray-400">
-            <RiInboxLine size="28" aria-hidden="true" />
+            <DdEmptyBox size="28" aria-hidden="true" />
           </span>
           <p class="text-sm font-semibold text-gray-800">{{ t('还没有商品', 'No products yet') }}</p>
           <p class="text-xs text-gray-500">{{ t('加载示例数据后即可在此查看商品列表。', 'Load the sample data to see products listed here.') }}</p>
@@ -46,7 +46,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiInboxLine } from '@remixicon/vue'
+import { DdEmptyBox } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GColumn, GDataTable } from '../../../../src/components/ui/display/index.ts'
 import { btnClass, createProducts, statusBadgeClass, type ProductItem } from '../shared/data'

@@ -33,7 +33,7 @@
           {{ option.label }}
         </option>
       </select>
-      <RiArrowDownLine size="14" class="g-select__arrow" />
+      <DdArrowDown size="14" class="g-select__arrow" />
     </div>
     <span v-if="error" class="g-select__error-message">
       {{ error }}
@@ -43,7 +43,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { RiArrowDownLine } from '@remixicon/vue'
+import { DdArrowDown } from '../icon/ddCompatIcons'
 import { isControlDisabled } from './controlState'
 import type { SelectProps as Props } from '../types/basic'
 import { useDensity } from '../../../composables/useDensity'

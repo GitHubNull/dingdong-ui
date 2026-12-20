@@ -2,8 +2,8 @@
   <div class="g-http-message-panel" :data-kind="kind" :data-chrome="chrome" data-testid="g-http-message-panel" @focusin="emit('focusin', kind)">
     <!-- 分栏模式面板头：类型 + 协议 + 状态 + 工具条（对齐参照界面） -->
     <div v-if="chrome === 'split'" class="g-http-message-panel__header" data-testid="panel-header">
-      <RiSendPlaneLine v-if="kind === 'request'" size="14" class="g-http-message-panel__header-icon" />
-      <RiDownloadLine v-else size="14" class="g-http-message-panel__header-icon" />
+      <DdSend v-if="kind === 'request'" size="14" class="g-http-message-panel__header-icon" />
+      <DdDownload v-else size="14" class="g-http-message-panel__header-icon" />
       <span class="g-http-message-panel__header-label">{{ kindLabel }}</span>
       <span class="g-http-message-panel__header-protocol">{{ meta?.protocol || 'HTTP/1.1' }}</span>
       <span class="g-http-tab-header__status-sep">---</span>
@@ -123,7 +123,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiDownloadLine, RiSendPlaneLine } from '@remixicon/vue'
+import { DdDownload, DdSend } from '../icon/ddCompatIcons'
 import GEmpty from './GEmpty.vue'
 import GRadialMenu from '../feedback/GRadialMenu.vue'
 import GHttpRawView from './GHttpRawView.vue'

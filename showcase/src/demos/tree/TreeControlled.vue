@@ -2,15 +2,15 @@
   <div class="space-y-2">
     <div class="flex flex-wrap items-center gap-2">
       <button type="button" :class="btnClass" class="inline-flex items-center gap-1" @click="expandAll">
-        <RiExpandUpDownLine size="14" />
+        <DdExpand size="14" />
         {{ t('全部展开', 'Expand All') }}
       </button>
       <button type="button" :class="btnClass" class="inline-flex items-center gap-1" @click="collapseAll">
-        <RiContractUpDownLine size="14" />
+        <DdCollapse size="14" />
         {{ t('全部收起', 'Collapse All') }}
       </button>
       <button type="button" :class="btnClass" class="inline-flex items-center gap-1" @click="expandBranch">
-        <RiGitBranchLine size="14" />
+        <DdBranch size="14" />
         {{ t('仅展开研发分支', 'Expand R&D branch') }}
       </button>
       <span class="text-xs text-slate-500">{{ t('已展开', 'Expanded') }} {{ expandedCount }}</span>
@@ -38,7 +38,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiContractUpDownLine, RiExpandUpDownLine, RiGitBranchLine } from '@remixicon/vue'
+import { DdBranch, DdCollapse, DdExpand } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GTree } from '../../../../src/components/ui/display/index.ts'
 import type { TreeExpandedKeys, TreeNode } from '../../../../src/components/ui/types/index.ts'

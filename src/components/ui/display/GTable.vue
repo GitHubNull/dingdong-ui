@@ -62,9 +62,9 @@
             >
               <div class="g-table__header-content">
                 <span class="min-w-0 truncate" :title="column?.title || 'Unknown'">{{ column?.title || 'Unknown' }}</span>
-                <RiArrowUpDownLine v-if="column?.sortable && (!sortKey || sortKey !== column?.key)" size="12" class="shrink-0 text-gray-300" />
-                <RiSortAsc v-else-if="column?.sortable && sortKey === column?.key && sortOrder === 'asc'" size="12" class="shrink-0 text-blue-500" />
-                <RiSortDesc v-else-if="column?.sortable && sortKey === column?.key && sortOrder === 'desc'" size="12" class="shrink-0 text-blue-500" />
+                <DdSort v-if="column?.sortable && (!sortKey || sortKey !== column?.key)" size="12" class="shrink-0 text-gray-300" />
+                <DdSortAsc v-else-if="column?.sortable && sortKey === column?.key && sortOrder === 'asc'" size="12" class="shrink-0 text-blue-500" />
+                <DdSortDesc v-else-if="column?.sortable && sortKey === column?.key && sortOrder === 'desc'" size="12" class="shrink-0 text-blue-500" />
               </div>
               
               <!-- Column Resize Handle -->
@@ -132,7 +132,7 @@
       <div v-else-if="pageRows.length === 0" class="g-table__empty">
         <slot name="empty">
           <div class="g-table__empty-inner">
-            <RiInboxLine size="40" class="g-table__empty-icon" />
+            <DdEmptyBox size="40" class="g-table__empty-icon" />
             <p class="g-table__empty-title">{{ emptyText || t('ui.table.empty') }}</p>
             <p v-if="emptyHint" class="g-table__empty-hint">{{ emptyHint }}</p>
           </div>
@@ -167,7 +167,7 @@ import { computed } from 'vue'
 import { useDensity } from '../../../composables/useDensity'
 import type { ContainerDensity } from '../types/density'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
-import { RiArrowUpDownLine, RiSortAsc, RiSortDesc, RiInboxLine } from '@remixicon/vue'
+import { DdEmptyBox, DdSort, DdSortAsc, DdSortDesc } from '../icon/ddCompatIcons'
 import type { TableColumn } from '../types'
 export type { TableColumn } from '../types'
 import { useGTableColumns } from './composables/useGTableColumns'
@@ -242,7 +242,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const { density, densityStyle } = useDensity(() => props.density, 'container', 'g-table')
-const resizeIcon = computed(() => props.resizeHandleIcon ? resolveFasIcon(props.resizeHandleIcon) ?? RiArrowUpDownLine : undefined)
+const resizeIcon = computed(() => props.resizeHandleIcon ? resolveFasIcon(props.resizeHandleIcon) ?? DdSort : undefined)
 const tableStyle = computed(() => {
   if (props.tableLayout === 'fixed') {
     return { width: '100%', minWidth: '100%', tableLayout: 'fixed' as const }

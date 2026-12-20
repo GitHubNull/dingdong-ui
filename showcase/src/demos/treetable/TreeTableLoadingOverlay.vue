@@ -4,7 +4,7 @@
       <span class="text-sm font-medium">{{ t('远程加载模拟', 'Simulated remote loading') }}</span>
       <button type="button" :class="btnClass" :disabled="loading" @click="refresh">
         <span class="inline-flex items-center gap-1.5">
-          <RiRefreshLine size="14" :class="loading ? 'animate-spin' : ''" />
+          <DdRefresh size="14" :class="loading ? 'animate-spin' : ''" />
           {{ loading ? t('加载中…', 'Loading…') : t('刷新数据', 'Refresh') }}
         </span>
       </button>
@@ -19,7 +19,7 @@
     >
       <template #loading>
         <span class="inline-flex items-center gap-2 rounded-md bg-white/90 px-3 py-2 text-sm text-slate-600 shadow">
-          <RiLoader4Line class="animate-spin text-blue-600" size="18" />
+          <DdLoader class="animate-spin text-blue-600" size="18" />
           {{ t('正在加载数据…', 'Loading data…') }}
         </span>
       </template>
@@ -39,7 +39,7 @@
 
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
-import { RiLoader4Line, RiRefreshLine } from '@remixicon/vue'
+import { DdLoader, DdRefresh } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GBadge, GColumn, GTreeTable } from '../../../../src/components/ui/display/index.ts'
 import type { TreeNode } from '../../../../src/components/ui/types/index.ts'

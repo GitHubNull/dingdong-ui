@@ -11,7 +11,7 @@
         :aria-expanded="drawerOpen"
         @click="drawerOpen = !drawerOpen"
       >
-        <RiCloseLine v-if="drawerOpen" size="20" />
+        <DdClose v-if="drawerOpen" size="20" />
         <RiMenuLine v-else size="20" />
       </button>
       <a href="#/" class="text-base font-semibold">dingdong-ui</a>
@@ -104,7 +104,8 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { RiCloseLine, RiMenuLine } from '@remixicon/vue'
+import { DdClose } from '../../src/components/ui/icon/ddCompatIcons'
+import { RiMenuLine } from '@remixicon/vue'
 import { i18n } from '../../src/i18n'
 import { initRouter, route } from './router'
 import { catalogGroups, findCatalog, findEntry } from './registry'

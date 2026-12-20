@@ -50,8 +50,8 @@
             :aria-expanded="showCode"
             @click="toggleCode"
           >
-            <RiCloseLine v-if="showCode" size="18" />
-            <RiCodeSSlashLine v-else size="18" />
+            <DdClose v-if="showCode" size="18" />
+            <DdCode v-else size="18" />
           </button>
           <button
             v-if="showCode"
@@ -62,7 +62,7 @@
             :aria-pressed="fullCode"
             @click="toggleFullCode"
           >
-            <RiExpandUpDownLine size="18" />
+            <DdExpand size="18" />
           </button>
           <button
             type="button"
@@ -71,8 +71,8 @@
             :aria-label="t('复制代码', 'Copy code')"
             @click="copyCode"
           >
-            <RiCheckLine v-if="copied" size="18" class="text-green-600" />
-            <RiFileCopyLine v-else size="18" />
+            <DdCheck v-if="copied" size="18" class="text-green-600" />
+            <DdCopy v-else size="18" />
           </button>
         </div>
       </div>
@@ -90,7 +90,7 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
-import { RiCheckLine, RiCloseLine, RiCodeSSlashLine, RiExpandUpDownLine, RiFileCopyLine } from '@remixicon/vue'
+import { DdCheck, DdClose, DdCode, DdCopy, DdExpand } from '../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../src/i18n'
 import type { ShowcaseExample } from '../registry/types'
 import { exampleAnchorId } from '../utils/slug'

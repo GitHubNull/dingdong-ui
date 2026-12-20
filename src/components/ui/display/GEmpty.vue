@@ -34,10 +34,7 @@ import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import { useDensity } from '../../../composables/useDensity'
 import type { ControlDensity } from '../types/density'
-import {
-  RiLockLine,
-  RiWifiOffLine
-} from '@remixicon/vue'
+import { DdLock, DdWifiOff } from '../icon/ddCompatIcons'
 import { ddIconComponent } from '../icon/ddIconComponent'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
 import type { Component } from 'vue'
@@ -72,8 +69,8 @@ const emptyClasses = computed(() => {
 const typeIconMap: Record<NonNullable<EmptyProps['type']>, Component> = {
   default: ddIconComponent('dd-empty-box'),
   search: ddIconComponent('dd-empty-search'),
-  network: RiWifiOffLine,
-  permission: RiLockLine,
+  network: DdWifiOff,
+  permission: DdLock,
   error: ddIconComponent('dd-empty-error')
 }
 

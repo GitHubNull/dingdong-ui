@@ -2,6 +2,18 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.9.0] - 2026-12-20
+
+### Changed
+
+- 升级依赖 `dingdong-icons` 至 `^0.5.0`（365 个 `dd-*` 图标 / 10 个分组），同步 `pnpm-lock.yaml`；兼容转发层补齐 `UI / Security / Network / Codec / Widget / Platform` 六组名称清单导出。
+- 组件与展示站全量迁移 `@remixicon/vue` 图标为 `dd-*` 单色兼容组件：新增 `src/components/ui/icon/ddCompatIcons.ts`（基于 `ddMonoIconComponent`，点缀色跟随 `currentColor`、未传 `size` 默认 24px 与 RemixIcon 观感一致），`src/` 42 个组件、4 个测试与 `showcase/src` 49 个文件完成替换；`test/icon/ddIcon.spec.ts` 断言同步为十组 365 个。
+- `feedbackIconMap` 改用 `dd-*` 单色兼容组件；`fasIconMap` 83/91 条目改为 `dd-*`（其余 8 条与展示站 18 个无等价图标保留 RemixIcon，登记于 `dingdong-icons/docs/icon-gap-list.md`）。
+
+### Added
+
+- `src/components/ui/icon/ddIconNames{Ui,Security,Network,Codec,Widget,Platform}.ts` 分组转发与 `ddIconComponent.ts` 的 `ddMonoIconComponent` / `DdIconComponentOptions` 转发。
+
 ## [0.8.0] - 2026-12-19
 
 ### Changed

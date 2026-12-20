@@ -11,7 +11,7 @@
         }}
       </p>
       <div class="relative mx-auto max-w-md">
-        <RiSearchLine size="18" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+        <DdSearch size="18" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
         <input
           ref="searchInput"
           v-model="query"
@@ -28,7 +28,7 @@
           :aria-label="t('清除搜索', 'Clear search')"
           @click="clearQuery"
         >
-          <RiCloseLine size="16" />
+          <DdClose size="16" />
         </button>
       </div>
       <p v-if="isFiltering" class="mt-4 text-sm text-gray-500">
@@ -75,7 +75,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiCloseLine, RiSearchLine } from '@remixicon/vue'
+import { DdClose, DdSearch } from '../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../src/i18n'
 import { catalogComponents, catalogGroups } from '../registry'
 import ComponentThumb from '../components/ComponentThumb.vue'

@@ -21,7 +21,7 @@
           :aria-label="collapsed ? t('ui.panel.expand') : t('ui.panel.collapse')"
           @click.stop="toggleCollapse"
         >
-          <RiArrowDownLine size="14" :class="{ 'g-panel__toggle-icon--collapsed': collapsed }" />
+          <DdArrowDown size="14" :class="{ 'g-panel__toggle-icon--collapsed': collapsed }" />
         </button>
       </div>
     </div>
@@ -39,8 +39,7 @@ import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { useDensity } from '../../../composables/useDensity'
 import type { ContainerDensity } from '../types/density'
-import { RiArrowDownLine } from '@remixicon/vue'
-
+import { DdArrowDown } from '../icon/ddCompatIcons'
 interface Props {
   density?: ContainerDensity
   header?: string

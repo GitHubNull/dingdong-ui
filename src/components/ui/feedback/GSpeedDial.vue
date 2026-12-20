@@ -96,7 +96,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiAddLine, RiCloseLine } from '@remixicon/vue'
+import { DdClose, DdPlus } from '../icon/ddCompatIcons'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
 import {
   arrowKeyAction,
@@ -248,7 +248,7 @@ function itemStyle(index: number): Record<string, string> {
 // ---------- 图标 ----------
 const mainIcon = computed(() => {
   if (props.showIcon || props.hideIcon) return null
-  return isVisible.value ? RiCloseLine : RiAddLine
+  return isVisible.value ? DdClose : DdPlus
 })
 
 function resolveItemIcon(icon?: string) {

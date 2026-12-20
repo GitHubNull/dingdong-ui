@@ -39,7 +39,7 @@
         :disabled="disabled || readonly"
         @click="clearValue"
       >
-        <RiCloseLine size="14" />
+        <DdClose size="14" />
       </button>
       <component :is="resolveFasIcon(suffixIcon)" v-if="suffixIcon" size="16" class="g-input__suffix-icon" />
     </div>
@@ -52,7 +52,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { ref, computed, nextTick } from 'vue'
-import { RiCloseLine } from '@remixicon/vue'
+import { DdClose } from '../icon/ddCompatIcons'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
 import { isControlDisabled } from './controlState'
 import type { InputProps as Props } from '../types/basic'

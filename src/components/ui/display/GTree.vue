@@ -5,7 +5,7 @@
     </div>
     <div v-if="filter" class="g-tree__filter-container">
       <slot name="filtericon">
-        <RiSearchLine class="g-tree__filter-icon" size="16" aria-hidden="true" />
+        <DdSearch class="g-tree__filter-icon" size="16" aria-hidden="true" />
       </slot>
       <input
         v-model="filterValue"
@@ -33,12 +33,12 @@
     </div>
     <div v-if="loading && loadingMode === 'mask'" class="g-tree__loading-mask" aria-busy="true">
       <i v-if="loadingIcon" class="g-tree__loading-icon" :class="loadingIcon" />
-      <RiLoader4Line v-else class="g-tree__loading-icon" size="24" />
+      <DdLoader v-else class="g-tree__loading-icon" size="24" />
       <span class="sr-only">{{ t('ui.tree.loading') }}</span>
     </div>
     <div v-else-if="loading && loadingMode === 'icon'" class="g-tree__loading-indicator" aria-busy="true">
       <i v-if="loadingIcon" class="g-tree__loading-icon" :class="loadingIcon" />
-      <RiLoader4Line v-else class="g-tree__loading-icon" size="24" />
+      <DdLoader v-else class="g-tree__loading-icon" size="24" />
       <span class="sr-only">{{ t('ui.tree.loading') }}</span>
     </div>
     <div v-if="$slots.footer" class="g-tree__footer">
@@ -50,7 +50,7 @@
 <script setup lang="ts">
 import { computed, nextTick, provide, ref, toRef, useSlots, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiLoader4Line, RiSearchLine } from '@remixicon/vue'
+import { DdLoader, DdSearch } from '../icon/ddCompatIcons'
 import GTreeNode from './GTreeNode.vue'
 import { G_TREE_CONTEXT, resetTreeDragState, treeDragState, type TreeContext } from './treeContext'
 import { useTreeKeyboard } from './composables/useTreeKeyboard'

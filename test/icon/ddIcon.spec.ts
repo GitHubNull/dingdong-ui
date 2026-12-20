@@ -18,6 +18,12 @@ import { DD_ICON_NAMES_NAV } from '@/components/ui/icon/ddIconNamesNav'
 import { DD_ICON_NAMES_PLUGIN } from '@/components/ui/icon/ddIconNamesPlugin'
 import { DD_ICON_NAMES_DOMAIN } from '@/components/ui/icon/ddIconNamesDomain'
 import { DD_ICON_NAMES_STATE } from '@/components/ui/icon/ddIconNamesState'
+import { DD_ICON_NAMES_UI } from '@/components/ui/icon/ddIconNamesUi'
+import { DD_ICON_NAMES_SECURITY } from '@/components/ui/icon/ddIconNamesSecurity'
+import { DD_ICON_NAMES_NETWORK } from '@/components/ui/icon/ddIconNamesNetwork'
+import { DD_ICON_NAMES_CODEC } from '@/components/ui/icon/ddIconNamesCodec'
+import { DD_ICON_NAMES_WIDGET } from '@/components/ui/icon/ddIconNamesWidget'
+import { DD_ICON_NAMES_PLATFORM } from '@/components/ui/icon/ddIconNamesPlatform'
 
 // 兼容旧版 Vitest 在 Node 24 + happy-dom 下对 Vue CJS 命名导出的加载。
 vi.mock('vue', async () => {
@@ -26,13 +32,20 @@ vi.mock('vue', async () => {
 })
 
 describe('DdIcon 注册表', () => {
-  it('联合类型由四类清单组装且全局唯一', () => {
+  it('联合类型由十类清单组装且全局唯一（365 个）', () => {
     const all = [
       ...DD_ICON_NAMES_NAV,
       ...DD_ICON_NAMES_PLUGIN,
       ...DD_ICON_NAMES_DOMAIN,
-      ...DD_ICON_NAMES_STATE
+      ...DD_ICON_NAMES_STATE,
+      ...DD_ICON_NAMES_UI,
+      ...DD_ICON_NAMES_SECURITY,
+      ...DD_ICON_NAMES_NETWORK,
+      ...DD_ICON_NAMES_CODEC,
+      ...DD_ICON_NAMES_WIDGET,
+      ...DD_ICON_NAMES_PLATFORM
     ]
+    expect(DD_ICON_NAMES).toHaveLength(365)
     expect([...DD_ICON_NAMES]).toEqual(all)
     expect(new Set(all).size).toBe(all.length)
   })

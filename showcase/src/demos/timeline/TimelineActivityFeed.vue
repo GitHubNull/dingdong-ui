@@ -2,7 +2,7 @@
   <div class="space-y-2">
     <div class="mx-auto max-w-2xl">
       <div class="mb-4 flex items-center gap-3">
-        <RiHistoryLine size="16" class="text-gray-500" />
+        <DdHistory size="16" class="text-gray-500" />
         <span class="text-lg font-semibold text-gray-900">{{ t('最近动态', 'Recent Activity') }}</span>
       </div>
       <GTimeline :value="entries" data-key="id">
@@ -39,7 +39,7 @@
                   :key="detail"
                   class="flex items-start gap-2 font-mono text-sm text-gray-600"
                 >
-                  <RiSubtractLine size="12" class="mt-1.5 shrink-0 text-gray-400" />
+                  <DdMinus size="12" class="mt-1.5 shrink-0 text-gray-400" />
                   {{ detail }}
                 </li>
               </ul>
@@ -56,7 +56,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RiHistoryLine, RiSubtractLine } from '@remixicon/vue'
+import { DdHistory, DdMinus } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GTimeline } from '../../../../src/components/ui/display/index.ts'
 import { createActivityFeed, initials } from '../shared/data'

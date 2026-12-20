@@ -21,7 +21,7 @@
     </div>
     <div v-if="logs.length" class="rounded border border-gray-200 bg-white p-3">
       <p class="mb-2 flex items-center gap-1 text-xs font-medium text-gray-500">
-        <RiHistoryLine size="14" />
+        <DdHistory size="14" />
         {{ t('动作日志', 'Action log') }}
       </p>
       <p v-for="(entry, index) in logs" :key="`${entry}-${index}`" class="text-xs text-gray-600">{{ entry }}</p>
@@ -37,7 +37,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RiHistoryLine } from '@remixicon/vue'
+import { DdHistory } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GSpeedDial } from '../../../../src/components/ui/feedback/index.ts'
 import type { SpeedDialItem } from '../../../../src/components/ui/types/index.ts'

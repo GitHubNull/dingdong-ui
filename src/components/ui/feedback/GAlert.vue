@@ -43,7 +43,7 @@
         :aria-label="displayCloseText"
       >
         <span v-if="closeText">{{ closeText }}</span>
-        <component v-else :is="resolveFasIcon(closeIcon) || RiCloseLine" size="14" />
+        <component v-else :is="resolveFasIcon(closeIcon) || DdClose" size="14" />
       </button>
     </div>
   </Transition>
@@ -52,7 +52,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
-import { RiCloseLine } from '@remixicon/vue'
+import { DdClose } from '../icon/ddCompatIcons'
 import { feedbackIconMap, resolveFasIcon } from '../../../utils/fasIconMap'
 import { useDensity } from '../../../composables/useDensity'
 import type { ControlDensity } from '../types/density'

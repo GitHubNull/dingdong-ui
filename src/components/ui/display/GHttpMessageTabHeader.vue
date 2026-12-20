@@ -18,8 +18,8 @@
       @keydown.right.prevent="moveTab(key, 1)"
       @keydown.enter.prevent="select(key)"
     >
-      <RiSendPlaneLine v-if="key === 'request'" size="14" class="g-http-tab-header__icon" />
-      <RiDownloadLine v-else size="14" class="g-http-tab-header__icon" />
+      <DdSend v-if="key === 'request'" size="14" class="g-http-tab-header__icon" />
+      <DdDownload v-else size="14" class="g-http-tab-header__icon" />
       <span class="g-http-tab-header__label">{{ labelOf(key) }}</span>
       <span v-if="badgeOf(key)" class="g-http-tab-header__badge">{{ badgeOf(key) }}</span>
     </div>
@@ -37,7 +37,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, toRef, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RiDownloadLine, RiSendPlaneLine } from '@remixicon/vue'
+import { DdDownload, DdSend } from '../icon/ddCompatIcons'
 import { useTabDragReorder } from './composables/useTabDragReorder'
 import type { HttpMessageKind, HttpMessageMeta } from './httpUtils/httpTypes'
 
