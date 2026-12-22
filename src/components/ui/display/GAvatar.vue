@@ -59,8 +59,8 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   shape: 'circle',
-  backgroundColor: '#f3f4f6',
-  color: '#6b7280'
+  backgroundColor: 'rgb(var(--c-gray-100, 243 244 246))',
+  color: 'rgb(var(--c-gray-500, 107 114 128))'
 })
 
 const { tokens, densityStyle } = useDensity(() => props.density, 'control', 'g-avatar')

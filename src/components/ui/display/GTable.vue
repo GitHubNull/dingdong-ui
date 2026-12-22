@@ -83,18 +83,17 @@
         <!-- Table Body -->
         <tbody class="g-table__body">
           <tr
-            v-for="(row, index) in pageRows"
+            v-for="row in rowModels"
             :key="row.key"
-            :class="['g-table__row', { 'g-table__row--hoverable cursor-pointer': hoverable, 'g-table__row--striped': striped && index % 2 === 1 }, getRowColorClass(row.record)]"
-            :style="getRowColorStyle(row.record)"
-            @click="handleRowClick(row.record, rowIndex(index))"
-            @dblclick="handleRowDblclick(row.record, rowIndex(index), $event)"
-            @contextmenu.prevent="handleRowRightClick(row.record, rowIndex(index), $event)"
-            :title="t('ui.table.color', { color: row.record?.color || t('ui.table.noColor'), css: getRowColorClass(row.record) })"
+            :class="['g-table__row', { 'g-table__row--hoverable cursor-pointer': hoverable, 'g-table__row--striped': striped && row.pageIndex % 2 === 1, 'g-table__row--active': row.active }, row.colorClass]"
+            :style="row.style"
+            @click="handleRowClick(row.record, row.index, $event)"
+            @dblclick="handleRowDblclick(row.record, row.index, $event)"
+            @contextmenu.prevent="handleRowRightClick(row.record, row.index, $event)"
           >
             <!-- Row Number Cell -->
             <td v-if="showRowNumber" class="g-table__cell g-table__cell--row-number">
-              {{ props.rowNumberStart === undefined ? rowIndex(index) + 1 : props.rowNumberStart + index }}
+              {{ props.rowNumberStart === undefined ? row.index + 1 : props.rowNumberStart + row.pageIndex }}
             </td>
             
             <!-- Selection Cell -->
@@ -118,7 +117,7 @@
                 :name="`cell-${column?.key || 'default'}`"
                 :record="row.record"
                 :value="getColumnValue(row.record, column)"
-                :index="rowIndex(index)"
+                :index="row.index"
               >
                 {{ getDisplayValue(row.record, column) }}
               </slot>
@@ -176,7 +175,7 @@ import { useGTableSelection } from './composables/useGTableSelection'
 import { useGTableResize } from './composables/useGTableResize'
 import { useGTableColumnDrag } from './composables/useGTableColumnDrag'
 import { useGTableRowColor } from './composables/useGTableRowColor'
-import { useGTableRows } from './composables/useGTableRows'
+import { useGTableRows, type GTableRow } from './composables/useGTableRows'
 import { usePaginationState } from '../navigation/usePaginationState'
 import { paginateSlice } from './listUtils'
 import GPagination from '../navigation/GPagination.vue'
@@ -217,6 +216,12 @@ interface Props {
   emptyText?: string
   /** 空态提示（可选第二行说明） */
   emptyHint?: string
+  /** 当前选中行（持久高亮，匹配 rowKey） */
+  activeRowKey?: string | number | null
+  /** 受控排序字段（undefined=非受控；''=受控无排序） */
+  sortKey?: string
+  /** 受控排序方向 */
+  sortOrder?: 'asc' | 'desc' | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -238,7 +243,8 @@ const props = withDefaults(defineProps<Props>(), {
   resizeHandleIcon: '',
   showBorder: true,
   fillHeight: false,
-  tableLayout: 'auto'
+  tableLayout: 'auto',
+  activeRowKey: null
 })
 
 const { density, densityStyle } = useDensity(() => props.density, 'container', 'g-table')
@@ -251,7 +257,7 @@ const tableStyle = computed(() => {
 })
 
 const emit = defineEmits<{
-  'row-click': [record: any, index: number]
+  'row-click': [record: any, index: number, event?: MouseEvent]
   'row-dblclick': [record: any, index: number]
   'row-right-click': [record: any, index: number, event: MouseEvent]
   'selection-change': [selectedRowKeys: (string | number)[], selectedRows: any[]]
@@ -279,7 +285,8 @@ const sourceRows = useGTableRows(props)
 const { sortKey, sortOrder, sortedData, handleHeaderClick } = useGTableSort(
   sourceRows, safeColumns, getColumnValue,
   (key, order) => emit('sort-change', key, order),
-  () => props.paginationMode === 'remote', () => props.loading
+  () => props.paginationMode === 'remote', () => props.loading,
+  { sortKey: () => props.sortKey, sortOrder: () => props.sortOrder }
 )
 const { current: currentPage, pageSize: currentPageSize, total: totalRecords, first, change: handlePageChange } = usePaginationState({
   get current() { return props.current },
@@ -318,17 +325,56 @@ const {
 
 const { getRowColorClass, getRowColorStyle } = useGTableRowColor()
 
-// 行点击事件处理
-const handleRowClick = (record: any, index: number) => {
+const rowClickGuardSelector = 'input, button, a, [contenteditable="true"]'
+const EMPTY_ROW_STYLE: Record<string, string> = {}
+
+const getRowStyle = (record: any, active: boolean): Record<string, string> => {
+  const colorStyle = getRowColorStyle(record)
+  if (Object.keys(colorStyle).length === 0) return EMPTY_ROW_STYLE
+  if (!active) return colorStyle
+  // 选中行隐藏自定义背景，但保留左侧色条
+  const { backgroundColor: _backgroundColor, ...rest } = colorStyle
+  return rest
+}
+
+interface GTableRowModel extends GTableRow {
+  active: boolean
+  colorClass: string
+  style: Record<string, string>
+  pageIndex: number
+  index: number
+}
+
+// 每行只计算一次 key / 高亮 / 颜色，模板不再重复调用 getRowColorClass 等
+const rowModels = computed<GTableRowModel[]>(() => {
+  const activeKey = props.activeRowKey
+  const hasActiveKey = activeKey !== null && activeKey !== undefined && activeKey !== ''
+  return pageRows.value.map((row, index) => {
+    const active = hasActiveKey && row.key === String(activeKey)
+    return {
+      ...row,
+      active,
+      colorClass: getRowColorClass(row.record),
+      style: getRowStyle(row.record, active),
+      pageIndex: index,
+      index: rowIndex(index)
+    }
+  })
+})
+
+// 行点击事件处理：交互控件上的点击不触发行级动作
+const handleRowClick = (record: any, index: number, event?: MouseEvent) => {
   if (!record || props.loading) return
-  emit('row-click', record, index)
+  const target = event?.target as HTMLElement | null
+  if (target?.closest(rowClickGuardSelector)) return
+  emit('row-click', record, index, event)
 }
 
 // 行双击事件处理：交互控件上的双击不触发行级动作
 const handleRowDblclick = (record: any, index: number, event: MouseEvent) => {
   if (!record || props.loading) return
   const target = event.target as HTMLElement | null
-  if (target?.closest('input, button, a, [contenteditable="true"]')) return
+  if (target?.closest(rowClickGuardSelector)) return
   emit('row-dblclick', record, index)
 }
 

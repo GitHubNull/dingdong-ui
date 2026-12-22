@@ -267,7 +267,7 @@ const paragraphLines = computed(() => {
 
 .g-skeleton--animated .g-skeleton__line,
 .g-skeleton--animated .g-skeleton__avatar-placeholder {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background: linear-gradient(90deg, rgb(var(--c-gray-100, 240 240 240)) 25%, rgb(var(--c-gray-200, 224 224 224)) 50%, rgb(var(--c-gray-100, 240 240 240)) 75%);
   background-size: 200px 100%;
   animation: g-skeleton-loading 1.5s infinite;
 }
@@ -293,16 +293,4 @@ const paragraphLines = computed(() => {
 }
 
 /* 暗色模式 */
-@media (prefers-color-scheme: dark) {
-  .g-skeleton__line,
-  .g-skeleton__avatar-placeholder {
-    @apply bg-gray-700;
-  }
-  
-  .g-skeleton--animated .g-skeleton__line,
-  .g-skeleton--animated .g-skeleton__avatar-placeholder {
-    background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
-    background-size: 200px 100%;
-  }
-}
 </style>

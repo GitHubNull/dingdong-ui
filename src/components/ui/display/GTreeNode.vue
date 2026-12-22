@@ -80,7 +80,7 @@ import { computed, inject, ref, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DdChevronDown, DdChevronRight, DdLoader } from '../icon/ddCompatIcons'
 import ColumnSlot from './ColumnSlot'
-import { G_TREE_CONTEXT, treeDragState } from './treeContext'
+import { G_TREE_CONTEXT } from './treeContext'
 import { nodeKey } from './treeUtils'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
 import type { TreeNode } from '../types'
@@ -229,6 +229,6 @@ function onDragEnd(): void {
 .g-tree__drop-point { @apply h-0.5 mx-1 my-0.5 rounded bg-blue-500; }
 .g-tree__node:focus-visible { outline: none; }
 .g-tree__node:focus-visible > .g-tree__node-content {
-  outline: 2px solid rgb(37 99 235); outline-offset: -2px; border-radius: 4px;
+  outline: 2px solid rgb(var(--c-blue-600, 37 99 235)); outline-offset: -2px; border-radius: 4px;
 }
 </style>

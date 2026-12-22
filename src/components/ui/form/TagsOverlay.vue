@@ -25,7 +25,7 @@
             @mousedown.prevent="!item.disabled && $emit('select', item)"
             @mouseenter="focusOnHover && !item.disabled ? $emit('option-focus', flatIndexOf(groupIndex, item)) : undefined"
           >
-            <template v-for="(part, partIndex) in highlightParts(item.value, query)" :key="partIndex">
+            <template v-for="part in highlightPartsKeyed(item.value, query)" :key="part.key">
               <mark v-if="part.match" class="g-inputtags-overlay__highlight">{{ part.text }}</mark>
               <template v-else>{{ part.text }}</template>
             </template>
@@ -39,10 +39,11 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { highlightParts, resolveOptionKey, type SuggestionGroup, type SuggestionItem } from './inputTagsUtils'
 
-const { t } = useI18n()
+function highlightPartsKeyed(text: string, query: string) {
+  return highlightParts(text, query).map((part, key) => ({ ...part, key }))
+}
 
 const props = withDefaults(
   defineProps<{

@@ -16,6 +16,16 @@
   @apply bg-gray-50 cursor-default;
 }
 
+/* 仅步进模式：保持正常底色、隐藏文本插入光标，不禁用加减按钮 */
+.g-number-input__input--step-only {
+  @apply bg-white;
+  caret-color: transparent;
+}
+
+.g-number-input__input--step-only:disabled {
+  @apply bg-gray-50 cursor-not-allowed;
+}
+
 /* 尺寸变体 */
 .g-number-input--small .g-number-input__input {
   @apply px-2 py-1 text-sm;
@@ -132,7 +142,7 @@
 .g-number-input--framed > .g-number-input__control {
   flex: 0 0 28px;
   align-self: stretch;
-  border-right: 1px solid #d1d5db;
+  border-right: 1px solid rgb(var(--c-gray-300, 209 213 219));
   border-radius: 5px 0 0 5px;
 }
 .g-number-input--both .g-number-input__control--up { border-bottom: 0; }

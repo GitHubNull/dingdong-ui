@@ -144,27 +144,3 @@
 }
 
 /* 暗色模式 */
-@media (prefers-color-scheme: dark) {
-  .g-pagination__total,
-  .g-pagination__jumper-text {
-    @apply text-gray-300;
-  }
-  
-  .g-pagination__button {
-    @apply bg-gray-800 border-gray-600 text-gray-300;
-    @apply hover:bg-gray-700 hover:border-blue-500;
-  }
-  
-  .g-pagination__button--active {
-    @apply bg-blue-600 border-blue-600 text-white;
-  }
-  
-  .g-pagination__button--disabled {
-    @apply bg-gray-900 border-gray-700 text-gray-500;
-    @apply hover:bg-gray-900 hover:border-gray-700;
-  }
-  
-  .g-pagination__ellipsis {
-    @apply text-gray-500;
-  }
-}

@@ -88,15 +88,20 @@ describe('GPaginator', () => {
 
   it('RowsPerPageDropdown 切换每页行数并回到第一页', async () => {
     const wrapper = mountPaginator({ rowsPerPageOptions: [10, 20, 50], first: 50, template: 'RowsPerPageDropdown' })
-    const select = wrapper.find('select')
-    expect(select.exists()).toBe(true)
-    // aria-label 经 GSelect ariaLabel prop 透传到原生 select（Lighthouse select-name 回归）
-    expect(select.attributes('aria-label')).toBeTruthy()
-    await select.setValue('20')
+    const trigger = wrapper.find('.g-select')
+    expect(trigger.exists()).toBe(true)
+    // aria-label 经 GSelect ariaLabel prop 透传到 combobox 触发器（Lighthouse select-name 回归）
+    expect(trigger.attributes('aria-label')).toBeTruthy()
+    await trigger.trigger('click')
+    const items = Array.from(document.body.querySelectorAll<HTMLElement>('.g-select__option'))
+    expect(items.map(item => item.textContent?.trim())).toEqual(['10', '20', '50'])
+    items[1].dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await wrapper.vm.$nextTick()
     expect(wrapper.emitted('update:rows')?.[0]).toEqual([20])
     expect(wrapper.emitted('update:first')?.[0]).toEqual([0])
     const pageEvent = wrapper.emitted('page')?.[0]?.[0] as any
     expect(pageEvent).toMatchObject({ first: 0, rows: 20, page: 0, pageCount: 5 })
+    wrapper.unmount()
   })
 
   it('JumpToPageInput 回车跳页', async () => {

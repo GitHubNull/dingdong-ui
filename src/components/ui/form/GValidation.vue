@@ -416,33 +416,4 @@ defineExpose({
 }
 
 /* 暗色模式 */
-@media (prefers-color-scheme: dark) {
-  .g-validation__label {
-    @apply text-gray-300;
-  }
-  
-  .g-validation--error .g-validation__label {
-    @apply text-red-400;
-  }
-  
-  .g-validation--success .g-validation__label {
-    @apply text-green-400;
-  }
-  
-  .g-validation--validating .g-validation__label {
-    @apply text-blue-400;
-  }
-  
-  .g-validation__error {
-    @apply text-red-400;
-  }
-  
-  .g-validation__help {
-    @apply text-gray-400;
-  }
-  
-  .g-validation__success {
-    @apply text-green-400;
-  }
-}
 </style>

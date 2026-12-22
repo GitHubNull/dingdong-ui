@@ -23,6 +23,7 @@ export { default as GRadialMenu } from './GRadialMenu.vue'
 // 反馈提示组件
 export { default as GAlert } from './GAlert.vue'
 export { default as GMessage } from './GMessage.vue'
+export { default as GToast } from './GToast.vue'
 
 // 加载和确认组件
 export { default as GLoading } from './GLoading.vue'

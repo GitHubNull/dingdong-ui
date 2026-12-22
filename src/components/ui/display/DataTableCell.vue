@@ -42,8 +42,8 @@ const contentStyle = computed(() => {
     height: `${props.itemSize}px`, boxSizing: 'border-box' as const,
     display: 'flex', alignItems: 'center', minWidth: 0,
     ...padding,
-    borderTop: props.gridlines ? '1px solid rgb(226 232 240)' : undefined,
-    borderBottom: props.gridlines ? '1px solid rgb(226 232 240)' : undefined,
+    borderTop: props.gridlines ? '1px solid rgb(var(--c-slate-200, 226 232 240))' : undefined,
+    borderBottom: props.gridlines ? '1px solid rgb(var(--c-slate-200, 226 232 240))' : undefined,
     '--g-table-cell-density-min-height': tokens ? `${controlHeight}px` : 'initial'
   }
 })

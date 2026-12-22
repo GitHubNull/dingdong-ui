@@ -1,7 +1,7 @@
 <template>
   <div class="g-http-tab-header" role="tablist" data-testid="g-http-tab-header">
     <div
-      v-for="(key, idx) in order"
+      v-for="key in order"
       :key="key"
       class="g-http-tab-header__tab"
       :class="{

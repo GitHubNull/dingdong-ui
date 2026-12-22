@@ -153,7 +153,7 @@ function isExpanded(key: string): boolean {
   return !!treeState.expanded.value[key]
 }
 
-function toggleNode(event: Event, node: TreeNode, key: string): void {
+function toggleNode(_event: Event, node: TreeNode, key: string): void {
   treeState.expanded.value = toggleExpanded(treeState.expanded.value, key)
   emit('update:expandedKeys', treeState.expanded.value)
   if (treeState.expanded.value[key]) emit('node-expand', node)

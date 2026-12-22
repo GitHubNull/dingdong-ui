@@ -10,6 +10,7 @@
 
 // 按钮相关
 export { default as GButton } from './GButton.vue'
+export { default as GButtonGroup } from './GButtonGroup.vue'
 
 // 输入控件
 export { default as GInput } from './GInput.vue'

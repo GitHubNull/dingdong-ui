@@ -66,17 +66,17 @@ const isRequired = (key: string) => props.requiredColumns.includes(key)
 
 <style scoped>
 .column-list {
-  border: 1px solid #e2e8f0;
+  border: 1px solid rgb(var(--c-slate-200, 226 232 240));
   border-radius: 6px;
-  background: #f8fafc;
+  background: rgb(var(--c-slate-50, 248 250 252));
 }
 
 .column-item {
   display: flex;
   align-items: center;
   padding: 0.75rem;
-  border-bottom: 1px solid #e2e8f0;
-  background: white;
+  border-bottom: 1px solid rgb(var(--c-slate-200, 226 232 240));
+  background: rgb(var(--c-white, 255 255 255));
   transition: all 0.15s ease;
 }
 
@@ -85,7 +85,7 @@ const isRequired = (key: string) => props.requiredColumns.includes(key)
 }
 
 .column-item:hover {
-  background: #f8fafc;
+  background: rgb(var(--c-slate-50, 248 250 252));
 }
 
 .column-info {
@@ -95,19 +95,19 @@ const isRequired = (key: string) => props.requiredColumns.includes(key)
 
 .column-name {
   font-weight: 500;
-  color: #374151;
+  color: rgb(var(--c-gray-700, 55 65 81));
   margin-bottom: 0.25rem;
 }
 
 .column-key {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: rgb(var(--c-gray-500, 107 114 128));
   font-family: 'Courier New', monospace;
 }
 
 .column-description {
   font-size: 0.75rem;
-  color: #9ca3af;
+  color: rgb(var(--c-gray-400, 156 163 175));
   margin-top: 0.25rem;
   line-height: 1.3;
 }
@@ -126,7 +126,7 @@ const isRequired = (key: string) => props.requiredColumns.includes(key)
 
 .toggle-text {
   font-size: 0.875rem;
-  color: #374151;
+  color: rgb(var(--c-gray-700, 55 65 81));
 }
 
 .visibility-toggle.disabled {
@@ -139,7 +139,7 @@ const isRequired = (key: string) => props.requiredColumns.includes(key)
 }
 
 .visibility-toggle.disabled .toggle-text {
-  color: #9ca3af;
+  color: rgb(var(--c-gray-400, 156 163 175));
   font-weight: 500;
 }
 
@@ -156,8 +156,8 @@ const isRequired = (key: string) => props.requiredColumns.includes(key)
   display: inline-block;
   margin-left: 0.5rem;
   padding: 0.125rem 0.375rem;
-  background: #ef4444;
-  color: white;
+  background: rgb(var(--c-red-500, 239 68 68));
+  color: rgb(var(--c-white, 255 255 255));
   font-size: 0.625rem;
   font-weight: 600;
   border-radius: 0.25rem;

@@ -37,7 +37,9 @@ describe('GTable pagination contract', () => {
     await rows(w)[0].trigger('click')
     await rows(w)[0].trigger('dblclick')
     await rows(w)[0].trigger('contextmenu')
-    expect(w.emitted('row-click')).toEqual([[data[14], 10]])
+    const clickEvent = w.emitted('row-click')![0]
+    expect(clickEvent.slice(0, 2)).toEqual([data[14], 10])
+    expect(clickEvent[2]).toBeInstanceOf(MouseEvent)
     expect(w.emitted('row-dblclick')).toEqual([[data[14], 10]])
     expect(w.emitted('row-right-click')![0].slice(0, 2)).toEqual([data[14], 10])
     expect(w.emitted('sort-change')).toEqual([['value', 'asc']])
@@ -131,7 +133,9 @@ describe('GTable pagination contract', () => {
     await w.get('thead input').setValue(true)
     expect(selection(w)).toEqual([['elsewhere', '0', '1', '2'], data.slice(0, 3)])
     await rows(w)[1].trigger('click')
-    expect(w.emitted('row-click')).toEqual([[data[1], 21]])
+    const remoteClick = w.emitted('row-click')![0]
+    expect(remoteClick.slice(0, 2)).toEqual([data[1], 21])
+    expect(remoteClick[2]).toBeInstanceOf(MouseEvent)
     await next(w)
     expect(w.emitted('page-change')).toEqual([[4, 10]])
     await w.setProps({ dataSource: [], loading: true })

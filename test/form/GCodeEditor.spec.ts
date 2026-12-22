@@ -31,6 +31,12 @@ describe('GCodeEditor', () => {
     await w.get('textarea').trigger('keydown', { key: 'Tab' })
     expect(w.emitted('update:modelValue')).toBeUndefined()
   })
+  it('applies the fill layout class without pinning an inline textarea height', async () => {
+    const w = mount(GCodeEditor, { props: { modelValue: 'a', fill: true, autoResize: false } })
+    await nextTick()
+    expect(w.classes()).toContain('g-code-editor--fill')
+    expect(w.get('textarea').element.style.height).toBe('')
+  })
   it('emits one-based active caret lines on keyboard, mouse/select and input paths', async () => {
     const w = mount(GCodeEditor, { props: { modelValue: 'a\nb\nc' } })
     const input = w.get('textarea')

@@ -19,6 +19,7 @@ export { default as GNumberInput } from '../basic/GNumberInput.vue'
 export { default as GSearchInput } from './GSearchInput.vue'
 export { default as GCodeEditor } from './GCodeEditor.vue'
 export { default as GColumnConfigEditor } from './GColumnConfigEditor.vue'
+export { default as GSimpleColorPicker } from './GSimpleColorPicker.vue'
 export { default as GInputTags } from './GInputTags.vue'
 
 // 导出相关类型

@@ -292,22 +292,4 @@ defineExpose({
 }
 
 /* 暗色模式支持 */
-@media (prefers-color-scheme: dark) {
-  .g-confirm__dialog {
-    @apply bg-gray-800 text-white;
-  }
-  
-  .g-confirm__title {
-    @apply text-gray-100;
-  }
-  
-  .g-confirm__description {
-    @apply text-gray-300;
-  }
-  
-  .g-confirm__button--cancel {
-    @apply bg-gray-700 text-gray-300 border-gray-600;
-    @apply hover:bg-gray-600;
-  }
-}
 </style>

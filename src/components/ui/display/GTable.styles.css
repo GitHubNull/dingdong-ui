@@ -38,17 +38,17 @@
 }
 
 .g-table__container::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: rgb(var(--c-slate-100, 241 245 249));
   border-radius: 4px;
 }
 
 .g-table__container::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: rgb(var(--c-slate-300, 203 213 225));
   border-radius: 4px;
 }
 
 .g-table__container::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgb(var(--c-slate-400, 148 163 184));
 }
 
 .g-table {
@@ -98,14 +98,14 @@
 
 .g-table__resize-handle:hover {
   opacity: 1;
-  border-right: 2px solid #3b82f6;
-  background: rgba(59, 130, 246, 0.15);
+  border-right: 2px solid rgb(var(--c-blue-500, 59 130 246));
+  background: rgb(var(--c-blue-500, 59 130 246) / 0.15);
 }
 
 .g-table__cell--header:hover .g-table__resize-handle {
   opacity: 1;
-  background: rgba(59, 130, 246, 0.1);
-  border-right: 1px solid #3b82f6;
+  background: rgb(var(--c-blue-500, 59 130 246) / 0.1);
+  border-right: 1px solid rgb(var(--c-blue-500, 59 130 246));
 }
 
 /* 拖拽时的样式 */
@@ -115,7 +115,7 @@
 
 .g-table__cell--header.resizing .g-table__resize-handle {
   opacity: 1;
-  border-right: 2px solid #3b82f6;
+  border-right: 2px solid rgb(var(--c-blue-500, 59 130 246));
 }
 
 /* 列拖拽样式 */
@@ -136,7 +136,7 @@
 
 .g-table__cell--header.drag-over {
   @apply bg-green-100 border-green-400;
-  border-left: 3px solid #10b981;
+  border-left: 3px solid rgb(var(--c-emerald-500, 16 185 129));
   position: relative;
 }
 
@@ -147,7 +147,7 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background-color: #10b981;
+  background-color: rgb(var(--c-emerald-500, 16 185 129));
   animation: pulse 1s infinite;
 }
 
@@ -168,6 +168,28 @@
 
 .g-table__row--hoverable:hover {
   @apply bg-blue-50;
+}
+
+.g-table__row--active {
+  --c-gray-300: var(--c-selected-row-fg, 17 24 39);
+  --c-gray-400: var(--c-selected-row-fg, 17 24 39);
+  --c-gray-500: var(--c-selected-row-fg, 17 24 39);
+  --c-gray-600: var(--c-selected-row-fg, 17 24 39);
+  --c-gray-700: var(--c-selected-row-fg, 17 24 39);
+  --c-gray-800: var(--c-selected-row-fg, 17 24 39);
+  --c-gray-900: var(--c-selected-row-fg, 17 24 39);
+  --c-slate-400: var(--c-selected-row-fg, 17 24 39);
+  --c-slate-500: var(--c-selected-row-fg, 17 24 39);
+  --c-slate-600: var(--c-selected-row-fg, 17 24 39);
+  --c-slate-700: var(--c-selected-row-fg, 17 24 39);
+  --c-slate-800: var(--c-selected-row-fg, 17 24 39);
+  --c-slate-900: var(--c-selected-row-fg, 17 24 39);
+  background-color: rgb(var(--c-selected-row-bg, 245 158 11)) !important;
+  color: rgb(var(--c-selected-row-fg, 17 24 39));
+}
+
+.g-table__row--active .g-table__cell--row-number {
+  background-color: transparent;
 }
 
 .g-table__loading {

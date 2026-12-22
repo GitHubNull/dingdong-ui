@@ -290,29 +290,4 @@ const containerStyle = computed(() => {
 }
 
 /* 暗色模式支持 */
-@media (prefers-color-scheme: dark) {
-  .g-message {
-    @apply bg-gray-800 bg-opacity-95 border-gray-600;
-  }
-  
-  .g-message--success {
-    @apply bg-green-900 bg-opacity-95 border-green-700 text-green-300;
-  }
-  
-  .g-message--info {
-    @apply bg-blue-900 bg-opacity-95 border-blue-700 text-blue-300;
-  }
-  
-  .g-message--warning {
-    @apply bg-yellow-900 bg-opacity-95 border-yellow-700 text-yellow-300;
-  }
-  
-  .g-message--error {
-    @apply bg-red-900 bg-opacity-95 border-red-700 text-red-300;
-  }
-  
-  .g-message__close {
-    @apply hover:bg-white hover:bg-opacity-10;
-  }
-}
 </style>

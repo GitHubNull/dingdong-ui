@@ -7,7 +7,6 @@ import type {
   DataTableExpandedRows,
   DataTableFilterMeta,
   DataTableProps,
-  DataTableSortMeta,
   PageEvent,
   SortEvent,
   SortOrder

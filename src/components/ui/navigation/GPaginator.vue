@@ -1,8 +1,8 @@
 <template>
   <nav v-if="visible" class="g-paginator" :aria-label="ariaLabel ?? t('ui.paginator.label')" :style="densityStyle" :data-density="density">
-    <template v-for="(token, index) in tokens" :key="`${token}-${index}`">
+    <template v-for="item in tokenItems" :key="item.key">
       <button
-        v-if="token === 'FirstPageLink'"
+        v-if="item.token === 'FirstPageLink'"
         type="button"
         class="g-paginator__button g-paginator__button--first"
         :disabled="firstDisabled"
@@ -12,7 +12,7 @@
         <DdChevronDoubleLeft size="16" />
       </button>
       <button
-        v-else-if="token === 'PrevPageLink'"
+        v-else-if="item.token === 'PrevPageLink'"
         type="button"
         class="g-paginator__button g-paginator__button--prev"
         :disabled="firstDisabled"
@@ -21,7 +21,7 @@
       >
         <DdArrowLeft size="16" />
       </button>
-      <span v-else-if="token === 'PageLinks'" class="g-paginator__pages">
+      <span v-else-if="item.token === 'PageLinks'" class="g-paginator__pages">
         <button
           v-for="pageIndex in pageLinks"
           :key="pageIndex"
@@ -36,7 +36,7 @@
         </button>
       </span>
       <button
-        v-else-if="token === 'NextPageLink'"
+        v-else-if="item.token === 'NextPageLink'"
         type="button"
         class="g-paginator__button g-paginator__button--next"
         :disabled="lastDisabled"
@@ -46,7 +46,7 @@
         <DdArrowRight size="16" />
       </button>
       <button
-        v-else-if="token === 'LastPageLink'"
+        v-else-if="item.token === 'LastPageLink'"
         type="button"
         class="g-paginator__button g-paginator__button--last"
         :disabled="lastDisabled"
@@ -55,7 +55,7 @@
       >
         <DdChevronDoubleRight size="16" />
       </button>
-      <span v-else-if="token === 'RowsPerPageDropdown' && rowsOptions.length > 0" class="g-paginator__rows">
+      <span v-else-if="item.token === 'RowsPerPageDropdown' && rowsOptions.length > 0" class="g-paginator__rows">
         <GSelect
           :model-value="rowsRef"
           :options="rowsOptions"
@@ -64,7 +64,7 @@
           @update:model-value="changeRows(Number($event))"
         />
       </span>
-      <span v-else-if="token === 'JumpToPageDropdown'" class="g-paginator__jump-dropdown">
+      <span v-else-if="item.token === 'JumpToPageDropdown'" class="g-paginator__jump-dropdown">
         <GSelect
           :model-value="currentState.page + 1"
           :options="pageJumpOptions"
@@ -73,7 +73,7 @@
           @update:model-value="changePage((Number($event) - 1) * rowsRef)"
         />
       </span>
-      <span v-else-if="token === 'JumpToPageInput'" class="g-paginator__jump-input">
+      <span v-else-if="item.token === 'JumpToPageInput'" class="g-paginator__jump-input">
         <GInput
           v-model="jumpValue"
           type="number"
@@ -85,7 +85,7 @@
         />
       </span>
       <span
-        v-else-if="token === 'CurrentPageReport'"
+        v-else-if="item.token === 'CurrentPageReport'"
         class="g-paginator__report"
         aria-live="polite"
       >
@@ -152,6 +152,7 @@ onUnmounted(() => window.removeEventListener('resize', onWindowResize))
 
 const currentState = computed(() => paginatorState(firstRef.value, rowsRef.value, props.totalRecords))
 const tokens = computed(() => parsePaginatorTemplate(resolvePaginatorTemplate(props.template, windowWidth.value)))
+const tokenItems = computed(() => tokens.value.map((token, index) => ({ token, key: `${token}-${index}` })))
 const pageLinks = computed(() => buildPageLinks(currentState.value.page, currentState.value.pageCount, props.pageLinkSize))
 const visible = computed(() => props.alwaysShow || currentState.value.pageCount > 1)
 const firstDisabled = computed(() => currentState.value.page <= 0)

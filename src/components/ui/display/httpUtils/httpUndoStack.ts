@@ -46,7 +46,7 @@ export class UndoStack {
   }
 
   /** 重做：传入当前状态，返回应恢复的快照；无可重做返回 null */
-  redo(current: UndoSnapshot): UndoSnapshot | null {
+  redo(_current: UndoSnapshot): UndoSnapshot | null {
     const target = this.redoStack.pop()
     if (!target) return null
     this.undoStack.push(target)

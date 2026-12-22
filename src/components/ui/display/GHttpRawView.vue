@@ -20,7 +20,7 @@
       <template #item="{ item }">
         <div class="g-http-view__row" :data-line="item.lineNumber">
           <GHttpLineGutter v-if="showLineNumbers" :line-number="item.lineNumber" :text="item.text" :copyable="!editable" />
-          <span class="g-http-view__line"><template v-for="(seg, si) in segmentsOf(item)" :key="si"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template><span v-if="showWhitespace" class="g-http-view__eol">↵</span></span>
+          <span class="g-http-view__line"><template v-for="seg in segmentsOf(item)" :key="seg.key"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template><span v-if="showWhitespace" class="g-http-view__eol">↵</span></span>
         </div>
       </template>
     </GVirtualScroller>
@@ -28,7 +28,7 @@
       <div class="g-http-view__rows">
         <div v-for="line in lines" :key="line.lineNumber" class="g-http-view__row" :data-line="line.lineNumber">
           <GHttpLineGutter v-if="showLineNumbers" :line-number="line.lineNumber" :text="line.text" :copyable="!editable" />
-          <span class="g-http-view__line"><template v-for="(seg, si) in segmentsOf(line)" :key="si"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template><span v-if="showWhitespace" class="g-http-view__eol">↵</span></span>
+          <span class="g-http-view__line"><template v-for="seg in segmentsOf(line)" :key="seg.key"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template><span v-if="showWhitespace" class="g-http-view__eol">↵</span></span>
         </div>
         <!-- 数据不足时填充剩余空间，行号槽延伸到底部 -->
         <div class="g-http-view__filler" data-testid="g-http-view-filler" @click="focusEditor">
@@ -152,8 +152,8 @@ function isActive(m: SearchMatch): boolean {
   return a !== null && a.start === m.start && a.end === m.end
 }
 
-function segmentsOf(line: HighlightLine): RenderSegment[] {
-  return segmentsForLine(line, matchMap.value.get(line.lineNumber) ?? [])
+function segmentsOf(line: HighlightLine): Array<RenderSegment & { key: number }> {
+  return segmentsForLine(line, matchMap.value.get(line.lineNumber) ?? []).map((seg, key) => ({ ...seg, key }))
 }
 
 function segmentClasses(seg: RenderSegment): string[] {

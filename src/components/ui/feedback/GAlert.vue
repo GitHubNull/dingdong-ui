@@ -250,25 +250,4 @@ const onLeave = () => {
 }
 
 /* 暗色模式支持 */
-@media (prefers-color-scheme: dark) {
-  .g-alert--success {
-    @apply bg-green-900 bg-opacity-30 border-green-700 text-green-300;
-  }
-  
-  .g-alert--info {
-    @apply bg-blue-900 bg-opacity-30 border-blue-700 text-blue-300;
-  }
-  
-  .g-alert--warning {
-    @apply bg-yellow-900 bg-opacity-30 border-yellow-700 text-yellow-300;
-  }
-  
-  .g-alert--error {
-    @apply bg-red-900 bg-opacity-30 border-red-700 text-red-300;
-  }
-  
-  .g-alert__close {
-    @apply hover:bg-white hover:bg-opacity-10;
-  }
-}
 </style>

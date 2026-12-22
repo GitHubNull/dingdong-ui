@@ -61,7 +61,7 @@ const props = withDefaults(defineProps<LoadingProps>(), {
   lock: false,
   size: 'medium',
   spinnerType: 'circle',
-  background: 'rgba(255, 255, 255, 0.9)',
+  background: 'rgb(var(--c-white, 255 255 255) / 0.9)',
   zIndex: 4000
 })
 
@@ -112,7 +112,7 @@ const spinnerSize = computed(() => {
 })
 
 const spinnerColor = computed(() => {
-  return props.spinnerColor || '#1890ff'
+  return props.spinnerColor
 })
 
 // 隐藏加载
@@ -222,14 +222,4 @@ defineExpose({
 }
 
 /* 暗色模式支持 */
-@media (prefers-color-scheme: dark) {
-  .g-loading__text {
-    @apply text-gray-300;
-  }
-  
-  /* 暗色模式下的背景 */
-  .g-loading--overlay .g-loading__overlay {
-    background: rgba(0, 0, 0, 0.8);
-  }
-}
 </style>

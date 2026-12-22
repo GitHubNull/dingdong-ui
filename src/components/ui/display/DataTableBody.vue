@@ -13,48 +13,48 @@
     <tr v-if="virtualRange && virtualRange.paddingStart > 0" class="g-datatable__spacer-row" aria-hidden="true">
       <td :colspan="ctx.totalColspan.value" :style="{ height: `${virtualRange.paddingStart}px` }" />
     </tr>
-    <template v-for="flatRow in visibleFlatRows" :key="keyFor(flatRow)">
+    <template v-for="entry in keyedVisibleRows" :key="entry.key">
       <DataTableRow
-        v-if="flatRow.type === 'data'"
-        :flat-row="flatRow"
+        v-if="entry.flatRow.type === 'data'"
+        :flat-row="entry.flatRow"
         :item-size="itemSize"
-        :focus-index="ctx.keyboard.focusIndexFor(flatRow)"
+        :focus-index="ctx.keyboard.focusIndexFor(entry.flatRow)"
       />
-      <tr v-else-if="flatRow.type === 'expansion'" class="g-datatable__expansion-row">
+      <tr v-else-if="entry.flatRow.type === 'expansion'" class="g-datatable__expansion-row">
         <DataTableCell :colspan="ctx.totalColspan.value" :density="ctx.density.level.value" :item-size="itemSize" :gridlines="ctx.props.showGridlines">
           <ColumnSlot
             v-if="ctx.slots.expansion"
             :slot="ctx.slots.expansion"
-            :scope="{ data: flatRow.row, index: flatRow.dataIndex }"
+            :scope="{ data: entry.flatRow.row, index: entry.flatRow.dataIndex }"
           />
         </DataTableCell>
       </tr>
-      <tr v-else-if="flatRow.type === 'group'" class="g-datatable__group-header-row">
+      <tr v-else-if="entry.flatRow.type === 'group'" class="g-datatable__group-header-row">
         <DataTableCell :colspan="ctx.totalColspan.value" :density="ctx.density.level.value" :item-size="itemSize" :gridlines="ctx.props.showGridlines">
           <button
-            v-if="flatRow.expandable"
+            v-if="entry.flatRow.expandable"
             type="button"
             class="g-datatable__group-toggler"
-            :aria-label="flatRow.expanded ? t('ui.dataTable.collapseRow') : t('ui.dataTable.expandRow')"
-            @click="ctx.state.toggleGroupExpansion(flatRow.groupValue, $event)"
+            :aria-label="entry.flatRow.expanded ? t('ui.dataTable.collapseRow') : t('ui.dataTable.expandRow')"
+            @click="ctx.state.toggleGroupExpansion(entry.flatRow.groupValue, $event)"
           >
-            <DdChevronDown v-if="flatRow.expanded" size="16" />
+            <DdChevronDown v-if="entry.flatRow.expanded" size="16" />
             <DdChevronRight v-else size="16" />
           </button>
           <ColumnSlot
             v-if="ctx.slots.groupheader"
             :slot="ctx.slots.groupheader"
-            :scope="{ data: flatRow.row, value: flatRow.groupValue, field: groupFieldName }"
+            :scope="{ data: entry.flatRow.row, value: entry.flatRow.groupValue, field: groupFieldName }"
           />
-          <span v-else>{{ flatRow.groupValue }}</span>
+          <span v-else>{{ entry.flatRow.groupValue }}</span>
         </DataTableCell>
       </tr>
-      <tr v-else-if="flatRow.type === 'groupFooter'" class="g-datatable__group-footer-row">
+      <tr v-else-if="entry.flatRow.type === 'groupFooter'" class="g-datatable__group-footer-row">
         <DataTableCell :colspan="ctx.totalColspan.value" :density="ctx.density.level.value" :item-size="itemSize" :gridlines="ctx.props.showGridlines">
           <ColumnSlot
             v-if="ctx.slots.groupfooter"
             :slot="ctx.slots.groupfooter"
-            :scope="{ data: flatRow.row, value: flatRow.groupValue, field: groupFieldName }"
+            :scope="{ data: entry.flatRow.row, value: entry.flatRow.groupValue, field: groupFieldName }"
           />
         </DataTableCell>
       </tr>
@@ -104,6 +104,15 @@ watch(
 )
 
 const { itemSize, virtualRange, visibleFlatRows, scrollToIndex } = useDataTableVirtual(ctx)
+
+function keyFor(flatRow: FlatRow): string {
+  if (flatRow.type === 'data' || flatRow.type === 'expansion') {
+    return `${flatRow.type}-${String(getItemKey(flatRow.row, flatRow.dataIndex, ctx.props.dataKey))}`
+  }
+  return `${flatRow.type}-${String(flatRow.groupValue)}`
+}
+
+const keyedVisibleRows = computed(() => visibleFlatRows.value.map(flatRow => ({ key: keyFor(flatRow), flatRow })))
 defineExpose({ scrollToIndex })
 
 // 冻结行段吸附位置：top = 表头实测高度（对齐 PrimeVue updateFrozenRowStickyPosition，
@@ -119,10 +128,4 @@ function syncFrozenStickyTop() {
 onMounted(syncFrozenStickyTop)
 onUpdated(syncFrozenStickyTop)
 
-function keyFor(flatRow: FlatRow): string {
-  if (flatRow.type === 'data' || flatRow.type === 'expansion') {
-    return `${flatRow.type}-${String(getItemKey(flatRow.row, flatRow.dataIndex, ctx.props.dataKey))}`
-  }
-  return `${flatRow.type}-${String(flatRow.groupValue)}`
-}
 </script>

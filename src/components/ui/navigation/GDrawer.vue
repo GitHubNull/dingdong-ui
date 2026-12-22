@@ -366,22 +366,4 @@ defineExpose({
 }
 
 /* 暗色模式 */
-@media (prefers-color-scheme: dark) {
-  .g-drawer__container {
-    @apply bg-gray-800;
-  }
-  
-  .g-drawer__header,
-  .g-drawer__footer {
-    @apply border-gray-700;
-  }
-  
-  .g-drawer__title-text {
-    @apply text-gray-100;
-  }
-  
-  .g-drawer__close {
-    @apply text-gray-400 hover:text-gray-300 hover:bg-gray-700;
-  }
-}
 </style>

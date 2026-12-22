@@ -149,7 +149,7 @@ function sectorClasses(index: number): string {
 
 /* 键盘聚焦才显示主色描边；鼠标展开后的自动聚焦保持参考图的灰阶外观 */
 .g-radial-sector:focus-visible {
-  stroke: #3b82f6;
+  stroke: rgb(var(--c-blue-500, 59 130 246));
   stroke-width: 3px;
 }
 

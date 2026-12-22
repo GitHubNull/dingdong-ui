@@ -19,7 +19,7 @@
       :class="inputClasses"
       :placeholder="placeholder"
       :disabled="disabled"
-      :readonly="readonly"
+      :readonly="readonly || stepOnly"
       :min="min"
       :max="max"
       :step="step"
@@ -28,6 +28,7 @@
       @focus="handleFocus"
       @blur="handleBlur"
       @keydown="handleKeydown"
+      @paste="stepOnly && $event.preventDefault()"
     />
     
     <div v-if="$slots.suffix" class="g-number-input__suffix"><slot name="suffix" /></div>
@@ -71,7 +72,8 @@ import {
   buildNumberInputFieldClasses,
   formatNumericValue,
   getSteppedInputValue,
-  parseNumericValue
+  parseNumericValue,
+  shouldBlockStepOnlyKey
 } from './numberInputUtils'
 import { useRepeatAction } from './composables/useRepeatAction'
 import { isControlDisabled } from './controlState'
@@ -84,6 +86,7 @@ interface Props {
   placeholder?: string
   disabled?: boolean
   readonly?: boolean
+  stepOnly?: boolean
   size?: 'small' | 'medium' | 'large'
   variant?: 'default' | 'bordered' | 'filled'
   min?: number
@@ -99,6 +102,7 @@ const props = withDefaults(defineProps<Props>(), {
   placeholder: '',
   disabled: false,
   readonly: false,
+  stepOnly: false,
   size: 'medium',
   variant: 'default',
   step: 1,
@@ -140,7 +144,7 @@ const numberInputClasses = computed(() => {
   return classes
 })
 
-const inputClasses = computed(() => buildNumberInputFieldClasses(props.controls))
+const inputClasses = computed(() => buildNumberInputFieldClasses(props.controls, props.stepOnly))
 
 // 格式化数值
 const formatValue = (value: number | string | undefined): string =>
@@ -176,7 +180,7 @@ const syncControlledValue = () => {
 // 事件处理
 const handleInput = (event: Event) => {
   const target = event.target as HTMLInputElement
-  if (props.disabled || props.readonly || isControlDisabled(target)) {
+  if (props.disabled || props.readonly || props.stepOnly || isControlDisabled(target)) {
     target.value = inputValue.value
     return
   }
@@ -188,7 +192,7 @@ const handleInput = (event: Event) => {
 
 const handleChange = (event: Event) => {
   const target = event.target as HTMLInputElement
-  if (props.disabled || props.readonly || isControlDisabled(target)) {
+  if (props.disabled || props.readonly || props.stepOnly || isControlDisabled(target)) {
     target.value = inputValue.value
     return
   }
@@ -227,6 +231,8 @@ const handleKeydown = (event: KeyboardEvent) => {
   else if (event.key === 'ArrowDown') {
     event.preventDefault()
     decrement()
+  } else if (props.stepOnly && shouldBlockStepOnlyKey(event)) {
+    event.preventDefault()
   }
 }
 

@@ -1,5 +1,5 @@
 <template>
-  <div class="g-code-editor" :class="{ 'g-code-editor--dark': theme === 'dark' }" :style="densityStyle" :data-density="density">
+  <div class="g-code-editor" :class="[{ 'g-code-editor--dark': theme === 'dark' }, { 'g-code-editor--fill': fill }]" :style="densityStyle" :data-density="density">
     <textarea
       ref="textareaRef"
       :class="editorClasses"
@@ -48,6 +48,8 @@ interface Props {
   disabled?: boolean
   readonly?: boolean
   autoResize?: boolean
+  /** 撑满父容器剩余高度（内部 textarea 随容器伸展滚动） */
+  fill?: boolean
   minHeight?: string
   maxHeight?: string
 }
@@ -62,6 +64,7 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   readonly: false,
   autoResize: true,
+  fill: false,
   minHeight: '120px'
 })
 
@@ -200,6 +203,16 @@ defineExpose({ focus })
 <style scoped>
 .g-code-editor {
   @apply relative bg-white border border-gray-300 rounded-lg overflow-hidden;
+}
+
+.g-code-editor--fill {
+  @apply flex h-full min-h-0 flex-col;
+}
+
+.g-code-editor--fill .g-code-editor__textarea {
+  @apply h-full min-h-0 flex-1;
+  min-height: 0;
+  max-height: none;
 }
 
 .g-code-editor__textarea {

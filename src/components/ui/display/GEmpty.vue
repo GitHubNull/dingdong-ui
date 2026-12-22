@@ -221,47 +221,6 @@ const getSizeNumber = () => {
 }
 
 /* 暗色模式 */
-@media (prefers-color-scheme: dark) {
-  .g-empty__icon {
-    @apply text-gray-500;
-  }
-  
-  .g-empty__description {
-    @apply text-gray-400;
-  }
-  
-  .g-empty--search .g-empty__icon {
-    @apply text-blue-500;
-  }
-  
-  .g-empty--search .g-empty__description {
-    @apply text-blue-400;
-  }
-  
-  .g-empty--network .g-empty__icon {
-    @apply text-red-500;
-  }
-  
-  .g-empty--network .g-empty__description {
-    @apply text-red-400;
-  }
-  
-  .g-empty--permission .g-empty__icon {
-    @apply text-yellow-500;
-  }
-  
-  .g-empty--permission .g-empty__description {
-    @apply text-yellow-400;
-  }
-  
-  .g-empty--error .g-empty__icon {
-    @apply text-red-400;
-  }
-  
-  .g-empty--error .g-empty__description {
-    @apply text-red-400;
-  }
-}
 .g-empty[data-density] {
   padding: var(--g-empty-density-py) var(--g-empty-density-px);
 }

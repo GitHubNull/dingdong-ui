@@ -245,45 +245,4 @@ const legendClasses = computed(() => {
 }
 
 /* 暗色模式 */
-@media (prefers-color-scheme: dark) {
-  .g-fieldset--bordered {
-    @apply border-gray-600;
-  }
-  
-  .g-fieldset--filled {
-    @apply bg-gray-800;
-  }
-  
-  .g-fieldset--error.g-fieldset--bordered {
-    @apply border-red-600;
-  }
-  
-  .g-fieldset--error.g-fieldset--filled {
-    @apply bg-red-900 bg-opacity-20;
-  }
-  
-  .g-fieldset__legend {
-    @apply text-gray-100;
-  }
-  
-  .g-fieldset--error .g-fieldset__legend {
-    @apply text-red-400;
-  }
-  
-  .g-fieldset__description {
-    @apply text-gray-300;
-  }
-  
-  .g-fieldset--error .g-fieldset__description {
-    @apply text-red-400;
-  }
-  
-  .g-fieldset__help {
-    @apply text-gray-400;
-  }
-  
-  .g-fieldset--error .g-fieldset__help {
-    @apply text-red-400;
-  }
-}
 </style>

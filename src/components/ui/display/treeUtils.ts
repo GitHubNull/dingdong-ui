@@ -82,7 +82,7 @@ function applyCheckState(
   node.children?.forEach((child, index) => applyCheckState(next, child, [...path, index], checked))
 }
 
-function refreshAncestors(next: TreeSelectionKeys, node: TreeNode, parents: TreeNode[], indexPath: number[]): void {
+function refreshAncestors(next: TreeSelectionKeys, _node: TreeNode, parents: TreeNode[], indexPath: number[]): void {
   for (let depth = parents.length - 1; depth >= 0; depth--) {
     const parent = parents[depth]
     const parentPath = indexPath.slice(0, depth + 1)

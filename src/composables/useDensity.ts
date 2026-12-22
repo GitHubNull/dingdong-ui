@@ -1,4 +1,4 @@
-import { computed, inject, provide, type ComputedRef } from 'vue'
+import { computed, inject, provide } from 'vue'
 import { DENSITY_KEY } from 'dingdong-icons'
 import type { ContainerDensity, ControlDensity, DensityKind } from '../components/ui/types/density'
 import { CONTROL_TO_CONTAINER, densityLevelOf, densityTokensOf, densityVariables } from '../components/ui/densityTokens'

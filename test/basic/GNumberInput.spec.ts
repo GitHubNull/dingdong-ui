@@ -52,4 +52,52 @@ describe('GNumberInput contract', () => {
       expect(input.element.value).toBe('3')
     }
   })
+  it('stepOnly blocks typing/paste/change while keeping step buttons and arrow keys active', async () => {
+    const w = mount(GNumberInput, {
+      props: { modelValue: 5, size: 'small', min: 1.5, max: 15, step: 0.5, precision: 1, stepOnly: true },
+      slots: { suffix: '秒' }
+    })
+    const input = w.get('input')
+    const up = w.get('.g-number-input__control--up')
+    const down = w.get('.g-number-input__control--down')
+    expect(w.classes()).toContain('g-number-input--framed')
+    expect(input.attributes('readonly')).toBeDefined()
+    expect(input.classes()).toContain('g-number-input__input--step-only')
+    expect(up.attributes('disabled')).toBeUndefined()
+    expect(down.attributes('disabled')).toBeUndefined()
+
+    input.element.value = '12.5'
+    input.element.dispatchEvent(new Event('input', { bubbles: true }))
+    input.element.dispatchEvent(new Event('change', { bubbles: true }))
+    await w.vm.$nextTick()
+    expect(w.emitted('update:modelValue')).toBeUndefined()
+    expect(w.emitted('input')).toBeUndefined()
+    expect((input.element as HTMLInputElement).value).toBe('5.0')
+
+    for (const eventInit of [
+      { key: '5' },
+      { key: '.' },
+      { key: 'Backspace' },
+      { key: 'Delete' },
+      { key: 'v', ctrlKey: true },
+      { key: 'V', metaKey: true }
+    ]) {
+      const event = new KeyboardEvent('keydown', { ...eventInit, cancelable: true })
+      input.element.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(true)
+    }
+    const tabEvent = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true })
+    input.element.dispatchEvent(tabEvent)
+    expect(tabEvent.defaultPrevented).toBe(false)
+
+    const pasteEvent = new Event('paste', { cancelable: true })
+    input.element.dispatchEvent(pasteEvent)
+    expect(pasteEvent.defaultPrevented).toBe(true)
+
+    await up.trigger('click')
+    expect(w.emitted('update:modelValue')?.slice(-1)[0]).toEqual([5.5])
+    await w.setProps({ modelValue: 5.5 })
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    expect(w.emitted('update:modelValue')?.slice(-1)[0]).toEqual([5])
+  })
 })

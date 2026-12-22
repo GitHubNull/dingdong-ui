@@ -20,6 +20,7 @@
         r="20"
         fill="none"
         :stroke="bgColor"
+        :style="bgColor ? undefined : { stroke: DEFAULT_BG_COLOR }"
         stroke-width="4"
       />
       <circle
@@ -29,6 +30,7 @@
         r="20"
         fill="none"
         :stroke="color"
+        :style="color ? undefined : { stroke: DEFAULT_COLOR }"
         stroke-width="4"
         stroke-linecap="round"
         stroke-dasharray="31.416"
@@ -42,7 +44,7 @@
         v-for="i in 3"
         :key="i"
         class="g-spinner__dot"
-        :style="{ backgroundColor: color, animationDelay: `${(i - 1) * 0.1}s` }"
+        :style="{ backgroundColor: resolvedColor, animationDelay: `${(i - 1) * 0.1}s` }"
       ></div>
     </div>
     
@@ -52,7 +54,7 @@
         v-for="i in 5"
         :key="i"
         class="g-spinner__bar"
-        :style="{ backgroundColor: color, animationDelay: `${(i - 1) * 0.1}s` }"
+        :style="{ backgroundColor: resolvedColor, animationDelay: `${(i - 1) * 0.1}s` }"
       ></div>
     </div>
     
@@ -60,7 +62,7 @@
     <div
       v-else-if="type === 'pulse'"
       class="g-spinner__pulse"
-      :style="{ backgroundColor: color }"
+      :style="{ backgroundColor: resolvedColor }"
     ></div>
     
     <!-- 自定义内容 -->
@@ -88,13 +90,14 @@ const { t } = useI18n()
 
 const props = withDefaults(defineProps<SpinnerProps>(), {
   type: 'circle',
-  color: '#1890ff',
-  bgColor: '#f0f0f0',
   speed: 'normal'
 })
 
 const { densityStyle, tokens } = useDensity(() => props.density, 'control', 'g-spinner')
 const effectiveSize = computed(() => props.size ?? tokens.value?.iconSize ?? 32)
+const DEFAULT_COLOR = 'rgb(var(--c-blue-500, 24 144 255))'
+const DEFAULT_BG_COLOR = 'rgb(var(--c-gray-100, 240 240 240))'
+const resolvedColor = computed(() => props.color || DEFAULT_COLOR)
 
 const spinnerClasses = computed(() => {
   const classes = [

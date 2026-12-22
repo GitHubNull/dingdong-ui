@@ -38,7 +38,7 @@
               @click.stop="toggleNode(foldNodeOf(item)!)"
               @keydown.enter.prevent="toggleNode(foldNodeOf(item)!)"
             >{{ isCollapsed(foldNodeOf(item)!) ? '▸' : '▾' }}</span>
-            <template v-for="(seg, si) in segmentsOf(item)" :key="si"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template>
+            <template v-for="seg in segmentsOf(item)" :key="seg.key"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template>
             <span v-if="foldNodeOf(item) && isCollapsed(foldNodeOf(item)!)" class="g-http-view__fold-ellipsis">…</span>
             <span v-if="showWhitespace" class="g-http-view__eol">↵</span>
           </span>
@@ -60,7 +60,7 @@
               @click.stop="toggleNode(foldNodeOf(line)!)"
               @keydown.enter.prevent="toggleNode(foldNodeOf(line)!)"
             >{{ isCollapsed(foldNodeOf(line)!) ? '▸' : '▾' }}</span>
-            <template v-for="(seg, si) in segmentsOf(line)" :key="si"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template>
+            <template v-for="seg in segmentsOf(line)" :key="seg.key"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template>
             <span v-if="foldNodeOf(line) && isCollapsed(foldNodeOf(line)!)" class="g-http-view__fold-ellipsis">…</span>
             <span v-if="showWhitespace" class="g-http-view__eol">↵</span>
           </span>
@@ -209,17 +209,6 @@ function collapseAllNodes(): void {
   collapsed.value = collapseAll(foldNodes.value)
 }
 
-// 搜索高亮（与 Raw 视图同一套行内段合并逻辑）
-const lineStartOffsets = computed(() => {
-  const offsets: number[] = []
-  let acc = 0
-  for (const line of allLines.value) {
-    offsets.push(acc)
-    acc += line.text.length + 1
-  }
-  return offsets
-})
-
 /** 注意：pretty 视图的重排行模型与原始偏移不同源，搜索匹配按行文本局部匹配。 */
 const matchMap = computed(() => {
   const map = new Map<number, LineMatchRange[]>()
@@ -237,8 +226,8 @@ function isActive(m: SearchMatch): boolean {
   return a !== null && a.start === m.start && a.end === m.end
 }
 
-function segmentsOf(line: HighlightLine): RenderSegment[] {
-  return segmentsForLine(line, matchMap.value.get(line.lineNumber) ?? [])
+function segmentsOf(line: HighlightLine): Array<RenderSegment & { key: number }> {
+  return segmentsForLine(line, matchMap.value.get(line.lineNumber) ?? []).map((seg, key) => ({ ...seg, key }))
 }
 
 function segmentClasses(seg: RenderSegment): string[] {
