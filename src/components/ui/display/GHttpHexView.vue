@@ -161,7 +161,7 @@ const gridStyle = computed(() => ({
 const columnMetrics = ref<CellMetric[]>([])
 const asciiMetrics = ref<CellMetric[]>([])
 const hexColumns = computed(() => columnMetrics.value.map((metric, column) => ({
-  label: column.toString(16).toUpperCase(),
+  label: column.toString(16).toUpperCase().padStart(2, '0'),
   left: metric.left
 })))
 const asciiColumns = computed(() => asciiMetrics.value.map((metric, column) => ({

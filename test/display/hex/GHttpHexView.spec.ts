@@ -54,6 +54,24 @@ describe('GHttpHexView 渲染', () => {
     expect(w.find('.g-http-hex-view__minimap').exists()).toBe(true)
   })
 
+  it('十六进制列头为两位十六进制（00–0F）以便与数据列对齐', async () => {
+    mockMonospaceLayout(8)
+    const w = mount(GHttpHexView, {
+      global,
+      attachTo: document.body,
+      props: { content: '0123456789ABCDEF' }
+    })
+    await w.vm.$nextTick()
+    await w.vm.$nextTick()
+    const labels = w
+      .findAll('.g-http-hex-view__hex-title .g-http-hex-view__column-label')
+      .map(label => label.text())
+    expect(labels).toEqual([
+      '00', '01', '02', '03', '04', '05', '06', '07',
+      '08', '09', '0A', '0B', '0C', '0D', '0E', '0F'
+    ])
+  })
+
   it('Uint8Array 内容直接按字节渲染', () => {
     const w = mountView({ content: new Uint8Array([0x00, 0x9f, 0xff]) })
     expect(w.get('.g-http-hex-view__cell--hex .g-http-hex-view__cell-text').text()).toBe('00 9F FF')
