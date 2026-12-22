@@ -72,6 +72,23 @@ describe('GHttpHexView 渲染', () => {
     ])
   })
 
+  it('行号槽提供悬停复制当前行（地址 + hex + ascii）', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const w = mountView({ content: 'Hi' })
+    const button = w.get('[data-testid="hex-copy-line"]')
+    expect(button.attributes('title')).toBe('复制本行')
+    await button.trigger('click')
+    expect(writeText).toHaveBeenCalledTimes(1)
+    const copied = writeText.mock.calls[0][0] as string
+    expect(copied).toContain('0000')
+    expect(copied).toContain('48 69')
+    expect(copied).toContain('Hi')
+    await vi.waitFor(() => {
+      expect(button.classes()).toContain('g-http-hex-view__copy--done')
+    })
+  })
+
   it('Uint8Array 内容直接按字节渲染', () => {
     const w = mountView({ content: new Uint8Array([0x00, 0x9f, 0xff]) })
     expect(w.get('.g-http-hex-view__cell--hex .g-http-hex-view__cell-text').text()).toBe('00 9F FF')

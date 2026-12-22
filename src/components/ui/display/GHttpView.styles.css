@@ -180,8 +180,9 @@
   @apply text-emerald-600;
 }
 
-.g-http-view--editing .g-http-view__copy {
-  display: none;
+/* 编辑态：行号槽提升到透明编辑层之上，悬停复制按钮可点击（不遮挡行内编辑区） */
+.g-http-view--editing .g-http-view__gutter {
+  z-index: 3;
 }
 
 .g-http-view__line {

@@ -45,9 +45,43 @@
 }
 
 .g-http-hex-view__offset {
+  position: relative;
   color: rgb(var(--c-slate-400, 148 163 184));
   text-align: right;
   user-select: none;
+}
+
+.g-http-hex-view__offset-text {
+  display: block;
+  transition: opacity 0.1s;
+}
+
+.g-http-view__row:hover .g-http-hex-view__offset-text {
+  opacity: 0;
+}
+
+.g-http-hex-view__copy {
+  @apply inline-flex items-center justify-center rounded text-gray-400 hover:text-primary-600 hover:bg-gray-200;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s;
+}
+
+.g-http-view__row:hover .g-http-hex-view__copy,
+.g-http-hex-view__copy:focus-visible,
+.g-http-hex-view__copy--done {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.g-http-hex-view__copy--done {
+  @apply text-emerald-600;
 }
 
 .g-http-hex-view__hex-title,

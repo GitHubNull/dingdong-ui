@@ -19,7 +19,7 @@
     >
       <template #item="{ item }">
         <div class="g-http-view__row" :data-line="item.lineNumber">
-          <GHttpLineGutter v-if="showLineNumbers" :line-number="item.lineNumber" :text="item.text" :copyable="!editable" />
+          <GHttpLineGutter v-if="showLineNumbers" :line-number="item.lineNumber" :text="item.text" />
           <span class="g-http-view__line"><template v-for="seg in segmentsOf(item)" :key="seg.key"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template><span v-if="showWhitespace" class="g-http-view__eol">↵</span></span>
         </div>
       </template>
@@ -29,7 +29,7 @@
       <div v-if="editable && effectiveWordWrap" class="g-http-view__wrap-stack">
         <div class="g-http-view__rows g-http-view__rows--wrap">
           <div v-for="line in lines" :key="line.lineNumber" class="g-http-view__row" :data-line="line.lineNumber">
-            <GHttpLineGutter v-if="showLineNumbers" :line-number="line.lineNumber" :text="line.text" :copyable="false" />
+            <GHttpLineGutter v-if="showLineNumbers" :line-number="line.lineNumber" :text="line.text" />
             <span class="g-http-view__line"><template v-for="seg in segmentsOf(line)" :key="seg.key"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template><span v-if="showWhitespace" class="g-http-view__eol">↵</span></span>
           </div>
           <div class="g-http-view__filler" data-testid="g-http-view-filler" @click="focusEditor">
@@ -54,7 +54,7 @@
       <template v-else>
         <div class="g-http-view__rows">
           <div v-for="line in lines" :key="line.lineNumber" class="g-http-view__row" :data-line="line.lineNumber">
-            <GHttpLineGutter v-if="showLineNumbers" :line-number="line.lineNumber" :text="line.text" :copyable="!editable" />
+            <GHttpLineGutter v-if="showLineNumbers" :line-number="line.lineNumber" :text="line.text" />
             <span class="g-http-view__line"><template v-for="seg in segmentsOf(line)" :key="seg.key"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template><span v-if="showWhitespace" class="g-http-view__eol">↵</span></span>
           </div>
           <!-- 数据不足时填充剩余空间，行号槽延伸到底部 -->

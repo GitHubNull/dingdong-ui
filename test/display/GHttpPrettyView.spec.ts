@@ -85,6 +85,15 @@ describe('GHttpPrettyView', () => {
     expect(writeText).toHaveBeenCalledWith('    "c": 2')
   })
 
+  it('编辑态美化视图同样提供行号悬停复制当前行', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const w = mount(GHttpPrettyView, { global, props: { content: JSON_RESP, kind: 'response', editable: true } })
+    const row = w.findAll('.g-http-view__row').find(r => r.text().includes('"a": 1'))!
+    await row.get('[data-testid="copy-line"]').trigger('click')
+    expect(writeText).toHaveBeenCalledWith('  "a": 1,')
+  })
+
   it('行号包含 head 偏移且折叠不改变行号', async () => {
     const w = mount(GHttpPrettyView, { global, props: { content: JSON_RESP, kind: 'response' } })
     const gutters = () => w.findAll('.g-http-view__gutter').map(g => g.text())
