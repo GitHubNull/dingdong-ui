@@ -103,7 +103,7 @@ import { splitHeadBody } from './httpUtils/httpTokenizer'
 import { splitTokensToLines } from './httpUtils/httpHighlight'
 import {
   buildJsonPretty,
-  buildXmlPretty,
+  buildMarkupPretty,
   collapseAll,
   nodeAtLine,
   visibleLines
@@ -164,7 +164,7 @@ const headLines = computed<HighlightLine[]>(() => splitTokensToLines(headBody.va
 const pretty = computed(() => {
   if (headBody.value.body === '') return null
   if (bodyType.value === 'json') return buildJsonPretty(headBody.value.body)
-  if (bodyType.value === 'xml' || bodyType.value === 'html') return buildXmlPretty(headBody.value.body)
+  if (bodyType.value === 'xml' || bodyType.value === 'html') return buildMarkupPretty(headBody.value.body)
   return null
 })
 

@@ -89,4 +89,20 @@ describe('GHttpPrettyView', () => {
     expect(gutters()[0]).toBe('1')
     expect(gutters()[2]).toBe('3')
   })
+
+  it('HTML 严格 XML 解析失败时按标签边界换行美化，且编辑态支持软换行', () => {
+    const html = 'HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<!doctype html><html><head><meta charset="utf-8"><title>T</title></head><body><h1>Hi</h1></body></html>'
+    const w = mount(GHttpPrettyView, { global, props: { content: html, kind: 'response' } })
+    const texts = w.findAll('.g-http-view__row').map(r => r.find('.g-http-view__line').text())
+    expect(texts.some(t => t.includes('<!doctype html>'))).toBe(true)
+    expect(texts.some(t => t.includes('<html>') && !t.includes('<!doctype'))).toBe(true)
+    expect(texts.some(t => t.includes('<body>'))).toBe(true)
+    expect(w.find('.g-http-view__banner').exists()).toBe(false)
+
+    const e = mount(GHttpPrettyView, { global, props: { content: html, kind: 'response', editable: true, wordWrap: true } })
+    expect(e.classes()).toContain('g-http-view--wrap')
+    const editor = e.get('[data-testid="g-http-editor"]')
+    expect(editor.classes()).toContain('g-http-view__editor--wrap')
+    expect((editor.element as HTMLTextAreaElement).value).toContain('<!doctype html>\n<html>')
+  })
 })

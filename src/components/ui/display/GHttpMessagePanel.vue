@@ -163,7 +163,7 @@ import GHttpCodecResultModal from './GHttpCodecResultModal.vue'
 import GHttpPathFilterModal from './GHttpPathFilterModal.vue'
 import { sniffContentType } from './httpUtils/httpSniff'
 import { splitHeadBody } from './httpUtils/httpTokenizer'
-import { buildJsonPretty, buildXmlPretty } from './httpUtils/httpFoldTree'
+import { buildJsonPretty, buildMarkupPretty } from './httpUtils/httpFoldTree'
 import { applyCodec } from './httpUtils/httpCodecs'
 import { pathOfNode } from './httpUtils/httpPathOfNode'
 import { stepFontSize } from './httpUtils/httpFontSizes'
@@ -356,7 +356,7 @@ const displayText = computed(() => {
     const pretty = sniff.value.type === 'json'
       ? buildJsonPretty(body)
       : sniff.value.type === 'xml' || sniff.value.type === 'html'
-        ? buildXmlPretty(body)
+        ? buildMarkupPretty(body)
         : null
     if (pretty?.ok) {
       return (head === '' ? '' : head + '\n') + pretty.lines.map(l => l.text).join('\n')

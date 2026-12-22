@@ -77,10 +77,17 @@ describe('GHttpRawView 编辑态', () => {
     expect(w.find('[data-testid="g-http-editor"]').exists()).toBe(false)
   })
 
-  it('编辑态强制非软换行 class', () => {
+  it('编辑态支持软换行：wrap 与 editing 同时生效并使用 grid 编辑器', () => {
     const w = mount(GHttpRawView, { global, props: { content: REQ, editable: true, wordWrap: true } })
-    expect(w.classes()).not.toContain('g-http-view--wrap')
+    expect(w.classes()).toContain('g-http-view--wrap')
     expect(w.classes()).toContain('g-http-view--editing')
+    expect(w.find('.g-http-view__wrap-stack').exists()).toBe(true)
+    expect(w.find('[data-testid="g-http-editor"]').classes()).toContain('g-http-view__editor--wrap')
+
+    const noWrap = mount(GHttpRawView, { global, props: { content: REQ, editable: true, wordWrap: false } })
+    expect(noWrap.classes()).not.toContain('g-http-view--wrap')
+    expect(noWrap.find('.g-http-view__wrap-stack').exists()).toBe(false)
+    expect(noWrap.find('[data-testid="g-http-editor"]').classes()).not.toContain('g-http-view__editor--wrap')
   })
 })
 

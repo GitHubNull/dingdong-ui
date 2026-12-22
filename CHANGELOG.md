@@ -2,6 +2,13 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.10.2] - 2026-12-23
+
+### Fixed
+
+- 报文美化（`GHttpPrettyView` / 面板搜索展示）：HTML 与宽松标记内容在严格 XML 解析失败时按标签边界（`><`）换行降级（`buildMarkupPretty`），不再出现「美化无效果」；编辑态同样展示格式化后的文本。
+- 软换行：`wordWrap` 在编辑态同样生效（`GHttpRawView` 编辑态改用 grid 同格叠放的高亮层 + 透明 textarea，自动保持换行行高与列宽对齐；非编辑态修复 `.g-http-view__rows` 的 `max-content` 最小宽导致的不换行）。
+
 ## [0.10.1] - 2026-12-23
 
 ### Fixed

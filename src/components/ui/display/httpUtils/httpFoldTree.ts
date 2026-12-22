@@ -259,3 +259,19 @@ export function nodeAtLine(nodes: FoldNode[], lineNumber: number): FoldNode | un
 export function collapseAll(nodes: FoldNode[]): Set<string> {
   return new Set(nodes.filter(n => n.closeLine > n.openLine).map(n => n.id))
 }
+
+
+/** HTML/宽松 XML：严格解析失败时按标签边界（><）换行降级展示（不生成折叠节点） */
+export function buildMarkupPretty(body: string): PrettyResult {
+  const exact = buildXmlPretty(body)
+  if (exact.ok) return exact
+  const trimmed = body.trim()
+  if (!trimmed.startsWith('<')) return exact
+  const formatted = trimmed.replace(/>\s*</g, '>\n<')
+  const lines: HighlightLine[] = formatted.split('\n').map((text, index) => ({
+    lineNumber: index + 1,
+    text,
+    tokens: []
+  }))
+  return { ok: true, lines, nodes: [] }
+}
