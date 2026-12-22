@@ -2,6 +2,26 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.10.0] - 2026-12-22
+
+### Added
+
+- 回迁主应用已在生产使用的组件能力：`GSelect` 自绘 Teleport 弹层/翻转定位/键盘导航（修复 WebKitGTK 原生 select 点击即收）；`GModal` 恢复 `draggable / resizable / maximizable / zIndex`（显式 zIndex 优先，其余走 `useFeedbackDialog` 弹层栈）；`GTable` 新增 `active-row-key` 持久高亮、受控 `sort-key / sort-order`、`TableColumn.sortValue`、`row-click` 第三参事件与交互控件点击守卫；`GNumberInput` 恢复 `stepOnly`；`GCodeEditor` 恢复 `fill`。
+- barrel 导出补齐：`GButtonGroup`、`GSimpleColorPicker`、`GToast`（配合 `dingdong-ui/composables/useToast`）。
+- `GHttpMessageViewer / GHttpMessagePanel` 扩展：按侧 `requestView / responseView` 与 `editableRequest / editableResponse`、`activeTab` v-model、`keepAlive`（tabs 布局 v-show 保活）、`extraViews / extraViewsByKind` 动态视图页签、`contextMenu: 'library' | 'none' | 'custom'` 与 `context-menu` 事件、`fontSettings` 与 `open-font-settings`、`sendTargetsByKind`、`Meta.badges` 徽标、`emptyTitle / emptyHint`、`renderServices`、`#banner` 与 `#banner-request / #banner-response` 插槽、`getPanelState` 暴露。
+- `GHttpHexView` 升级为完整十六进制视图：列头、地址列、字节选区、单字节编辑、字节搜索与高亮、小地图、虚拟行、字号/行高设置（`content / bytes / editable / showLineNumbers / fontSettings / searchQuery / searchOptions`）。
+- `GHttpRenderView` 升级为完整渲染视图：HTML 安全清理预览（移除脚本并提示计数）、图片/音视频/PDF 预览、源码高亮视图、缩放、刷新、新标签打开、另存/复制（`services.saveFile / copyText` 可注入宿主实现）、响应体 gzip 解压（自包含纯 TS 实现）。
+- `GHttpPrettyView` 支持 `editable`（复用 raw 高亮编辑层）；`GRadialMenu` 新增 `disabled` 以允许宿主接管右键菜单。
+
+### Changed
+
+- 主题变量化：组件样式中的写死色值改为 `rgb(var(--c-<palette>, r g b))` 浅色 fallback 与 `--g-http-tok-*` 令牌（明暗主题可由消费方通过 `--c-* / --g-http-tok-*` 覆盖），移除 `@media (prefers-color-scheme: dark)` 局部暗块，统一交由 hosts 的 CSS 变量调色板换肤。
+- `GHttpMessagePayload` 增加可选 `bytes`（hex 精确字节）；`HttpMessageMeta` 增加 `badges`。
+
+### Fixed
+
+- 清理在消费方 `noUnusedLocals` 下暴露的死声明（DataTable/GTree/HTTP 视图等 16 处），并修复 `GSelect` 派生契约测试与 GPaginator 测试。
+
 ## [0.9.1] - 2026-12-20
 
 ### Fixed

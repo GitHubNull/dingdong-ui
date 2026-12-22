@@ -36,6 +36,7 @@
 - 禁止修改发布凭据、GitHub Secret、npm Trusted Publisher、CI 发布链路。
 - 禁止新增第三方依赖，不修改 `pnpm-lock.yaml`（除非用户明确要求）。
 - 禁止新增全局 CSS；样式优先 scoped CSS；BEM 类名 `g-<name>__part--modifier`。
+- 主题：禁止写死主题色 hex（调色板色用 Tailwind 类或 `rgb(var(--c-<palette>, r g b))` 浅色 fallback，报文语法色用 `--g-http-tok-*`）；禁止 `@media (prefers-color-scheme: dark)` 局部暗块（换肤由宿主 `--c-*` 变量接管）。组件测试放 `test/` 对应分包目录，迁移的旧实现 spec 需等价迁入而非删除。
 - 禁止运行时拼接 Tailwind 类名（如 `gap-${x}`、`grid-cols-${n}`）；用静态映射表。
 - 布局组件禁止使用 `ResizeObserver`、元素尺寸测量或 `requestAnimationFrame` 轮询。
 - 库内部使用相对导入；组件根节点保留 class/style 透传；单文件 ≤500 行。

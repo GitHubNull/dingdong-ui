@@ -5,7 +5,7 @@
     class="g-radial-menu inline-block"
     :style="densityStyle"
     tabindex="-1"
-    @contextmenu.prevent="handleTriggerContextMenu"
+    @contextmenu="onTriggerContextMenu"
   >
     <slot></slot>
   </div>
@@ -97,7 +97,8 @@ const props = withDefaults(defineProps<RadialMenuProps>(), {
   visible: undefined,
   maxRings: 5,
   closeOnSelect: true,
-  zIndex: 2600
+  zIndex: 2600,
+  disabled: false
 })
 const emit = defineEmits<RadialMenuEmit>()
 defineOptions({ inheritAttrs: false })
@@ -108,6 +109,12 @@ const {
   handleSectorSelect, handleHubClick, handleHubEnter, handleHubLeave, handleHubFocus,
   handleHubBlur, handleTriggerContextMenu, open, close
 } = useRadialMenuState(props, emit)
+
+function onTriggerContextMenu(event: MouseEvent): void {
+  if (props.disabled) return
+  event.preventDefault()
+  handleTriggerContextMenu(event)
+}
 defineExpose({ open, close })
 </script>
 

@@ -1,0 +1,234 @@
+/* GHttpRenderView 样式：工具栏、预览（HTML/媒体）、源码高亮（scoped，主题色走变量或 Tailwind 类） */
+
+.g-http-render-view {
+  @apply flex flex-col h-full w-full overflow-hidden bg-white text-left;
+  font-family: var(--g-render-font-family, var(--g-http-font-family, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace));
+}
+
+/* ---- 工具栏 ---- */
+.g-http-render-view__toolbar {
+  @apply flex items-center justify-between gap-3 px-3 py-2 border-b border-gray-200 bg-gray-50 flex-shrink-0;
+}
+
+.g-http-render-view__toolbar-left {
+  @apply flex items-center gap-3 min-w-0;
+}
+
+.g-http-render-view__mode-group {
+  @apply inline-flex border border-gray-300 rounded-lg overflow-hidden bg-white flex-shrink-0;
+}
+
+.g-http-render-view__mode-btn {
+  @apply inline-flex items-center gap-1.5 px-3 py-1.5 text-sm border-r border-gray-300 bg-white text-gray-700 transition-colors cursor-pointer;
+}
+
+.g-http-render-view__mode-btn:last-child {
+  border-right: 0;
+}
+
+.g-http-render-view__mode-btn:hover {
+  @apply bg-gray-50;
+}
+
+.g-http-render-view__mode-btn--active,
+.g-http-render-view__mode-btn--active:hover {
+  @apply bg-blue-500 text-white;
+}
+
+.g-http-render-view__info {
+  @apply flex items-center gap-2 min-w-0;
+}
+
+.g-http-render-view__info-badge {
+  @apply px-2 py-0.5 text-xs rounded bg-gray-100 text-gray-700 truncate;
+}
+
+.g-http-render-view__info-badge--type {
+  @apply bg-blue-100 text-blue-800;
+}
+
+.g-http-render-view__toolbar-actions {
+  @apply flex items-center gap-1 flex-shrink-0;
+}
+
+.g-http-render-view__icon-btn {
+  @apply w-8 h-8 inline-flex items-center justify-center bg-white border border-gray-300 text-gray-600 rounded transition-colors hover:bg-gray-50 hover:text-gray-800 cursor-pointer;
+}
+
+/* ---- 内容区 ---- */
+.g-http-render-view__body {
+  @apply flex-1 min-h-0 overflow-hidden;
+}
+
+.g-http-render-view__preview {
+  @apply h-full min-h-0 flex flex-col;
+}
+
+.g-http-render-view__empty {
+  @apply h-full flex flex-col items-center justify-center text-center p-8;
+}
+
+.g-http-render-view__empty-icon {
+  @apply text-amber-500 mb-3;
+}
+
+.g-http-render-view__empty-icon--pdf {
+  @apply text-red-500;
+}
+
+.g-http-render-view__empty-title {
+  @apply text-base text-gray-800 mb-2 m-0;
+}
+
+.g-http-render-view__empty-desc {
+  @apply text-sm text-gray-600 mb-4 max-w-md;
+}
+
+/* ---- HTML ---- */
+.g-http-render-view__html {
+  @apply h-full min-h-0 flex flex-col;
+}
+
+.g-http-render-view__notice {
+  @apply flex items-center gap-1.5 px-3 py-1.5 text-xs text-amber-700 bg-amber-50 border-b border-amber-200 flex-shrink-0;
+}
+
+.g-http-render-view__notice-icon {
+  @apply shrink-0;
+}
+
+.g-http-render-view__frame-wrap {
+  @apply flex-1 min-h-0;
+}
+
+.g-http-render-view__frame {
+  @apply w-full h-full border-0 bg-white;
+}
+
+/* ---- 图片 ---- */
+.g-http-render-view__media {
+  @apply h-full min-h-0 flex flex-col;
+}
+
+.g-http-render-view__media-bar {
+  @apply flex items-center gap-2 px-3 py-2 border-b border-gray-200 bg-slate-50 flex-shrink-0;
+}
+
+.g-http-render-view__zoom-level {
+  @apply text-sm text-gray-600 ml-2;
+}
+
+.g-http-render-view__image-wrap {
+  @apply flex-1 overflow-auto flex items-center justify-center p-4;
+  background-color: rgb(var(--c-slate-50, 248 250 252));
+  background-image:
+    linear-gradient(45deg, rgb(var(--c-slate-200, 226 232 240)) 25%, transparent 25%),
+    linear-gradient(-45deg, rgb(var(--c-slate-200, 226 232 240)) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgb(var(--c-slate-200, 226 232 240)) 75%),
+    linear-gradient(-45deg, transparent 75%, rgb(var(--c-slate-200, 226 232 240)) 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+.g-http-render-view__image {
+  @apply max-w-none max-h-none rounded shadow-md;
+  transition: transform 0.2s ease;
+}
+
+/* ---- 视频 ---- */
+.g-http-render-view__video {
+  @apply h-full flex items-center justify-center p-4;
+}
+
+.g-http-render-view__video-el {
+  @apply w-full max-w-4xl rounded-lg shadow-md;
+  max-height: 70vh;
+}
+
+/* ---- 音频 ---- */
+.g-http-render-view__audio {
+  @apply h-full flex items-center justify-center p-4;
+}
+
+.g-http-render-view__audio-card {
+  @apply w-full max-w-xl bg-blue-50 rounded-lg p-6 text-center;
+}
+
+.g-http-render-view__audio-icon {
+  @apply text-indigo-500 mx-auto mb-2;
+}
+
+.g-http-render-view__audio-title {
+  @apply text-base text-gray-800 mb-4 mt-0;
+}
+
+.g-http-render-view__audio-el {
+  @apply w-full;
+}
+
+/* ---- PDF ---- */
+.g-http-render-view__pdf {
+  @apply h-full min-h-0 flex flex-col;
+}
+
+.g-http-render-view__pdf-frame {
+  @apply w-full h-full border-0;
+}
+
+/* ---- 源码 ---- */
+.g-http-render-view__source {
+  @apply h-full min-h-0 flex flex-col;
+}
+
+.g-http-render-view__source-bar {
+  @apply flex items-center justify-between px-2 py-1.5 border-b border-gray-200 bg-slate-50 flex-shrink-0;
+}
+
+.g-http-render-view__source-stats {
+  @apply flex gap-4 text-xs text-gray-600;
+}
+
+.g-http-render-view__source-actions {
+  @apply flex gap-1;
+}
+
+.g-http-render-view__source-body {
+  @apply flex-1 min-h-0 overflow-hidden flex;
+}
+
+.g-http-render-view__gutter {
+  @apply bg-slate-50 border-r border-slate-200 shrink-0 select-none overflow-hidden text-right py-3 pl-2 pr-1.5;
+  min-width: 28px;
+}
+
+.g-http-render-view__line-num {
+  @apply text-gray-400 font-mono text-xs tabular-nums;
+  line-height: var(--g-render-line-height, var(--g-http-line-height, 20px));
+}
+
+.g-http-render-view__pre {
+  @apply flex-1 m-0 p-3 overflow-auto bg-white text-gray-800;
+  font-family: var(--g-render-font-family, var(--g-http-font-family, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace));
+  font-size: var(--g-render-font-size, var(--g-http-font-size, 13px));
+  line-height: var(--g-render-line-height, var(--g-http-line-height, 20px));
+  white-space: pre;
+}
+
+.g-http-render-view__pre--wrap {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ---- 源码语法高亮（v-html 内容，需 :deep 穿透 scoped） ---- */
+.g-http-render-view__pre :deep(.dd-tok-keyword) { color: rgb(var(--g-render-tok-keyword, 29 78 216)); }
+.g-http-render-view__pre :deep(.dd-tok-string) { color: rgb(var(--g-render-tok-string, 21 128 61)); }
+.g-http-render-view__pre :deep(.dd-tok-number) { color: rgb(var(--g-render-tok-number, 180 83 9)); }
+.g-http-render-view__pre :deep(.dd-tok-comment) { color: rgb(var(--g-render-tok-comment, 100 116 139)); }
+.g-http-render-view__pre :deep(.dd-tok-function) { color: rgb(var(--g-render-tok-function, 79 70 229)); }
+.g-http-render-view__pre :deep(.dd-tok-type) { color: rgb(var(--g-render-tok-type, 4 120 87)); }
+.g-http-render-view__pre :deep(.dd-tok-operator) { color: rgb(var(--g-render-tok-operator, 71 85 105)); }
+.g-http-render-view__pre :deep(.dd-tok-punctuation) { color: rgb(var(--g-render-tok-punctuation, 100 116 139)); }
+.g-http-render-view__pre :deep(.dd-tok-variable) { color: rgb(var(--g-render-tok-variable, 31 41 55)); }
+.g-http-render-view__pre :deep(.dd-tok-property) { color: rgb(var(--g-render-tok-property, 14 116 144)); }
+.g-http-render-view__pre :deep(.dd-tok-meta) { color: rgb(var(--g-render-tok-meta, 107 33 168)); }
+.g-http-render-view__pre :deep(.dd-tok-invalid) { color: rgb(var(--g-render-tok-invalid, 220 38 38)); }

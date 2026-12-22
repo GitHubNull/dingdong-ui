@@ -291,7 +291,8 @@
         "viewLineNumbers": "显示/隐藏行号",
         "viewFontSettings": "字体设置",
         "moveTabLeft": "左移标签",
-        "moveTabRight": "右移标签"
+        "moveTabRight": "右移标签",
+        "fontSettings": "字体设置"
       },
       "search": {
         "placeholder": "搜索内容...",
@@ -344,6 +345,41 @@
       "render": {
         "notHtml": "当前内容不是 HTML，无法渲染"
       }
+    }
+  },
+  "request": {
+    "viewer": {
+      "minimapTitle": "点击或拖动以快速导航报文",
+      "hexEditTitle": "双击编辑字节",
+      "hexInputHint": "输入两位十六进制，Enter 确认，Esc 取消",
+      "iframePreview": "iframe 预览",
+      "preview": "预览",
+      "source": "源代码",
+      "sourceShort": "源码",
+      "scriptsRemovedNotice": "已移除 {count} 个脚本（安全清理），脚本驱动或默认隐藏的页面可能显示空白",
+      "openInNewTab": "在新标签页中打开",
+      "saveAsFile": "保存为文件",
+      "requestContent": "请求内容",
+      "cannotRender": "无法渲染此内容",
+      "requestAutoSwitched": "请求报文已自动切换到源码模式以获得更好的显示效果",
+      "notRenderable": "此内容不包含可渲染的 HTML 内容",
+      "viewSource": "查看源码",
+      "zoomIn": "放大",
+      "zoomOut": "缩小",
+      "resetZoom": "重置缩放",
+      "videoUnsupported": "您的浏览器不支持视频播放。",
+      "audioFile": "🎵 音频文件",
+      "audioUnsupported": "您的浏览器不支持音频播放。",
+      "pdfDoc": "📄 PDF 文档",
+      "pdfPreviewFail": "无法在此处预览 PDF，请下载查看",
+      "downloadPdf": "下载 PDF",
+      "lineCount": "行数：{count}",
+      "charCount": "字符数：{count}",
+      "lineNumbers": "行号",
+      "wordWrap": "自动换行",
+      "copySource": "复制源码",
+      "tabsMode": "标签页",
+      "zoomTooltip": "当前缩放: {current}\n左键: 放大到 {next}\n右键: 重置为 1×"
     }
   }
 }

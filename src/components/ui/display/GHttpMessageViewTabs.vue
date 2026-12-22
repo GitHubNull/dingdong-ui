@@ -20,24 +20,27 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { HttpMessageKind, HttpViewMode } from './httpUtils/httpTypes'
+import type { HttpExtraView, HttpMessageKind, HttpViewMode } from './httpUtils/httpTypes'
 
 interface Props {
-  /** 当前视图；'auto' 时激活建议视图并显示自动角标 */
-  view: 'auto' | HttpViewMode
+  /** 当前视图；'auto' 时激活建议视图并显示自动角标；也可为额外视图 id */
+  view: string
   /** 自动模式下的建议视图 */
   suggestedView?: HttpViewMode
   /** 面板类型：请求面板无「渲染」标签（对齐参照界面） */
   kind?: HttpMessageKind
+  /** 额外视图页签（追加在基础页签后） */
+  extraViews?: HttpExtraView[]
 }
 
 const props = withDefaults(defineProps<Props>(), {
   suggestedView: 'raw',
-  kind: 'response'
+  kind: 'response',
+  extraViews: () => []
 })
 
 const emit = defineEmits<{
-  'update:view': [view: HttpViewMode]
+  'update:view': [view: string]
 }>()
 
 const { t } = useI18n()
@@ -48,18 +51,20 @@ const visibleOrder = computed(() =>
   props.kind === 'request' ? ORDER.filter(v => v !== 'render') : ORDER
 )
 
-const tabs = computed(() =>
-  visibleOrder.value.map(name => ({
+const tabs = computed(() => {
+  const base = visibleOrder.value.map(name => ({
     name,
     label: t(`ui.httpViewer.views.${name}`),
     auto: props.view === 'auto' && name === props.suggestedView
   }))
-)
+  const extra = props.extraViews.map(item => ({ name: item.id, label: item.label, auto: false }))
+  return [...base, ...extra]
+})
 
 const activeName = computed(() => (props.view === 'auto' ? props.suggestedView : props.view))
 
-function select(name: HttpViewMode): void {
-  emit('update:view', name)
+function select(name: string): void {
+  emit('update:view', name as HttpViewMode)
 }
 </script>
 

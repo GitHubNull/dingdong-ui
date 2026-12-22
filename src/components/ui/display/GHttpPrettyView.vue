@@ -1,5 +1,23 @@
 <template>
+  <GHttpRawView
+    v-if="editable"
+    ref="editingRef"
+    class="g-http-pretty-view-editing"
+    :content="editableText"
+    :kind="kind"
+    :show-line-numbers="showLineNumbers"
+    :word-wrap="wordWrap"
+    :show-whitespace="showWhitespace"
+    :search-matches="searchMatches"
+    :active-match="activeMatch"
+    :line-height="lineHeight"
+    :virtual-threshold="virtualThreshold"
+    :editable="true"
+    :max-undo-steps="maxUndoSteps"
+    @update:content="emit('update:content', $event)"
+  />
   <div
+    v-else
     ref="containerRef"
     class="g-http-view g-http-pretty-view"
     :class="{ 'g-http-view--wrap': wordWrap, 'g-http-view--gutter': showLineNumbers }"
@@ -80,6 +98,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GVirtualScroller from './GVirtualScroller.vue'
 import GHttpLineGutter from './GHttpLineGutter.vue'
+import GHttpRawView from './GHttpRawView.vue'
 import { splitHeadBody } from './httpUtils/httpTokenizer'
 import { splitTokensToLines } from './httpUtils/httpHighlight'
 import {
@@ -104,6 +123,9 @@ interface Props {
   activeMatch?: SearchMatch | null
   lineHeight?: number
   virtualThreshold?: number
+  /** 可编辑：复用 raw 高亮编辑层展示美化后的完整文本并回传编辑结果 */
+  editable?: boolean
+  maxUndoSteps?: number
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -114,11 +136,14 @@ const props = withDefaults(defineProps<Props>(), {
   searchMatches: () => [],
   activeMatch: null,
   lineHeight: HTTP_LINE_HEIGHT,
-  virtualThreshold: HTTP_VIRTUAL_THRESHOLD
+  virtualThreshold: HTTP_VIRTUAL_THRESHOLD,
+  editable: false,
+  maxUndoSteps: 5
 })
 
 const emit = defineEmits<{
   'node-select': [node: FoldNode | null]
+  'update:content': [content: string]
 }>()
 
 const { t } = useI18n()
@@ -126,6 +151,7 @@ const { t } = useI18n()
 const containerRef = ref<HTMLElement>()
 const plainRef = ref<HTMLElement>()
 const scrollerRef = ref<InstanceType<typeof GVirtualScroller>>()
+const editingRef = ref<InstanceType<typeof GHttpRawView>>()
 const collapsed = ref<Set<string>>(new Set())
 const selectedNodeId = ref<string | null>(null)
 
@@ -143,6 +169,13 @@ const pretty = computed(() => {
 })
 
 const prettyOk = computed(() => pretty.value?.ok === true)
+
+/** 编辑态：美化后的完整报文文本（head + 格式化 body），供 raw 编辑层复用 */
+const editableText = computed(() => {
+  if (!prettyOk.value || !pretty.value) return props.content
+  const bodyText = pretty.value.lines.map(l => l.text).join('\n')
+  return headBody.value.head === '' ? bodyText : `${headBody.value.head}\n${bodyText}`
+})
 
 /** 全量行 = head 行 + body pretty 行（body 行号整体偏移） */
 const allLines = computed<HighlightLine[]>(() => {
@@ -238,6 +271,10 @@ function segmentClasses(seg: RenderSegment): string[] {
 }
 
 function scrollToLine(lineNumber: number): void {
+  if (props.editable) {
+    editingRef.value?.scrollToLine(lineNumber)
+    return
+  }
   if (virtualized.value) {
     // 折叠后行号不连续：找到目标在可见列表中的下标
     const idx = displayLines.value.findIndex(l => l.lineNumber >= lineNumber)

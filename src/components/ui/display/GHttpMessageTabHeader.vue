@@ -22,6 +22,7 @@
       <DdDownload v-else size="14" class="g-http-tab-header__icon" />
       <span class="g-http-tab-header__label">{{ labelOf(key) }}</span>
       <span v-if="badgeOf(key)" class="g-http-tab-header__badge">{{ badgeOf(key) }}</span>
+      <span v-for="badge in badgesOf(key)" :key="badge" class="g-http-tab-header__meta-badge">{{ badge }}</span>
     </div>
     <div class="g-http-tab-header__status" data-testid="tab-status">
       <span class="g-http-tab-header__status-sep">---</span>
@@ -89,6 +90,10 @@ function badgeOf(key: string): string {
   if (!meta) return ''
   if (key === 'request') return meta.method ?? ''
   return meta.status !== undefined ? String(meta.status) : ''
+}
+
+function badgesOf(key: string): string[] {
+  return metas.value[key as HttpMessageKind]?.badges ?? []
 }
 
 function protocolOf(key: string): string {

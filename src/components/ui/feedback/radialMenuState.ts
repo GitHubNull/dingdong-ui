@@ -19,6 +19,8 @@ export interface RadialMenuProps {
   ringGap?: number
   closeOnSelect?: boolean
   zIndex?: number
+  /** 禁用右键触发（宿主接管右键菜单时使用） */
+  disabled?: boolean
 }
 
 export type RadialMenuEmit = {

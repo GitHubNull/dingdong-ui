@@ -58,6 +58,16 @@
           <span>{{ size }}px</span>
           <DdCheck v-if="state.fontSize === size" size="13" class="g-http-toolbar__check" />
         </button>
+        <button
+          v-if="fontSettings"
+          type="button"
+          class="g-http-toolbar__menu-item"
+          data-testid="open-font-settings"
+          @click="emit('open-font-settings')"
+        >
+          <DdQuill size="14" class="g-http-toolbar__menu-icon" />
+          <span>{{ t('ui.httpViewer.toolbar.fontSettings') }}</span>
+        </button>
       </div>
     </GDropdown>
 
@@ -89,11 +99,12 @@
 <script setup lang="ts">
 import { computed, inject, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { DdCheck, DdCopy, DdDownload, DdEye, DdFontSize, DdImage, DdListOrdered, DdParagraph, DdSend, DdTextWrap } from '../icon/ddCompatIcons'
+import { DdCheck, DdCopy, DdDownload, DdEye, DdFontSize, DdImage, DdListOrdered, DdParagraph, DdQuill, DdSend, DdTextWrap } from '../icon/ddCompatIcons'
 import GDropdown from '../feedback/GDropdown.vue'
 import { ddIconComponent } from '../icon/ddIconComponent'
 import { HTTP_VIEWER_STATE_KEY, type HttpViewerState } from './composables/useHttpViewerState'
 import { FONT_SIZES } from './httpUtils/httpFontSizes'
+import type { HttpFontSettings } from './httpUtils/httpTypes'
 
 export interface SendTarget {
   id: string
@@ -114,16 +125,20 @@ interface Props {
   sendTargets?: SendTarget[]
   /** 容器级使用时传入活动面板状态；缺省从面板 inject */
   state?: HttpViewerState
+  /** 提供字体设置（外部字体对话框）时在视图菜单追加「字体设置」入口 */
+  fontSettings?: HttpFontSettings | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
   sendTargets: undefined,
-  state: undefined
+  state: undefined,
+  fontSettings: null
 })
 
 const emit = defineEmits<{
   'send-to': [targetId: string]
   export: [format: ExportFormat]
+  'open-font-settings': []
 }>()
 
 const { t } = useI18n()

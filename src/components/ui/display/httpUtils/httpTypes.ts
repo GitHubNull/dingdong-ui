@@ -4,6 +4,27 @@
 
 export type HttpViewMode = 'raw' | 'pretty' | 'hex' | 'render'
 
+/** 额外视图页签（如手动流水线结果页签）：展示时复用约定基础视图 */
+export interface HttpExtraView {
+  id: string
+  label: string
+  view?: HttpViewMode
+}
+
+export interface HttpFontSettings {
+  family?: string
+  size?: number
+  lineHeight?: number
+}
+
+export type HttpContextMenuMode = 'library' | 'none' | 'custom'
+
+/** 渲染视图外部动作（宿主可注入 Tauri 保存对话框/剪贴板实现） */
+export interface HttpRenderServices {
+  saveFile?: (content: string, filename: string, mime: string) => Promise<void> | void
+  copyText?: (text: string) => Promise<void> | void
+}
+
 export type HttpMessageKind = 'request' | 'response'
 
 export type SniffedContentType = 'json' | 'xml' | 'html' | 'text' | 'binary'
@@ -122,6 +143,8 @@ export interface PathEvalResult {
 export interface HttpMessagePayload {
   content: string | Uint8Array
   contentType?: string
+  /** 可选原始字节（hex 视图精确展示/编辑用；缺省由 content 推导） */
+  bytes?: Uint8Array
 }
 
 export interface HttpMessageMeta {
@@ -130,4 +153,6 @@ export interface HttpMessageMeta {
   url?: string
   status?: number
   statusText?: string
+  /** 额外徽标文案（如「已解码」），显示在页签与面板头 */
+  badges?: string[]
 }

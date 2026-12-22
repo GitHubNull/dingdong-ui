@@ -291,7 +291,8 @@
         "viewLineNumbers": "Show/hide line numbers",
         "viewFontSettings": "Font settings",
         "moveTabLeft": "Move tab left",
-        "moveTabRight": "Move tab right"
+        "moveTabRight": "Move tab right",
+        "fontSettings": "Font settings"
       },
       "search": {
         "placeholder": "Search content...",
@@ -344,6 +345,41 @@
       "render": {
         "notHtml": "Content is not HTML and cannot be rendered"
       }
+    }
+  },
+  "request": {
+    "viewer": {
+      "minimapTitle": "Click or drag to quickly navigate the message",
+      "hexEditTitle": "Double-click to edit byte",
+      "hexInputHint": "Enter two hex digits, Enter to confirm, Esc to cancel",
+      "iframePreview": "iframe preview",
+      "preview": "Preview",
+      "source": "Source",
+      "sourceShort": "Source",
+      "scriptsRemovedNotice": "Removed {count} script(s) for safety; script-driven or hidden pages may appear blank",
+      "openInNewTab": "Open in new tab",
+      "saveAsFile": "Save as file",
+      "requestContent": "Request content",
+      "cannotRender": "Unable to render this content",
+      "requestAutoSwitched": "Request message auto-switched to source mode for better display",
+      "notRenderable": "This content contains no renderable HTML",
+      "viewSource": "View source",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetZoom": "Reset zoom",
+      "videoUnsupported": "Your browser does not support video playback.",
+      "audioFile": "🎵 Audio file",
+      "audioUnsupported": "Your browser does not support audio playback.",
+      "pdfDoc": "📄 PDF document",
+      "pdfPreviewFail": "Unable to preview PDF here; please download to view",
+      "downloadPdf": "Download PDF",
+      "lineCount": "Lines: {count}",
+      "charCount": "Chars: {count}",
+      "lineNumbers": "Line numbers",
+      "wordWrap": "Word wrap",
+      "copySource": "Copy source",
+      "tabsMode": "Tabs",
+      "zoomTooltip": "Current zoom: {current}\nLeft click: zoom to {next}\nRight click: reset to 1×"
     }
   }
 }

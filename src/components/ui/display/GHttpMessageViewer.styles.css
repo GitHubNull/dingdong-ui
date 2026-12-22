@@ -15,7 +15,7 @@
 
 .g-http-view-tabs__item--active {
   @apply text-primary-600 bg-white;
-  border-bottom-color: #3b82f6;
+  border-bottom-color: rgb(var(--c-blue-500, 59 130 246));
 }
 
 .g-http-view-tabs__auto-badge {
@@ -107,7 +107,7 @@
 
 .g-http-tab-header__tab--active {
   @apply text-primary-600 bg-white;
-  border-bottom-color: #3b82f6;
+  border-bottom-color: rgb(var(--c-blue-500, 59 130 246));
 }
 
 .g-http-tab-header__tab--dragging {
@@ -382,4 +382,14 @@
   @apply border border-gray-300 bg-white rounded-md;
   width: 26px;
   height: 26px;
+}
+
+.g-http-tab-header__meta-badge {
+  @apply inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-semibold leading-none;
+  background-color: rgb(var(--c-blue-50, 239 246 255));
+  color: rgb(var(--c-blue-700, 29 78 216));
+}
+
+.g-http-message-panel__banner {
+  @apply shrink-0;
 }

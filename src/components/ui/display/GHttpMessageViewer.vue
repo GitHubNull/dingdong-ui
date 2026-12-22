@@ -21,11 +21,13 @@
     >
       <template #trailing>
         <GHttpMessageToolbar
-          v-if="activePanelState"
+          v-if="!hideToolbar && activePanelState"
           :state="activePanelState"
-          :send-targets="sendTargets"
+          :send-targets="targetsFor(activeTab)"
+          :font-settings="fontSettings"
           @send-to="onSendTo(activeTab, $event)"
           @export="onExport(activeTab, $event)"
+          @open-font-settings="emit('open-font-settings')"
         />
         <GDropdown trigger="click" placement="bottom-end" :arrow="false">
           <template #trigger>
@@ -88,28 +90,54 @@
         @focusin="focusedKind = $event"
         @search-state="onSearchState"
         @update:message="onMessageUpdate"
+        @context-menu="emit('context-menu', $event)"
       >
-        <template #toolbar>
+        <template v-if="!hideToolbar" #toolbar>
           <GHttpMessageToolbar
-            :send-targets="sendTargets"
+            :send-targets="targetsFor(panels)"
+            :font-settings="fontSettings"
             @send-to="onSendTo(panels, $event)"
             @export="onExport(panels, $event)"
+            @open-font-settings="emit('open-font-settings')"
           />
         </template>
+        <template #banner><slot :name="`banner-${panels}`" /></template>
       </GHttpMessagePanel>
 
-      <!-- 标签页布局：仅渲染前台面板，工具条在标签头 -->
-      <GHttpMessagePanel
-        v-else-if="currentLayout === 'tabs'"
-        :key="activeTab"
-        v-bind="panelProps(activeTab)"
-        chrome="tabs"
-        :ref="setPanelRef"
-        @view-change="onViewChange"
-        @focusin="focusedKind = $event"
-        @search-state="onSearchState"
-        @update:message="onMessageUpdate"
-      />
+      <!-- 标签页布局：默认仅渲染前台面板；keepAlive 时两侧 v-show 保活 -->
+      <template v-else-if="currentLayout === 'tabs'">
+        <template v-if="keepAlive">
+          <GHttpMessagePanel
+            v-for="kind in order"
+            v-show="activeTab === kind"
+            :key="kind"
+            v-bind="panelProps(kind)"
+            chrome="tabs"
+            :ref="setPanelRef"
+            @view-change="onViewChange"
+            @focusin="focusedKind = $event"
+            @search-state="onSearchState"
+            @update:message="onMessageUpdate"
+            @context-menu="emit('context-menu', $event)"
+          >
+            <template #banner><slot :name="`banner-${kind}`" /></template>
+          </GHttpMessagePanel>
+        </template>
+        <GHttpMessagePanel
+          v-else
+          :key="activeTab"
+          v-bind="panelProps(activeTab)"
+          chrome="tabs"
+          :ref="setPanelRef"
+          @view-change="onViewChange"
+          @focusin="focusedKind = $event"
+          @search-state="onSearchState"
+          @update:message="onMessageUpdate"
+          @context-menu="emit('context-menu', $event)"
+        >
+          <template #banner><slot :name="`banner-${activeTab}`" /></template>
+        </GHttpMessagePanel>
+      </template>
 
       <!-- 左右 / 上下布局：GSplitter，面板自带头部与工具条 -->
       <GSplitter
@@ -128,14 +156,18 @@
             @focusin="focusedKind = $event"
             @search-state="onSearchState"
             @update:message="onMessageUpdate"
+            @context-menu="emit('context-menu', $event)"
           >
-            <template #toolbar>
+            <template v-if="!hideToolbar" #toolbar>
               <GHttpMessageToolbar
-                :send-targets="sendTargets"
+                :send-targets="targetsFor(order[0])"
+                :font-settings="fontSettings"
                 @send-to="onSendTo(order[0], $event)"
                 @export="onExport(order[0], $event)"
+                @open-font-settings="emit('open-font-settings')"
               />
             </template>
+            <template #banner><slot :name="`banner-${order[0]}`" /></template>
           </GHttpMessagePanel>
         </template>
         <template #second>
@@ -147,14 +179,18 @@
             @focusin="focusedKind = $event"
             @search-state="onSearchState"
             @update:message="onMessageUpdate"
+            @context-menu="emit('context-menu', $event)"
           >
-            <template #toolbar>
+            <template v-if="!hideToolbar" #toolbar>
               <GHttpMessageToolbar
-                :send-targets="sendTargets"
+                :send-targets="targetsFor(order[1])"
+                :font-settings="fontSettings"
                 @send-to="onSendTo(order[1], $event)"
                 @export="onExport(order[1], $event)"
+                @open-font-settings="emit('open-font-settings')"
               />
             </template>
+            <template #banner><slot :name="`banner-${order[1]}`" /></template>
           </GHttpMessagePanel>
         </template>
       </GSplitter>
@@ -172,17 +208,27 @@ import GHttpMessagePanel from './GHttpMessagePanel.vue'
 import GHttpMessageTabHeader from './GHttpMessageTabHeader.vue'
 import GHttpMessageToolbar, { type ExportFormat, type SendTarget } from './GHttpMessageToolbar.vue'
 import { matchShortcut } from './httpUtils/httpShortcut'
+import { downloadTextFile } from './httpUtils/httpDownload'
 import type { HttpViewerState } from './composables/useHttpViewerState'
 import type {
+  HttpContextMenuMode,
+  HttpExtraView,
+  HttpFontSettings,
   HttpMessageKind,
   HttpMessageMeta,
   HttpMessagePayload,
+  HttpRenderServices,
   HttpViewMode,
   SearchOptions
 } from './httpUtils/httpTypes'
 
 export type ViewerLayout = 'tabs' | 'horizontal' | 'vertical'
 export type ViewerPanels = 'both' | 'request' | 'response'
+
+export interface ViewerEmptyText {
+  title?: string
+  hint?: string
+}
 
 interface Props {
   request?: HttpMessagePayload | null
@@ -196,8 +242,13 @@ interface Props {
   split?: number
   /** 标签/分栏顺序，v-model:tabOrder */
   tabOrder?: HttpMessageKind[]
-  view?: 'auto' | HttpViewMode
+  /** 双面板共享默认视图；按侧可用 requestView/responseView 覆盖 */
+  view?: string
+  requestView?: string
+  responseView?: string
   editable?: boolean
+  editableRequest?: boolean
+  editableResponse?: boolean
   showLineNumbers?: boolean
   wordWrap?: boolean
   showWhitespace?: boolean
@@ -206,10 +257,31 @@ interface Props {
   searchDefaults?: Partial<SearchOptions>
   maxUndoSteps?: number
   sendTargets?: SendTarget[]
+  /** 按侧覆盖发送到目标（缺省回退 sendTargets） */
+  sendTargetsByKind?: Partial<Record<HttpMessageKind, SendTarget[]>>
+  /** 当前激活标签（v-model:activeTab 受控，供手动流水线一次性激活切页） */
+  activeTab?: HttpMessageKind
   /** 导出内置浏览器下载兜底 */
   exportDownload?: boolean
   /** Ctrl+滚轮缩放面板字号（按档位跳变） */
   wheelZoom?: boolean
+  /** 追加动态视图页签（如 pipeline） */
+  extraViews?: HttpExtraView[]
+  /** 按侧覆盖额外视图页签 */
+  extraViewsByKind?: Partial<Record<HttpMessageKind, HttpExtraView[]>>
+  /** 右键菜单策略 */
+  contextMenu?: HttpContextMenuMode
+  /** 外部字体设置 */
+  fontSettings?: HttpFontSettings | null
+  /** 空态文案覆盖 */
+  emptyRequest?: ViewerEmptyText
+  emptyResponse?: ViewerEmptyText
+  /** 渲染视图外部动作 */
+  renderServices?: HttpRenderServices | null
+  /** 隐藏全部工具条 */
+  hideToolbar?: boolean
+  /** 标签页布局下两侧面板 v-show 保活（保留显示选项与滚动位置） */
+  keepAlive?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -222,7 +294,11 @@ const props = withDefaults(defineProps<Props>(), {
   split: 50,
   tabOrder: () => ['request', 'response'],
   view: 'auto',
+  requestView: undefined,
+  responseView: undefined,
   editable: true,
+  editableRequest: undefined,
+  editableResponse: undefined,
   showLineNumbers: true,
   wordWrap: true,
   showWhitespace: false,
@@ -230,20 +306,36 @@ const props = withDefaults(defineProps<Props>(), {
   searchDefaults: undefined,
   maxUndoSteps: 5,
   sendTargets: undefined,
+  sendTargetsByKind: undefined,
+  activeTab: undefined,
   exportDownload: true,
-  wheelZoom: true
+  wheelZoom: true,
+  extraViews: () => [],
+  extraViewsByKind: undefined,
+  contextMenu: 'library',
+  fontSettings: null,
+  emptyRequest: undefined,
+  emptyResponse: undefined,
+  renderServices: null,
+  hideToolbar: false,
+  keepAlive: false
 })
 
 const emit = defineEmits<{
   'update:request': [payload: HttpMessagePayload]
   'update:response': [payload: HttpMessagePayload]
-  'update:view': [view: 'auto' | HttpViewMode]
+  'update:view': [view: string]
+  'update:requestView': [view: string]
+  'update:responseView': [view: string]
   'update:split': [split: number]
   'update:tabOrder': [order: HttpMessageKind[]]
+  'update:activeTab': [kind: HttpMessageKind]
   'update:layout': [layout: ViewerLayout]
   'send-to': [targetId: string, payload: { kind: HttpMessageKind; content: string }]
   export: [format: ExportFormat, payload: { kind: HttpMessageKind; content: string }]
   'search-state': [state: { query: string; options: SearchOptions; matchCount: number; activeIndex: number }, kind: HttpMessageKind]
+  'context-menu': [payload: { x: number; y: number; kind: HttpMessageKind }]
+  'open-font-settings': []
 }>()
 
 const { t } = useI18n()
@@ -253,51 +345,65 @@ const LAYOUTS: ViewerLayout[] = ['tabs', 'horizontal', 'vertical']
 const currentLayout = ref<ViewerLayout>(props.layout)
 watch(() => props.layout, v => { currentLayout.value = v })
 
-const activeTab = ref<HttpMessageKind>(props.tabOrder[0])
+const activeTab = ref<HttpMessageKind>(props.activeTab ?? props.tabOrder[0])
+watch(() => props.activeTab, v => { if (v) activeTab.value = v })
+watch(activeTab, v => emit('update:activeTab', v))
 const order = ref<HttpMessageKind[]>([...props.tabOrder])
 watch(() => props.tabOrder, v => {
   order.value = [...v]
   if (!order.value.includes(activeTab.value)) activeTab.value = order.value[0]
 })
-
 function setLayout(layout: ViewerLayout): void {
   currentLayout.value = layout
   emit('update:layout', layout)
 }
-
 function setOrder(next: HttpMessageKind[]): void {
   order.value = next
   emit('update:tabOrder', next)
 }
-
 function messageOf(kind: HttpMessageKind): HttpMessagePayload | null {
   return kind === 'request' ? props.request : props.response
 }
-
 function metaOf(kind: HttpMessageKind): HttpMessageMeta | undefined {
   return kind === 'request' ? props.requestMeta : props.responseMeta
 }
+function viewOf(kind: HttpMessageKind): string {
+  return (kind === 'request' ? props.requestView : props.responseView) ?? props.view
+}
 
+function editableOf(kind: HttpMessageKind): boolean {
+  return (kind === 'request' ? props.editableRequest : props.editableResponse) ?? props.editable
+}
+
+function emptyOf(kind: HttpMessageKind): ViewerEmptyText | undefined {
+  return kind === 'request' ? props.emptyRequest : props.emptyResponse
+}
 function isEmptyPayload(payload: HttpMessagePayload | null | undefined): boolean {
   if (payload == null) return true
   const c = payload.content
   return typeof c === 'string' ? c === '' : c.length === 0
 }
 
-/** 面板共享 props 集合（三个渲染分支同源，避免参数漂移） */
 function panelProps(kind: HttpMessageKind) {
+  const empty = emptyOf(kind)
   return {
     kind,
     message: messageOf(kind),
     meta: metaOf(kind),
-    view: props.view,
+    view: viewOf(kind),
     showLineNumbers: props.showLineNumbers,
     wordWrap: props.wordWrap,
     showWhitespace: props.showWhitespace,
     searchDefaults: props.searchDefaults,
-    editable: props.editable,
+    editable: editableOf(kind),
     maxUndoSteps: props.maxUndoSteps,
-    wheelZoom: props.wheelZoom
+    wheelZoom: props.wheelZoom,
+    extraViews: props.extraViewsByKind?.[kind] ?? props.extraViews,
+    contextMenu: props.contextMenu,
+    fontSettings: props.fontSettings,
+    emptyTitle: empty?.title,
+    emptyHint: empty?.hint,
+    renderServices: props.renderServices
   }
 }
 
@@ -308,8 +414,14 @@ function contentOf(kind: HttpMessageKind): string {
   return new TextDecoder('utf-8', { fatal: false }).decode(c)
 }
 
-function onViewChange(view: HttpViewMode): void {
-  emit('update:view', view)
+function onViewChange(view: string, kind?: HttpMessageKind): void {
+  emit('update:view', view as HttpViewMode)
+  if (kind === 'request') emit('update:requestView', view)
+  if (kind === 'response') emit('update:responseView', view)
+}
+
+function targetsFor(kind: HttpMessageKind): SendTarget[] | undefined {
+  return props.sendTargetsByKind?.[kind] ?? props.sendTargets
 }
 
 function onSendTo(kind: HttpMessageKind, targetId: string): void {
@@ -324,21 +436,11 @@ function onExport(kind: HttpMessageKind, format: ExportFormat): void {
   if (format === 'copy') {
     void navigator.clipboard?.writeText(content)
   } else if (format === 'download') {
-    downloadText(kind, content)
+    downloadTextFile(kind, content)
   }
 }
 
-function downloadText(kind: HttpMessageKind, content: string): void {
-  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `${kind}-${new Date().toISOString().replace(/[:.]/g, '-')}.txt`
-  a.click()
-  URL.revokeObjectURL(url)
-}
 
-// ---------- 面板 ref 与快捷键 ----------
 
 interface PanelHandle {
   kind?: HttpMessageKind
@@ -385,6 +487,12 @@ function onKeydown(event: KeyboardEvent): void {
   event.preventDefault()
   panelRefs.get(shortcutTarget())?.openSearch?.()
 }
+
+function getPanelState(kind: HttpMessageKind): HttpViewerState | undefined {
+  return panelRefs.get(kind)?.state
+}
+
+defineExpose({ getPanelState })
 </script>
 
 <style scoped src="./GHttpMessageViewer.styles.css"></style>

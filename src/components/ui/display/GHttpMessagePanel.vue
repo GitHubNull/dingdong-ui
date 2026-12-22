@@ -8,6 +8,7 @@
       <span class="g-http-message-panel__header-protocol">{{ meta?.protocol || 'HTTP/1.1' }}</span>
       <span class="g-http-tab-header__status-sep">---</span>
       <span class="g-http-tab-header__status-text">{{ headerStatusText }}</span>
+      <span v-for="badge in meta?.badges ?? []" :key="badge" class="g-http-tab-header__meta-badge">{{ badge }}</span>
       <div class="g-http-message-panel__header-actions">
         <slot name="toolbar" />
       </div>
@@ -18,6 +19,7 @@
         :view="state.view"
         :suggested-view="effectiveSuggestedView"
         :kind="kind"
+        :extra-views="extraViews"
         @update:view="setView"
       />
       <div v-if="chrome !== 'split' && chrome !== 'tabs'" class="g-http-message-panel__actions">
@@ -25,78 +27,103 @@
       </div>
     </div>
 
-    <div class="g-http-message-panel__radial-wrap">
-      <GRadialMenu :items="radialItems" :close-on-select="true">
-      <div
-        class="g-http-message-panel__content"
-        @contextmenu.capture="snapshotSelection"
-        @wheel="onWheel"
-      >
-        <GEmpty
-          v-if="isEmpty"
-          class="g-http-message-panel__empty"
-          :description="emptyDescription"
-          :type="'default'"
-          size="large"
-        >
-          <template #description>
-            <div class="g-http-message-panel__empty-text">
-              <p class="g-http-message-panel__empty-title">{{ emptyDescription }}</p>
-              <p class="g-http-message-panel__empty-hint">{{ emptyHint }}</p>
-            </div>
-          </template>
-        </GEmpty>
+    <div v-if="$slots.banner" class="g-http-message-panel__banner">
+      <slot name="banner" />
+    </div>
 
-        <template v-else>
-          <GHttpRawView
-            v-if="resolvedView === 'raw'"
-            ref="viewRef"
-            :content="contentText"
-            :kind="kind"
-            :show-line-numbers="state.showLineNumbers"
-            :word-wrap="state.wordWrap"
-            :show-whitespace="state.showWhitespace"
-            :search-matches="searchState.matches"
-            :active-match="activeMatch"
-            :style="viewStyle"
-            :editable="editable"
-            :max-undo-steps="maxUndoSteps"
-            @update:content="onContentEdit"
-          />
-          <GHttpPrettyView
-            v-else-if="resolvedView === 'pretty'"
-            ref="viewRef"
-            :content="contentText"
-            :kind="kind"
-            :show-line-numbers="state.showLineNumbers"
-            :word-wrap="state.wordWrap"
-            :show-whitespace="state.showWhitespace"
-            :search-matches="searchState.matches"
-            :active-match="activeMatch"
-            :style="viewStyle"
-            @node-select="onNodeSelect"
-          />
-          <GHttpHexView
-            v-else-if="resolvedView === 'hex'"
-            ref="viewRef"
-            :content="message!.content"
-            :style="viewStyle"
-          />
-          <GHttpRenderView
-            v-else
-            ref="viewRef"
-            :content="contentText"
-          />
-        </template>
-      </div>
+    <div class="g-http-message-panel__radial-wrap">
+      <GRadialMenu :items="radialItems" :close-on-select="true" :disabled="contextMenu !== 'library'">
+        <div
+          class="g-http-message-panel__content"
+          @contextmenu.capture="snapshotSelection"
+          @contextmenu="onContentContextMenu"
+          @wheel="onWheel"
+        >
+          <GEmpty
+            v-if="isEmpty"
+            class="g-http-message-panel__empty"
+            :description="emptyDescription"
+            :type="'default'"
+            size="large"
+          >
+            <template #description>
+              <div class="g-http-message-panel__empty-text">
+                <p class="g-http-message-panel__empty-title">{{ emptyDescription }}</p>
+                <p class="g-http-message-panel__empty-hint">{{ emptyHint }}</p>
+              </div>
+            </template>
+          </GEmpty>
+
+          <template v-else>
+            <GHttpRawView
+              v-if="resolvedView === 'raw'"
+              ref="viewRef"
+              :content="contentText"
+              :kind="kind"
+              :show-line-numbers="state.showLineNumbers"
+              :word-wrap="state.wordWrap"
+              :show-whitespace="state.showWhitespace"
+              :search-matches="searchState.matches"
+              :active-match="activeMatch"
+              :style="viewStyle"
+              :line-height="viewLineHeight"
+              :editable="editable"
+              :max-undo-steps="maxUndoSteps"
+              @update:content="onContentEdit"
+            />
+            <GHttpPrettyView
+              v-else-if="resolvedView === 'pretty'"
+              ref="viewRef"
+              :content="contentText"
+              :kind="kind"
+              :show-line-numbers="state.showLineNumbers"
+              :word-wrap="state.wordWrap"
+              :show-whitespace="state.showWhitespace"
+              :search-matches="searchState.matches"
+              :active-match="activeMatch"
+              :style="viewStyle"
+              :line-height="viewLineHeight"
+              :editable="editable"
+              :max-undo-steps="maxUndoSteps"
+              @node-select="onNodeSelect"
+              @update:content="onContentEdit"
+            />
+            <GHttpHexView
+              v-else-if="resolvedView === 'hex'"
+              ref="viewRef"
+              :content="message!.content"
+              :bytes="hexBytes"
+              :editable="editable"
+              :show-line-numbers="state.showLineNumbers"
+              :font-settings="effectiveFontSettings"
+              :search-query="searchState.query"
+              :search-options="searchState.options"
+              :style="viewStyle"
+              @search-results="onHexResults"
+              @update:bytes="onHexBytes"
+            />
+            <GHttpRenderView
+              v-else
+              ref="viewRef"
+              :content="contentText"
+              :raw-body="renderParts.body"
+              :content-type="renderParts.contentType"
+              :headers="renderParts.headers"
+              :is-request="kind === 'request'"
+              :font-settings="effectiveFontSettings"
+              :services="renderServices ?? undefined"
+              :style="viewStyle"
+            />
+          </template>
+        </div>
       </GRadialMenu>
     </div>
 
     <div class="g-http-message-panel__searchbar">
       <GHttpMessageSearchBar
         ref="searchBarRef"
-        :match-count="searchState.matches.length"
-        :active-index="searchState.activeIndex"
+        :match-count="matchCount"
+        :active-index="activeIndex"
         :defaults="searchDefaults"
         @search="onSearch"
         @prev="stepMatch(-1)"
@@ -137,32 +164,33 @@ import GHttpPathFilterModal from './GHttpPathFilterModal.vue'
 import { sniffContentType } from './httpUtils/httpSniff'
 import { splitHeadBody } from './httpUtils/httpTokenizer'
 import { buildJsonPretty, buildXmlPretty } from './httpUtils/httpFoldTree'
-import { splitTokensToLines } from './httpUtils/httpHighlight'
-import { activeMatch as activeMatchOf, nextMatch, prevMatch, searchLines, DEFAULT_SEARCH_OPTIONS } from './httpUtils/httpSearch'
 import { applyCodec } from './httpUtils/httpCodecs'
 import { pathOfNode } from './httpUtils/httpPathOfNode'
 import { stepFontSize } from './httpUtils/httpFontSizes'
-import {
-  createHttpViewerState,
-  provideHttpViewerState
-} from './composables/useHttpViewerState'
+import { HTTP_LINE_HEIGHT } from './httpUtils/httpViewStyle'
+import { parseHttpMessageParts } from './httpUtils/httpMessageParts'
+import { createHttpViewerState, provideHttpViewerState } from './composables/useHttpViewerState'
+import { useHttpPanelSearch } from './composables/useHttpPanelSearch'
 import type {
   CodecDirection,
   CodecKind,
   FoldNode,
+  HttpContextMenuMode,
+  HttpExtraView,
+  HttpFontSettings,
   HttpMessageMeta,
   HttpMessagePayload,
+  HttpRenderServices,
   HttpViewMode,
   HttpMessageKind,
-  SearchOptions,
-  SearchState
+  SearchOptions
 } from './httpUtils/httpTypes'
 import type { RadialMenuItem } from '../types/feedback'
 
 interface Props {
   kind: HttpMessageKind
   message?: HttpMessagePayload | null
-  view?: 'auto' | HttpViewMode
+  view?: string
   showLineNumbers?: boolean
   wordWrap?: boolean
   showWhitespace?: boolean
@@ -170,12 +198,16 @@ interface Props {
   active?: boolean
   editable?: boolean
   maxUndoSteps?: number
-  /** 面板外框模式：tabs（工具条上移到容器标签头）/ split（带类型面板头）/ single（视图行内嵌工具条） */
   chrome?: 'tabs' | 'split' | 'single'
   meta?: HttpMessageMeta
   wheelZoom?: boolean
+  extraViews?: HttpExtraView[]
+  contextMenu?: HttpContextMenuMode
+  fontSettings?: HttpFontSettings | null
+  emptyTitle?: string
+  emptyHint?: string
+  renderServices?: HttpRenderServices | null
 }
-
 const props = withDefaults(defineProps<Props>(), {
   message: null,
   view: 'auto',
@@ -188,15 +220,22 @@ const props = withDefaults(defineProps<Props>(), {
   maxUndoSteps: 5,
   chrome: 'single',
   meta: undefined,
-  wheelZoom: true
+  wheelZoom: true,
+  extraViews: () => [],
+  contextMenu: 'library',
+  fontSettings: null,
+  emptyTitle: undefined,
+  emptyHint: undefined,
+  renderServices: null
 })
 
 const emit = defineEmits<{
-  'view-change': [view: HttpViewMode, kind: HttpMessageKind]
+  'view-change': [view: string, kind: HttpMessageKind]
   'node-select': [node: FoldNode | null, kind: HttpMessageKind]
   focusin: [kind: HttpMessageKind]
   'search-state': [state: { query: string; options: SearchOptions; matchCount: number; activeIndex: number }, kind: HttpMessageKind]
   'update:message': [payload: HttpMessagePayload, kind: HttpMessageKind]
+  'context-menu': [payload: { x: number; y: number; kind: HttpMessageKind }]
 }>()
 
 const { t } = useI18n()
@@ -210,11 +249,14 @@ const state = createHttpViewerState({
 provideHttpViewerState(state)
 
 watch(() => props.view, (v) => {
-  state.view = v
+  state.view = v ?? 'auto'
   state.viewOverridden = false
 })
 
-const viewRef = ref()
+watch(() => props.fontSettings?.size, (size) => {
+  if (typeof size === 'number' && Number.isFinite(size)) state.fontSize = size
+}, { immediate: true })
+const viewRef = ref<any>()
 const searchBarRef = ref<InstanceType<typeof GHttpMessageSearchBar>>()
 
 const contentText = computed(() => {
@@ -225,6 +267,11 @@ const contentText = computed(() => {
 })
 
 const isEmpty = computed(() => props.message == null || contentText.value === '')
+
+const hexBytes = computed<Uint8Array | null>(() => {
+  if (props.message?.bytes instanceof Uint8Array) return props.message.bytes
+  return props.message?.content instanceof Uint8Array ? props.message.content : null
+})
 
 const sniff = computed(() =>
   isEmpty.value
@@ -237,12 +284,36 @@ const effectiveSuggestedView = computed<HttpViewMode>(() =>
   props.kind === 'request' && sniff.value.suggestedView === 'render' ? 'raw' : sniff.value.suggestedView
 )
 
+const BASE_VIEWS: HttpViewMode[] = ['raw', 'pretty', 'hex', 'render']
+
 const resolvedView = computed<HttpViewMode>(() => {
-  const v = state.view === 'auto' ? effectiveSuggestedView.value : state.view
-  return props.kind === 'request' && v === 'render' ? 'raw' : v
+  let v: string
+  if (state.view === 'auto') v = effectiveSuggestedView.value
+  else {
+    const extra = props.extraViews.find(item => item.id === state.view)
+    v = extra ? extra.view ?? 'raw' : BASE_VIEWS.includes(state.view as HttpViewMode) ? state.view : 'raw'
+  }
+  return props.kind === 'request' && v === 'render' ? 'raw' : v as HttpViewMode
 })
 
-const viewStyle = computed(() => ({ '--g-http-font-size': `${state.fontSize}px` }))
+const effectiveFontSettings = computed<HttpFontSettings | null>(() => {
+  if (!props.fontSettings) return null
+  return { family: props.fontSettings.family, size: state.fontSize, lineHeight: props.fontSettings.lineHeight }
+})
+
+const viewLineHeight = computed(() => {
+  if (!props.fontSettings) return HTTP_LINE_HEIGHT
+  return Math.max(1, Math.round(state.fontSize * (props.fontSettings.lineHeight ?? 1.4)))
+})
+
+const viewStyle = computed(() => {
+  const style: Record<string, string> = {
+    '--g-http-font-size': `${state.fontSize}px`,
+    '--g-http-line-height': `${viewLineHeight.value}px`
+  }
+  if (props.fontSettings?.family) style.fontFamily = props.fontSettings.family
+  return style
+})
 
 function onWheel(event: WheelEvent): void {
   if (!props.wheelZoom || !event.ctrlKey) return
@@ -251,10 +322,10 @@ function onWheel(event: WheelEvent): void {
 }
 
 const emptyDescription = computed(() =>
-  props.kind === 'request' ? t('ui.httpViewer.emptyRequest') : t('ui.httpViewer.emptyResponse')
+  props.emptyTitle ?? (props.kind === 'request' ? t('ui.httpViewer.emptyRequest') : t('ui.httpViewer.emptyResponse'))
 )
 const emptyHint = computed(() =>
-  props.kind === 'request' ? t('ui.httpViewer.emptyRequestHint') : t('ui.httpViewer.emptyResponseHint')
+  props.emptyHint ?? (props.kind === 'request' ? t('ui.httpViewer.emptyRequestHint') : t('ui.httpViewer.emptyResponseHint'))
 )
 
 const kindLabel = computed(() =>
@@ -271,21 +342,12 @@ const headerStatusText = computed(() => {
   return [meta.status, meta.statusText].filter(v => v !== undefined && v !== '').join(' ')
 })
 
-function setView(view: HttpViewMode): void {
+function setView(view: string): void {
   state.view = view
   state.viewOverridden = true
   emit('view-change', view, props.kind)
 }
 
-// ---------- 搜索 ----------
-
-const searchState = ref<SearchState>({
-  query: '',
-  options: { ...DEFAULT_SEARCH_OPTIONS, ...props.searchDefaults },
-  matches: [],
-  activeIndex: -1
-})
-const autoScroll = ref(true)
 
 /** 当前视图的展示文本（与视图行号一致） */
 const displayText = computed(() => {
@@ -303,47 +365,37 @@ const displayText = computed(() => {
   return contentText.value
 })
 
-const activeMatch = computed(() => activeMatchOf(searchState.value))
-
-function onSearch(query: string, options: SearchOptions): void {
-  if (query === '') {
-    searchState.value = { query, options, matches: [], activeIndex: -1 }
-    emitSearchState()
-    return
-  }
-  // 美化视图搜索作用于完整展开的行模型
-  viewRef.value?.expandAll?.()
-  const lines = splitTokensToLines(displayText.value, [])
-  searchState.value = searchLines(lines, query, options)
-  scrollToActive()
-  emitSearchState()
-}
-
-function stepMatch(dir: 1 | -1): void {
-  const s = searchState.value
-  if (s.matches.length === 0) return
-  searchState.value = dir === 1 ? nextMatch(s) : prevMatch(s)
-  scrollToActive()
-  emitSearchState()
-}
-
-function scrollToActive(): void {
-  if (!autoScroll.value) return
-  const m = activeMatch.value
-  if (m) viewRef.value?.scrollToLine?.(m.line)
-}
+const isHexView = computed(() => resolvedView.value === 'hex')
 
 function emitSearchState(): void {
   const s = searchState.value
-  emit('search-state', { query: s.query, options: s.options, matchCount: s.matches.length, activeIndex: s.activeIndex }, props.kind)
+  emit('search-state', { query: s.query, options: s.options, matchCount: matchCount.value, activeIndex: activeIndex.value }, props.kind)
 }
+
+const {
+  searchState,
+  autoScroll,
+  matchCount,
+  activeIndex,
+  activeMatch,
+  onSearch,
+  stepMatch,
+  onHexResults,
+  reSearch
+} = useHttpPanelSearch({
+  searchDefaults: props.searchDefaults,
+  isHex: () => isHexView.value,
+  displayText: () => displayText.value,
+  getView: () => viewRef.value,
+  onChange: emitSearchState
+})
 
 watch([displayText, resolvedView], () => {
   // 内容/视图变化后重算匹配
-  if (searchState.value.query !== '') onSearch(searchState.value.query, searchState.value.options)
+  reSearch()
 })
 
-// ---------- 右键菜单：编解码 + 路径筛选 ----------
+const renderParts = computed(() => parseHttpMessageParts(contentText.value))
 
 const selectedNode = ref<FoldNode | null>(null)
 const selectionText = ref('')
@@ -356,6 +408,12 @@ function onNodeSelect(node: FoldNode | null): void {
 function snapshotSelection(): void {
   const sel = typeof window !== 'undefined' ? window.getSelection() : null
   selectionText.value = sel ? sel.toString() : ''
+}
+
+function onContentContextMenu(event: MouseEvent): void {
+  if (props.contextMenu !== 'custom') return
+  event.preventDefault()
+  emit('context-menu', { x: event.clientX, y: event.clientY, kind: props.kind })
 }
 
 const CODEC_KINDS: CodecKind[] = ['base64', 'url', 'htmlEntity', 'unicode', 'hex']
@@ -423,8 +481,10 @@ function openPathFilter(lang: 'json' | 'xml', node: FoldNode): void {
 function onContentEdit(content: string): void {
   emit('update:message', { content, contentType: props.message?.contentType }, props.kind)
 }
+function onHexBytes(bytes: Uint8Array): void {
+  emit('update:message', { content: bytes, contentType: props.message?.contentType }, props.kind)
+}
 
-// ---------- 暴露 ----------
 
 function scrollToLine(lineNumber: number): void {
   viewRef.value?.scrollToLine?.(lineNumber)

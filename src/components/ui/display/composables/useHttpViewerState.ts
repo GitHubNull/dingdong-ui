@@ -3,10 +3,10 @@
  * 面板 provide，工具条与各视图 inject 共享。
  */
 import { inject, provide, reactive, type InjectionKey } from 'vue'
-import type { HttpViewMode } from '../httpUtils/httpTypes'
 
 export interface HttpViewerState {
-  view: 'auto' | HttpViewMode
+  /** 当前视图：'auto' | 基础视图 | 额外视图 id */
+  view: string
   /** 自动模式下用户是否已手动切换（脱离自动） */
   viewOverridden: boolean
   showLineNumbers: boolean
@@ -17,7 +17,7 @@ export interface HttpViewerState {
 }
 
 export interface HttpViewerStateOptions {
-  view?: 'auto' | HttpViewMode
+  view?: string
   showLineNumbers?: boolean
   wordWrap?: boolean
   showWhitespace?: boolean

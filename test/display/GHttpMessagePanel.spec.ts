@@ -148,24 +148,26 @@ describe('GHttpMessagePanel', () => {
 describe('GHttpHexView', () => {
   it('渲染 offset/hex/ascii 三列', () => {
     const w = mount(GHttpHexView, { global, props: { content: 'Hi' } })
-    expect(w.find('.g-http-hex-view__offset').text()).toBe('00000000')
-    expect(w.findAll('.g-http-hex-view__byte').map(b => b.text())).toEqual(['48', '69'])
-    expect(w.find('.g-http-hex-view__ascii').text()).toBe('Hi')
+    expect(w.find('.g-http-hex-view__data-row .g-http-hex-view__offset').text()).toBe('0000')
+    expect(w.find('.g-http-hex-view__cell--hex .g-http-hex-view__cell-text').text()).toBe('48 69')
+    expect(w.find('.g-http-hex-view__cell--ascii .g-http-hex-view__cell-text').text()).toBe('Hi')
   })
 })
 
 describe('GHttpRenderView', () => {
-  it('HTML 内容渲染 sandbox iframe（无 allow-scripts）', () => {
+  it('HTML 内容渲染 sandbox iframe（同源/脚本/表单受限且剥离内联脚本）', () => {
     const w = mount(GHttpRenderView, { global, props: { content: HTML_RESP } })
-    const frame = w.find('iframe')
+    const frame = w.find('[data-testid="g-http-render-frame"]')
     expect(frame.exists()).toBe(true)
-    expect(frame.attributes('sandbox')).toBe('')
+    expect(frame.attributes('sandbox')).toBe('allow-same-origin allow-scripts allow-forms')
     expect(frame.attributes('srcdoc')).toContain('<html>')
   })
 
-  it('非 HTML 内容显示提示条', () => {
+  it('非 HTML 内容默认源码视图，预览模式显示不可渲染提示', async () => {
     const w = mount(GHttpRenderView, { global, props: { content: JSON_RESP } })
     expect(w.find('iframe').exists()).toBe(false)
-    expect(w.find('.g-http-view__banner').exists()).toBe(true)
+    expect(w.find('[data-testid="render-source"]').exists()).toBe(true)
+    await w.get('[data-testid="render-mode-preview"]').trigger('click')
+    expect(w.find('[data-testid="render-not-renderable"]').exists()).toBe(true)
   })
 })

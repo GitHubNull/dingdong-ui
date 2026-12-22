@@ -57,7 +57,7 @@
   resize: none;
   background: transparent;
   color: transparent;
-  caret-color: #111827;
+  caret-color: rgb(var(--c-gray-900, 17 24 39));
   white-space: pre;
   overflow: hidden;
   font-family: inherit;
@@ -73,7 +73,7 @@
   display: flex;
   align-items: flex-start;
   min-height: 20px;
-  line-height: 20px;
+  line-height: var(--g-http-line-height, 20px);
   white-space: pre;
   min-width: max-content;
   width: 100%;
@@ -146,13 +146,13 @@
 }
 
 .g-http-view__match {
-  background-color: #fde68a;
-  outline: 1px solid #f59e0b;
+  background-color: rgb(var(--c-amber-200, 253 230 138));
+  outline: 1px solid rgb(var(--c-amber-500, 245 158 11));
 }
 
 .g-http-view__match--active {
-  background-color: #f59e0b;
-  color: #fff;
+  background-color: rgb(var(--c-amber-500, 245 158 11));
+  color: rgb(var(--c-white, 255 255 255));
 }
 
 .g-http-view__banner {
@@ -177,28 +177,28 @@
 }
 
 /* ---- token 高亮 ---- */
-.g-http-view__tok--method { color: #7c3aed; font-weight: 600; }
-.g-http-view__tok--url { color: #0369a1; }
-.g-http-view__tok--protocol { color: #6b7280; }
-.g-http-view__tok--status { color: #047857; font-weight: 600; }
-.g-http-view__tok--status-text { color: #047857; }
-.g-http-view__tok--header-name { color: #1d4ed8; }
-.g-http-view__tok--header-sep { color: #6b7280; }
-.g-http-view__tok--header-value { color: #374151; }
-.g-http-view__tok--json-key { color: #9f1239; }
-.g-http-view__tok--json-string { color: #047857; }
-.g-http-view__tok--json-number { color: #b45309; }
-.g-http-view__tok--json-literal { color: #7c3aed; }
-.g-http-view__tok--json-punct { color: #6b7280; }
-.g-http-view__tok--xml-decl { color: #6b7280; font-style: italic; }
-.g-http-view__tok--xml-comment { color: #9ca3af; font-style: italic; }
-.g-http-view__tok--xml-cdata { color: #b45309; }
-.g-http-view__tok--xml-tag { color: #1d4ed8; }
-.g-http-view__tok--xml-attr-name { color: #9f1239; }
-.g-http-view__tok--xml-attr-value { color: #047857; }
-.g-http-view__tok--xml-text { color: #374151; }
-.g-http-view__tok--body-text { color: #374151; }
-.g-http-view__tok--text { color: #374151; }
+.g-http-view__tok--method { color: rgb(var(--g-http-tok-method, 124 58 237)); font-weight: 600; }
+.g-http-view__tok--url { color: rgb(var(--g-http-tok-url, 3 105 161)); }
+.g-http-view__tok--protocol { color: rgb(var(--g-http-tok-protocol, 107 114 128)); }
+.g-http-view__tok--status { color: rgb(var(--g-http-tok-status, 4 120 87)); font-weight: 600; }
+.g-http-view__tok--status-text { color: rgb(var(--g-http-tok-status-text, 4 120 87)); }
+.g-http-view__tok--header-name { color: rgb(var(--g-http-tok-header-name, 29 78 216)); }
+.g-http-view__tok--header-sep { color: rgb(var(--g-http-tok-header-sep, 107 114 128)); }
+.g-http-view__tok--header-value { color: rgb(var(--g-http-tok-header-value, 55 65 81)); }
+.g-http-view__tok--json-key { color: rgb(var(--g-http-tok-json-key, 159 18 57)); }
+.g-http-view__tok--json-string { color: rgb(var(--g-http-tok-json-string, 4 120 87)); }
+.g-http-view__tok--json-number { color: rgb(var(--g-http-tok-json-number, 180 83 9)); }
+.g-http-view__tok--json-literal { color: rgb(var(--g-http-tok-json-literal, 124 58 237)); }
+.g-http-view__tok--json-punct { color: rgb(var(--g-http-tok-json-punct, 107 114 128)); }
+.g-http-view__tok--xml-decl { color: rgb(var(--g-http-tok-xml-decl, 107 114 128)); font-style: italic; }
+.g-http-view__tok--xml-comment { color: rgb(var(--g-http-tok-xml-comment, 156 163 175)); font-style: italic; }
+.g-http-view__tok--xml-cdata { color: rgb(var(--g-http-tok-xml-cdata, 180 83 9)); }
+.g-http-view__tok--xml-tag { color: rgb(var(--g-http-tok-xml-tag, 29 78 216)); }
+.g-http-view__tok--xml-attr-name { color: rgb(var(--g-http-tok-xml-attr-name, 159 18 57)); }
+.g-http-view__tok--xml-attr-value { color: rgb(var(--g-http-tok-xml-attr-value, 4 120 87)); }
+.g-http-view__tok--xml-text { color: rgb(var(--g-http-tok-xml-text, 55 65 81)); }
+.g-http-view__tok--body-text { color: rgb(var(--g-http-tok-body-text, 55 65 81)); }
+.g-http-view__tok--text { color: rgb(var(--g-http-tok-text, 55 65 81)); }
 
 /* ---- hex 视图 ---- */
 .g-http-hex-view__row {
@@ -234,5 +234,5 @@
 /* ---- render 视图 ---- */
 .g-http-render-view__frame {
   @apply w-full h-full border-0 flex-1;
-  background: white;
+  background: rgb(var(--c-white, 255 255 255));
 }

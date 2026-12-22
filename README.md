@@ -60,6 +60,10 @@ import {
 
 > 当前 `exports` 映射不支持省略 `index.ts` 的目录导入（`dingdong-ui/components/layout` 会解析失败），请使用上面的完整路径，或直接导入具体文件（如 `dingdong-ui/components/basic/GButton.vue`）。建议按目录深路径导入，避免根 barrel 引入不需要的重型组件。
 
+## 主题变量
+
+组件模板使用 Tailwind 调色板类（消费方可用 CSS 变量 `--c-*` 重映射整套色板实现明暗主题），scoped 样式中的非 Tailwind 颜色使用 `rgb(var(--c-<palette>, r g b))` 浅色 fallback；报文语法高亮令牌为 `--g-http-tok-*`（缺省为浅色值，宿主可覆盖映射到自有语法高亮色）。库内不再使用 `@media (prefers-color-scheme: dark)` 局部暗块。
+
 ## 紧凑度（density）
 
 > 紧凑度随 `0.6.0` 发布到 npm；`0.5.x` 及更早版本不包含。
@@ -180,8 +184,10 @@ optimizeDeps: { exclude: ['dingdong-ui'] }
 
 > 随 `0.7.0` 发布到 npm。API 与限制见 [展示参考](doc/参考/展示.md#ghttpmessageviewer)。
 
-- `GHttpMessageViewer`：请求/响应报文成对或单面板查看，自动嗅探匹配原始/美化/十六进制/渲染视图；支持语法高亮、JSON/XML 折叠、布局切换与分栏拖拽、原始视图编辑与撤销（Ctrl+Z/Y）、伸缩搜索栏（Ctrl+F）、右键环形编解码与 JSONPath/XPath 筛选。
-- 字号支持工具条 5 档选择与 Ctrl+滚轮缩放（`wheelZoom` 默认开启，可关闭）。
+- `GHttpMessageViewer`：请求/响应报文成对或单面板查看，自动嗅探匹配原始/美化/十六进制/渲染视图；支持语法高亮、JSON/XML 折叠、布局切换与分栏拖拽、原始/美化编辑与撤销（Ctrl+Z/Y）、伸缩搜索栏（Ctrl+F）、右键环形编解码与 JSONPath/XPath 筛选。
+- 字号支持工具条 5 档选择与 Ctrl+滚轮缩放（`wheelZoom` 默认开启，可关闭）；传入 `fontSettings`（family/size/lineHeight）时视图字号/行高跟随外部设置并在视图菜单追加「字体设置」入口（`open-font-settings`）。
+- 0.10.0 扩展：按侧 `requestView / responseView` 与 `editableRequest / editableResponse`、`activeTab` v-model、`keepAlive` 保活、`extraViews / extraViewsByKind` 动态页签、`contextMenu` 策略（`library / none / custom`）、`sendTargetsByKind`、`Meta.badges`、`#banner-*` 插槽与 `getPanelState`。
+- 子视图：`GHttpHexView`（列头/选区/单字节编辑/字节搜索/小地图/虚拟行）与 `GHttpRenderView`（HTML 清理预览、图片/音视频/PDF、源码高亮、缩放、gzip 解压、`services.saveFile/copyText`）在 0.10.0 升级为能力完整的独立视图。
 
 ## 词条（i18n）
 
