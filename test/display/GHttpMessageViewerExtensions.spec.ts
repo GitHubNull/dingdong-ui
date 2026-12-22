@@ -122,6 +122,21 @@ describe('GHttpMessageViewer 扩展能力', () => {
     expect(withFont.props('fontSettings')).not.toBeNull()
   })
 
+  it('提供外部字体设置时隐藏内置字号档位（避免与字体设置弹窗重复）', async () => {
+    const w = mountViewer({ fontSettings: { family: 'Fira Code', size: 15, lineHeight: 1.5 } })
+    await nextTick()
+    await w.get('[data-testid="view-options-btn"]').trigger('click')
+    expect(w.find('[data-font-size]').exists()).toBe(false)
+    expect(w.find('[data-testid="open-font-settings"]').exists()).toBe(true)
+    expect(w.find('[data-testid="toggle-wordwrap"]').exists()).toBe(true)
+
+    const plain = mountViewer()
+    await nextTick()
+    await plain.get('[data-testid="view-options-btn"]').trigger('click')
+    expect(plain.findAll('[data-font-size]').length).toBeGreaterThan(0)
+    expect(plain.find('[data-testid="open-font-settings"]').exists()).toBe(false)
+  })
+
   it('meta.badges 渲染到标签头与分栏面板头', async () => {
     const reqMeta = { method: 'GET', url: '/api/users', protocol: 'HTTP/1.1', badges: ['已解码'] }
     const tabs = mountViewer({ requestMeta: reqMeta })

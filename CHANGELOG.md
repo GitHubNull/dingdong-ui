@@ -2,6 +2,12 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.10.3] - 2026-12-23
+
+### Changed
+
+- `GHttpMessageToolbar`：视图菜单在宿主提供外部 `fontSettings`（并在菜单底部显示「字体设置…」入口）时隐藏内置 12–18px 字号档位，避免与字体设置弹窗的字号/行高/字体族配置重复；未提供 `fontSettings` 的独立使用时保留内置档位。
+
 ## [0.10.2] - 2026-12-23
 
 ### Fixed

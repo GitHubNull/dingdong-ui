@@ -44,20 +44,22 @@
           <span>{{ t(item.labelKey) }}</span>
           <DdCheck v-if="state[item.key]" size="13" class="g-http-toolbar__check" data-testid="check" />
         </button>
-        <div class="g-http-toolbar__menu-title">{{ t('ui.httpViewer.toolbar.viewFontSettings') }}</div>
-        <button
-          v-for="size in FONT_SIZES"
-          :key="size"
-          type="button"
-          class="g-http-toolbar__menu-item"
-          :class="{ 'g-http-toolbar__menu-item--active': state.fontSize === size }"
-          :data-font-size="size"
-          @click="state.fontSize = size"
-        >
-          <DdFontSize size="14" class="g-http-toolbar__menu-icon" />
-          <span>{{ size }}px</span>
-          <DdCheck v-if="state.fontSize === size" size="13" class="g-http-toolbar__check" />
-        </button>
+        <template v-if="!fontSettings">
+          <div class="g-http-toolbar__menu-title">{{ t('ui.httpViewer.toolbar.viewFontSettings') }}</div>
+          <button
+            v-for="size in FONT_SIZES"
+            :key="size"
+            type="button"
+            class="g-http-toolbar__menu-item"
+            :class="{ 'g-http-toolbar__menu-item--active': state.fontSize === size }"
+            :data-font-size="size"
+            @click="state.fontSize = size"
+          >
+            <DdFontSize size="14" class="g-http-toolbar__menu-icon" />
+            <span>{{ size }}px</span>
+            <DdCheck v-if="state.fontSize === size" size="13" class="g-http-toolbar__check" />
+          </button>
+        </template>
         <button
           v-if="fontSettings"
           type="button"
