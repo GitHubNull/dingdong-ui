@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   calculateMinimapViewport,
+  minimapContentHeight,
   sampledLineIndices,
   scrollTopFromMinimapPointer
 } from '@/components/ui/display/hexUtils/useHexMinimap'
@@ -49,5 +50,31 @@ describe('Hex minimap navigation', () => {
     expect(sampledLineIndices(0, 100)).toEqual([])
     expect(sampledLineIndices(10, 0)).toEqual([])
     expect(sampledLineIndices(10, 1)).toEqual([0])
+  })
+
+  it('derives a compact content block for short documents and fills the track only for long ones', () => {
+    expect(minimapContentHeight(6, 700)).toBe(24)
+    expect(minimapContentHeight(100, 700)).toBe(100)
+    expect(minimapContentHeight(2000, 700)).toBe(700)
+    expect(minimapContentHeight(6, 16)).toBe(16)
+    expect(minimapContentHeight(0, 0)).toBe(0)
+  })
+
+  it('keeps the viewport slider inside the content block instead of covering the whole track', () => {
+    // 短报文不滚动：滑块恰好包住 24px 内容块（可见），不再等于整条 700px 轨道
+    expect(calculateMinimapViewport({ scrollTop: 0, clientHeight: 700, scrollHeight: 700 }, 700, 14, 24))
+      .toEqual({ top: 0, height: 24 })
+    // 中等报文：内容块 100px，可见区占 1/5（20px），滚动一半时滑块位于块内中点
+    expect(calculateMinimapViewport({ scrollTop: 800, clientHeight: 400, scrollHeight: 2000 }, 700, 14, 100))
+      .toEqual({ top: 40, height: 20 })
+  })
+
+  it('seeks within the content block and clamps pointers outside it', () => {
+    const medium = { scrollTop: 0, clientHeight: 400, scrollHeight: 2000 }
+    expect(scrollTopFromMinimapPointer(50, 700, medium, 14, 100)).toBe(800)
+    expect(scrollTopFromMinimapPointer(500, 700, medium, 14, 100)).toBe(1600)
+    expect(scrollTopFromMinimapPointer(-20, 700, medium, 14, 100)).toBe(0)
+    // 非溢出短报文拖动不改滚动位置
+    expect(scrollTopFromMinimapPointer(20, 700, { scrollTop: 0, clientHeight: 700, scrollHeight: 700 }, 14, 24)).toBe(0)
   })
 })

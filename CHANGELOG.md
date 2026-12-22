@@ -2,6 +2,12 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.10.1] - 2026-12-23
+
+### Fixed
+
+- `GHttpHexView` 小地图：内容块改为按真实行数占总高（每行 1px，下限 24px；仅长报文压缩铺满整列），短报文不再把少量行拉伸成整列密集条纹；视口滑块改为在内容块内按可见比例定位（短报文完整包住内容块、可见可辨），拖拽定位与内容块一致。新增 `minimapContentHeight` 与对应单测。
+
 ## [0.10.0] - 2026-12-22
 
 ### Added

@@ -20,6 +20,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { HexLine } from './hexUtils/useHexDump'
 import {
   calculateMinimapViewport,
+  minimapContentHeight,
   sampledLineIndices,
   scrollTopFromMinimapPointer,
   type HexScrollMetrics
@@ -37,7 +38,10 @@ const rootElement = ref<HTMLElement | null>(null)
 const canvasElement = ref<HTMLCanvasElement | null>(null)
 const metrics = ref<HexScrollMetrics>({ scrollTop: 0, clientHeight: 0, scrollHeight: 0 })
 const trackHeight = ref(0)
-const viewport = computed(() => calculateMinimapViewport(metrics.value, trackHeight.value))
+const contentHeight = computed(() => minimapContentHeight(props.lines.length, trackHeight.value))
+const viewport = computed(() =>
+  calculateMinimapViewport(metrics.value, trackHeight.value, 14, contentHeight.value)
+)
 const viewportStyle = computed(() => ({
   top: `${viewport.value.top}px`,
   height: `${viewport.value.height}px`
@@ -97,7 +101,8 @@ function draw() {
   context.fillStyle = trackColor
   context.fillRect(0, 0, width, height)
 
-  const indices = sampledLineIndices(props.lines.length, height)
+  const contentH = minimapContentHeight(props.lines.length, height)
+  const indices = sampledLineIndices(props.lines.length, contentH)
   const columnWidth = 3
   const columns = Math.max(1, Math.floor((width - 6) / columnWidth))
   indices.forEach((lineIndex, row) => {
@@ -131,7 +136,8 @@ function seek(event: PointerEvent) {
   const element = props.scrollElement
   if (!root || !element) return
   const pointerY = event.clientY - root.getBoundingClientRect().top
-  element.scrollTop = scrollTopFromMinimapPointer(pointerY, root.clientHeight, metrics.value)
+  const content = minimapContentHeight(props.lines.length, root.clientHeight)
+  element.scrollTop = scrollTopFromMinimapPointer(pointerY, root.clientHeight, metrics.value, 14, content)
   scheduleMetrics()
 }
 
