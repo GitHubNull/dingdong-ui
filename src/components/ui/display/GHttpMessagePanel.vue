@@ -359,7 +359,7 @@ const displayText = computed(() => {
         ? buildMarkupPretty(body)
         : null
     if (pretty?.ok) {
-      return (head === '' ? '' : head + '\n') + pretty.lines.map(l => l.text).join('\n')
+      return (head === '' ? '' : head + '\n\n') + pretty.lines.map(l => l.text).join('\n')
     }
   }
   return contentText.value

@@ -20,7 +20,9 @@ describe('GHttpPrettyView', () => {
     const texts = w.findAll('.g-http-view__row').map(r => r.find('.g-http-view__line').text())
     expect(texts[0]).toContain('HTTP/1.1 200 OK')
     expect(texts[1]).toContain('Content-Type: application/json')
-    expect(texts[2]).toContain('{')
+    // header 与 body 之间保留一个空行
+    expect(texts[2]).toBe('')
+    expect(texts[3]).toContain('{')
     expect(texts.some(t => t.includes('"a": 1'))).toBe(true)
   })
 
@@ -88,6 +90,7 @@ describe('GHttpPrettyView', () => {
     const gutters = () => w.findAll('.g-http-view__gutter').map(g => g.text())
     expect(gutters()[0]).toBe('1')
     expect(gutters()[2]).toBe('3')
+    expect(gutters()[3]).toBe('4')
   })
 
   it('HTML 严格 XML 解析失败时按标签边界换行美化，且编辑态支持软换行', () => {
@@ -103,6 +106,6 @@ describe('GHttpPrettyView', () => {
     expect(e.classes()).toContain('g-http-view--wrap')
     const editor = e.get('[data-testid="g-http-editor"]')
     expect(editor.classes()).toContain('g-http-view__editor--wrap')
-    expect((editor.element as HTMLTextAreaElement).value).toContain('<!doctype html>\n<html>')
+    expect((editor.element as HTMLTextAreaElement).value).toContain('\n\n<!doctype html>\n<html>')
   })
 })

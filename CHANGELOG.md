@@ -2,6 +2,12 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.10.4] - 2026-12-23
+
+### Fixed
+
+- `GHttpPrettyView` / 面板搜索展示：美化视图在报文头与 body 之间保留一个空行（与原始报文及旧实现 `headers\r\n\r\nbody` 一致），编辑态文本同步带空行。
+
 ## [0.10.3] - 2026-12-23
 
 ### Changed

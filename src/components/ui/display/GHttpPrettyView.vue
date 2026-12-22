@@ -158,8 +158,14 @@ const selectedNodeId = ref<string | null>(null)
 const headBody = computed(() => splitHeadBody(props.content))
 const bodyType = computed(() => sniffContentType(props.content).type)
 
-/** head 行（不参与折叠，行号在前） */
-const headLines = computed<HighlightLine[]>(() => splitTokensToLines(headBody.value.head, []))
+/** head 行（不参与折叠，行号在前）；有 body 时补一个空行保持头/体间隔（与原报文一致） */
+const headLines = computed<HighlightLine[]>(() => {
+  if (headBody.value.head === '' || headBody.value.body === '') {
+    return splitTokensToLines(headBody.value.head, [])
+  }
+  const base = splitTokensToLines(headBody.value.head, [])
+  return [...base, { lineNumber: base.length + 1, text: '', tokens: [] }]
+})
 
 const pretty = computed(() => {
   if (headBody.value.body === '') return null
@@ -174,7 +180,7 @@ const prettyOk = computed(() => pretty.value?.ok === true)
 const editableText = computed(() => {
   if (!prettyOk.value || !pretty.value) return props.content
   const bodyText = pretty.value.lines.map(l => l.text).join('\n')
-  return headBody.value.head === '' ? bodyText : `${headBody.value.head}\n${bodyText}`
+  return headBody.value.head === '' ? bodyText : `${headBody.value.head}\n\n${bodyText}`
 })
 
 /** 全量行 = head 行 + body pretty 行（body 行号整体偏移） */
