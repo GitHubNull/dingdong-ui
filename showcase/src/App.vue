@@ -55,6 +55,7 @@
       :class="drawerOpen ? 'translate-x-0' : '-translate-x-full'"
     >
       <nav class="px-3 py-4">
+        <GlobalSearch class="mb-3" @navigated="drawerOpen = false" />
         <a
           href="#/components"
           class="mb-4 block rounded px-3 py-1.5 text-sm"
@@ -109,6 +110,7 @@ import { RiMenuLine } from '@remixicon/vue'
 import { i18n } from '../../src/i18n'
 import { initRouter, route } from './router'
 import { catalogGroups, findCatalog, findEntry } from './registry'
+import GlobalSearch from './components/GlobalSearch.vue'
 import HomePage from './pages/HomePage.vue'
 import ComponentsPage from './pages/ComponentsPage.vue'
 import ComponentPage from './pages/ComponentPage.vue'

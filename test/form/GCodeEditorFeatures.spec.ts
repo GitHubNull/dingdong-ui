@@ -115,6 +115,18 @@ describe('GCodeEditor toolbar & display settings', () => {
     w.unmount()
   })
 
+  it('clamps externally written line-height to 8~120 like toolbar adjustments', async () => {
+    const w = mountEditor({ lineHeight: 300 })
+    await nextTick()
+    let style = (w.element as HTMLElement).getAttribute('style') || ''
+    expect(style).toContain('--gce-line-height: 120px')
+    await w.setProps({ lineHeight: 3 })
+    await nextTick()
+    style = (w.element as HTMLElement).getAttribute('style') || ''
+    expect(style).toContain('--gce-line-height: 8px')
+    w.unmount()
+  })
+
   it('supports undo/redo buttons and configurable shortcuts', async () => {
     const w = mountEditor({ shortcuts: { undo: 'Alt+Backspace', redo: 'Alt+Shift+Backspace' } })
     const textarea = w.get('textarea')
