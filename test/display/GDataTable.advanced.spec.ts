@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 
@@ -38,6 +40,20 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+function mockRect(el: Element, left: number, width: number, top = 0, height = 40) {
+  vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
+    top,
+    left,
+    bottom: top + height,
+    right: left + width,
+    width,
+    height,
+    x: left,
+    y: top,
+    toJSON: () => ({})
+  } as DOMRect)
+}
+
 describe('GDataTable 列宽与重排', () => {
   it('resizableColumns（expand 模式）：拖拽手柄调整列宽并发 column-resize-end', async () => {
     const wrapper = mountTable({ resizableColumns: true, columnResizeMode: 'expand' })
@@ -57,13 +73,22 @@ describe('GDataTable 列宽与重排', () => {
     expect(event.column.field).toBe('name')
   })
 
-  it('reorderableColumns：拖拽列头重排并发 column-reorder', async () => {
+  it('reorderableColumns：可拖表头四向光标类、右半区投放插到目标之后并发 column-reorder', async () => {
     const wrapper = mountTable({ reorderableColumns: true })
     const headers = wrapper.findAll('.g-datatable__header-cell')
     expect(headers[0].attributes('draggable')).toBe('true')
+    expect(headers[0].classes()).toContain('g-datatable__header-cell--reorderable')
+    const css = readFileSync(resolve(process.cwd(), 'src/components/ui/display/GDataTable.styles.css'), 'utf8')
+    expect(css).toMatch(/\.g-datatable__header-cell--reorderable\)\s*\{[^}]*cursor-move/)
     await headers[0].trigger('dragstart')
-    await headers[1].trigger('dragover')
+    mockRect(headers[1].element, 100, 100)
+    await headers[1].trigger('dragover', { clientX: 180 })
+    const indicator = headers[1].find('.g-datatable__reorder-indicator')
+    expect(indicator.exists()).toBe(true)
+    expect(indicator.classes()).toContain('g-datatable__reorder-indicator--after')
+    expect(indicator.findAll('svg')).toHaveLength(2)
     await headers[1].trigger('drop')
+    expect(headers[1].find('.g-datatable__reorder-indicator').exists()).toBe(false)
     const order = wrapper.findAll('.g-datatable__header-cell').map(th => th.text())
     expect(order[0]).toContain('Price')
     expect(order[1]).toContain('Name')
@@ -73,6 +98,70 @@ describe('GDataTable 列宽与重排', () => {
     // 表体列顺序同步
     const firstRowCells = wrapper.findAll('.g-datatable__row')[0].findAll('.g-datatable__cell')
     expect(firstRowCells[0].text()).toBe('65')
+  })
+
+  it('reorderableColumns：左半区投放插到目标之前，dropIndex 为新位置', async () => {
+    const wrapper = mountTable({ reorderableColumns: true }, () => [
+      h(GColumn, { field: 'name', header: 'Name' }),
+      h(GColumn, { field: 'price', header: 'Price' }),
+      h(GColumn, { field: 'stock', header: 'Stock' })
+    ])
+    const headers = wrapper.findAll('.g-datatable__header-cell')
+    await headers[0].trigger('dragstart')
+    mockRect(headers[2].element, 200, 100)
+    await headers[2].trigger('dragover', { clientX: 210 })
+    const indicator = headers[2].find('.g-datatable__reorder-indicator')
+    expect(indicator.classes()).toContain('g-datatable__reorder-indicator--before')
+    await headers[2].trigger('drop')
+    expect(wrapper.findAll('.g-datatable__header-cell').map(th => th.text())).toEqual(['Price', 'Name', 'Stock'])
+    const event = wrapper.emitted('column-reorder')?.[0]?.[0] as any
+    expect(event.dragIndex).toBe(0)
+    expect(event.dropIndex).toBe(1)
+  })
+
+  it('reorderableColumns：相邻原地投放不换序不发事件，离开表头隐藏指示器', async () => {
+    const wrapper = mountTable({ reorderableColumns: true })
+    const headers = wrapper.findAll('.g-datatable__header-cell')
+    await headers[0].trigger('dragstart')
+    mockRect(headers[1].element, 100, 100)
+    await headers[1].trigger('dragover', { clientX: 110 })
+    expect(headers[1].find('.g-datatable__reorder-indicator').exists()).toBe(true)
+    expect(headers[1].find('.g-datatable__reorder-indicator').classes()).toContain('g-datatable__reorder-indicator--before')
+    await headers[1].trigger('dragleave')
+    expect(headers[1].find('.g-datatable__reorder-indicator').exists()).toBe(false)
+    // 拖回自身不显示指示器
+    await headers[0].trigger('dragover', { clientX: 20 })
+    expect(headers[0].find('.g-datatable__reorder-indicator').exists()).toBe(false)
+    await headers[1].trigger('dragover', { clientX: 110 })
+    await headers[1].trigger('drop')
+    expect(wrapper.emitted('column-reorder')).toBeUndefined()
+    expect(wrapper.findAll('.g-datatable__header-cell').map(th => th.text())).toEqual(['Name', 'Price'])
+  })
+
+  it('reorderableColumns：关闭时不显示可拖类，冻结列不接受投放，交互控件起拖被忽略', async () => {
+    const plain = mountTable()
+    expect(plain.findAll('.g-datatable__header-cell')[0].classes()).not.toContain('g-datatable__header-cell--reorderable')
+    expect(plain.findAll('.g-datatable__header-cell')[0].attributes('draggable')).toBeUndefined()
+
+    const wrapper = mountTable({ reorderableColumns: true }, () => [
+      h(GColumn, { field: 'name', header: 'Name' }),
+      h(GColumn, { field: 'price', header: 'Price', frozen: true })
+    ])
+    const headers = wrapper.findAll('.g-datatable__header-cell')
+    // 从交互控件起拖不启动列拖
+    const probe = document.createElement('input')
+    headers[0].element.appendChild(probe)
+    probe.dispatchEvent(new Event('dragstart', { bubbles: true, cancelable: true }))
+    await nextTick()
+    mockRect(headers[1].element, 100, 100)
+    await headers[1].trigger('dragover', { clientX: 180 })
+    expect(headers[1].find('.g-datatable__reorder-indicator').exists()).toBe(false)
+
+    await headers[0].trigger('dragstart')
+    await headers[1].trigger('dragover', { clientX: 180 })
+    expect(headers[1].find('.g-datatable__reorder-indicator').exists()).toBe(false)
+    await headers[1].trigger('drop')
+    expect(wrapper.emitted('column-reorder')).toBeUndefined()
   })
 
   it('rowReorder 手柄列：拖拽行发 row-reorder（不改数据）', async () => {

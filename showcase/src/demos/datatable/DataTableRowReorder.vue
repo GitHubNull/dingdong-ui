@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-2">
     <p class="text-xs text-gray-500">
-      {{ t('拖动行首的 ⇅ 手柄上下移动行；组件只派发 row-reorder，数组重排由演示代码完成。', 'Drag the grip at the row start to move rows; the table only emits row-reorder, this demo reorders the array.') }}
+      {{ t('拖动行首的手柄图标（默认三横线，可用 row-reorder-icon 或 #rowreordericon 插槽替换为自定义图标）上下移动行；组件只派发 row-reorder，数组重排由演示代码完成。', 'Drag the grip at the row start (default three-bars icon; customize via row-reorder-icon or the #rowreordericon slot) to move rows; the table only emits row-reorder, this demo reorders the array.') }}
     </p>
     <div class="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-200 bg-gray-50 px-3 py-2 text-xs">
       <span class="text-gray-600">{{ t('当前顺序', 'Current order') }}：{{ orderPreview }}</span>

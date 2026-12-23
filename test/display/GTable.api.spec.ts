@@ -21,6 +21,20 @@ const make = (props: Record<string, unknown> = {}, slots = {}) => mount(GTable, 
 beforeEach(() => { vi.spyOn(console, 'log').mockImplementation(() => {}) })
 afterEach(() => { vi.restoreAllMocks() })
 
+function mockRect(el: Element, left: number, width: number, top = 0, height = 36) {
+  vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
+    top,
+    left,
+    bottom: top + height,
+    right: left + width,
+    width,
+    height,
+    x: left,
+    y: top,
+    toJSON: () => ({})
+  } as DOMRect)
+}
+
 describe('GTable remaining public API', () => {
   it('行颜色保留内置映射/自定义背景，渲染及右键不打印调用方记录', async () => {
     const w = make({ dataSource: [{ id: 'x', color: '#ff4444' }, { id: 'y', color: '#123456' }] })
@@ -133,11 +147,55 @@ describe('GTable remaining public API', () => {
     await w.get('tbody input').trigger('dblclick')
     expect(w.emitted('row-dblclick')).toBeUndefined()
     await headers[0].trigger('dragstart')
-    await headers[1].trigger('dragover')
+    mockRect(headers[1].element, 100, 100)
+    await headers[1].trigger('dragover', { clientX: 180 })
+    const indicator = headers[1].find('.g-table__reorder-indicator')
+    expect(indicator.exists()).toBe(true)
+    expect(indicator.classes()).toContain('g-table__reorder-indicator--after')
+    expect(indicator.findAll('svg')).toHaveLength(2)
     await headers[1].trigger('drop')
     expect(w.emitted('column-reorder')).toEqual([[['id', 'name']]])
     expect(w.findAll('th[data-column]').map(x => x.attributes('data-column'))).toEqual(['name', 'id'])
-    expect(headers[0].classes()).not.toContain('dragging')
+    expect(headers[1].find('.g-table__reorder-indicator').exists()).toBe(false)
+  })
+
+  it('列拖拽：悬停四向光标、左半区插到目标之前、相邻原地不通知、手柄起拖被忽略', async () => {
+    const w = make({
+      columnDraggable: true,
+      showResizeHandle: true,
+      columns: [
+        { key: 'a', title: 'A' },
+        { key: 'b', title: 'B' },
+        { key: 'c', title: 'C' }
+      ]
+    })
+    const headers = w.findAll('th[data-column]')
+    expect(headers[0].attributes('draggable')).toBe('true')
+    const css = readFileSync(resolve(process.cwd(), 'src/components/ui/display/GTable.styles.css'), 'utf8')
+    expect(css).toMatch(/\.g-table__cell--header\[draggable="true"\]\s*\{[^}]*cursor:\s*move/)
+
+    // 从列宽手柄起拖不启动列拖
+    await headers[0].find('.g-table__resize-handle').trigger('dragstart')
+    mockRect(headers[1].element, 100, 100)
+    await headers[1].trigger('dragover', { clientX: 180 })
+    expect(headers[1].find('.g-table__reorder-indicator').exists()).toBe(false)
+
+    // 左半区：A 插到 C 之前
+    await headers[0].trigger('dragstart')
+    mockRect(headers[2].element, 200, 100)
+    await headers[2].trigger('dragover', { clientX: 210 })
+    expect(headers[2].find('.g-table__reorder-indicator').classes()).toContain('g-table__reorder-indicator--before')
+    await headers[2].trigger('drop')
+    expect(w.emitted('column-reorder')).toEqual([[['b', 'a', 'c']]])
+
+    // 相邻左半区原地投放：不换序也不通知
+    await headers[0].trigger('dragstart')
+    mockRect(headers[1].element, 100, 100)
+    await headers[1].trigger('dragover', { clientX: 110 })
+    expect(headers[1].find('.g-table__reorder-indicator').exists()).toBe(true)
+    await headers[1].trigger('drop')
+    expect(w.emitted('column-reorder')).toHaveLength(1)
+    expect(headers[1].find('.g-table__reorder-indicator').exists()).toBe(false)
   })
 })
 

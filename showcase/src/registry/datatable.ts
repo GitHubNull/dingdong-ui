@@ -267,9 +267,23 @@ const entry: ShowcaseEntry = {
     {
       title: '行拖拽',
       group: '列操作',
-      description: '对齐官方 Row Reorder：row-reorder 拖拽手柄调整行顺序。',
+      description: '对齐官方 Row Reorder：row-reorder 拖拽手柄调整行顺序（默认三横线图标，可定制）。',
       component: () => import('../demos/datatable/DataTableRowReorder.vue'),
       code: () => import('../demos/datatable/DataTableRowReorder.vue?raw')
+    },
+    {
+      title: '行选中拖拽',
+      group: '列操作',
+      description: 'Excel 式选中整行拖拽：勾选整行后在任意单元格按住整块调整行顺序（rowReorderSelection）。',
+      component: () => import('../demos/datatable/DataTableRowSelectionReorder.vue'),
+      code: () => import('../demos/datatable/DataTableRowSelectionReorder.vue?raw')
+    },
+    {
+      title: '列选中拖拽',
+      group: '列操作',
+      description: 'Excel 式整列选中与块拖拽：未排序列表头左键选整列、排序列右键选列，选中列任意单元格拖动整块换列序（columnSelectable）。',
+      component: () => import('../demos/datatable/DataTableColumnSelection.vue'),
+      code: () => import('../demos/datatable/DataTableColumnSelection.vue?raw')
     },
     {
       title: '列显隐',

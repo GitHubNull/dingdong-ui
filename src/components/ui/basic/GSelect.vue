@@ -37,7 +37,7 @@
           <span class="g-select__sizer" aria-hidden="true">{{ sizerLabel }}</span>
         </span>
       </button>
-      <DdArrowDown size="14" class="g-select__arrow" />
+      <DdChevronDown size="14" class="g-select__arrow" />
     </div>
     <Teleport to="body">
       <div
@@ -77,7 +77,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { DdArrowDown } from '../icon/ddCompatIcons'
+import { DdChevronDown } from '../icon/ddCompatIcons'
 import { isControlDisabled } from './controlState'
 import { useDensity } from '../../../composables/useDensity'
 import type { SelectOption, SelectProps } from '../types/basic'

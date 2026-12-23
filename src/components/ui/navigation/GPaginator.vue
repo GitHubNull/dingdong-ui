@@ -19,7 +19,7 @@
         :aria-label="t('ui.paginator.previous')"
         @click="changePage(currentState.first - rowsRef)"
       >
-        <DdArrowLeft size="16" />
+        <DdChevronLeft size="16" />
       </button>
       <span v-else-if="item.token === 'PageLinks'" class="g-paginator__pages">
         <button
@@ -43,7 +43,7 @@
         :aria-label="t('ui.paginator.next')"
         @click="changePage(currentState.first + rowsRef)"
       >
-        <DdArrowRight size="16" />
+        <DdChevronRight size="16" />
       </button>
       <button
         v-else-if="item.token === 'LastPageLink'"
@@ -98,7 +98,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { DdArrowLeft, DdArrowRight, DdChevronDoubleLeft, DdChevronDoubleRight } from '../icon/ddCompatIcons'
+import { DdChevronDoubleLeft, DdChevronDoubleRight, DdChevronLeft, DdChevronRight } from '../icon/ddCompatIcons'
 import GSelect from '../basic/GSelect.vue'
 import GInput from '../basic/GInput.vue'
 import type { PageEvent, PaginatorProps } from '../types'

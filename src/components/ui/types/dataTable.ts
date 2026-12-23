@@ -145,6 +145,14 @@ export interface DataTableProps {
   resizableColumns?: boolean
   columnResizeMode?: DataTableColumnResizeMode
   reorderableColumns?: boolean
+  /** 行拖拽切换为「选中整行后任意单元格拖动」模式（与 row-reorder 手柄列互斥，先配置先生效） */
+  rowReorderSelection?: boolean
+  /** 开启整列选中（整列高亮 + 左键/右键选列 + 选中列拖拽换序） */
+  columnSelectable?: boolean
+  /** 选中的列 key 数组（受控，v-model:column-selection）；不传则内部维护 */
+  columnSelection?: string[]
+  /** 右键直接选中当前列（Ctrl/Meta+右键加选/取消多选）；与 sortable 左键排序不冲突 */
+  columnSelectOnContextMenu?: boolean
   expandedRows?: DataTableExpandedRows
   expandedRowIcon?: string
   collapsedRowIcon?: string
@@ -210,6 +218,10 @@ export interface RowReorderEvent {
   originalEvent: Event
   dragIndex: number
   dropIndex: number
+  /** selection 模式：整块移动的选中行 dataIndex（升序）；handle 模式不传 */
+  mode?: 'handle' | 'selection'
+  rowIndexes?: number[]
+  insertIndex?: number
 }
 
 export interface ColumnReorderEvent {
@@ -217,6 +229,16 @@ export interface ColumnReorderEvent {
   dragIndex: number
   dropIndex: number
   column: ColumnProps
+  /** selection 模式：整块移动的选中列索引（可见列顺序，升序）；列头拖拽不传 */
+  mode?: 'selection'
+  columnIndexes?: number[]
+  insertIndex?: number
+}
+
+export interface ColumnContextMenuEvent {
+  originalEvent: MouseEvent
+  column: ColumnProps
+  columnKey: string
 }
 
 export interface ColumnResizeEndEvent {

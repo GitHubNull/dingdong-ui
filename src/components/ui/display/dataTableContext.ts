@@ -6,6 +6,7 @@ import type { ColumnProps, DataTableProps } from '../types'
 import type { GColumnInstance } from './columnRegistry'
 import type { useDataTableEditing } from './composables/useDataTableEditing'
 import type { useDataTableReorder } from './composables/useDataTableReorder'
+import type { useDataTableColumnSelection } from './composables/useDataTableColumnSelection'
 import type { useDataTableResize } from './composables/useDataTableResize'
 import type { useDataTableSelection } from './composables/useDataTableSelection'
 import type { UseDataTableKeyboard } from './composables/useDataTableKeyboard'
@@ -27,6 +28,7 @@ export interface DataTableContext {
   editing: ReturnType<typeof useDataTableEditing>
   resize: ReturnType<typeof useDataTableResize>
   reorder: ReturnType<typeof useDataTableReorder>
+  columnSelection: ReturnType<typeof useDataTableColumnSelection>
   scrollEl: Ref<HTMLElement | null>
   emitEvent: (event: string, ...args: any[]) => void
   bodyColumns: ComputedRef<GColumnInstance[]>

@@ -28,6 +28,9 @@ describe('GPaginator', () => {
     expect(wrapper.find('.g-paginator__button--last').exists()).toBe(true)
     expect(wrapper.find('.g-paginator__report').exists()).toBe(false)
     expect(wrapper.find('.g-paginator__rows').exists()).toBe(true)
+    // 前后翻页图标对齐 PrimeVue：单 chevron（AngleLeft/Right），与首尾双 chevron 同风格单色
+    expect(wrapper.find('.g-paginator__button--prev svg path').attributes('d')).toBe('M15 6l-6 6 6 6')
+    expect(wrapper.find('.g-paginator__button--next svg path').attributes('d')).toBe('M9 6l6 6-6 6')
   })
 
   it('显式 template 启用 CurrentPageReport 后切换 locale 报告跟随重算', async () => {

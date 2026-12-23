@@ -47,7 +47,7 @@
             <th
               v-for="(column, index) in safeColumns"
               :key="column?.key || index"
-              :class="['g-table__cell', 'g-table__cell--header', getHeaderCellClass(column, sortKey), getDragClass(index)]"
+              :class="['g-table__cell', 'g-table__cell--header', getHeaderCellClass(column, sortKey)]"
               :style="getColumnStyle(column)"
               :data-column="column?.key"
               :data-index="index"
@@ -55,7 +55,6 @@
               @click="handleHeaderClick(column)"
               @dragstart="handleDragStart($event, index, column?.key)"
               @dragover="handleDragOver($event, index)"
-              @dragenter="handleDragEnter($event)"
               @dragleave="handleDragLeave($event)"
               @drop="handleDrop($event, index)"
               @dragend="handleDragEnd"
@@ -76,6 +75,18 @@
                 @dblclick.prevent.stop
                 :title="t('ui.table.resizeColumn')"
               ><component :is="resizeIcon" v-if="resizeIcon" size="12" aria-hidden="true" /></div>
+              <span
+                v-if="getDropSide(index)"
+                class="g-table__reorder-indicator"
+                :class="{
+                  'g-table__reorder-indicator--before': getDropSide(index) === 'before',
+                  'g-table__reorder-indicator--after': getDropSide(index) === 'after'
+                }"
+                aria-hidden="true"
+              >
+                <DdArrowDown size="14" class="g-table__reorder-indicator-top" />
+                <DdArrowUp size="14" class="g-table__reorder-indicator-bottom" />
+              </span>
             </th>
           </tr>
         </thead>
@@ -166,7 +177,7 @@ import { computed } from 'vue'
 import { useDensity } from '../../../composables/useDensity'
 import type { ContainerDensity } from '../types/density'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
-import { DdEmptyBox, DdSort, DdSortAsc, DdSortDesc } from '../icon/ddCompatIcons'
+import { DdArrowDown, DdArrowUp, DdEmptyBox, DdSort, DdSortAsc, DdSortDesc } from '../icon/ddCompatIcons'
 import type { TableColumn } from '../types'
 export type { TableColumn } from '../types'
 import { useGTableColumns } from './composables/useGTableColumns'
@@ -314,10 +325,9 @@ const { startResize } = useGTableResize(
 )
 
 const {
-  getDragClass,
+  getDropSide,
   handleDragStart,
   handleDragOver,
-  handleDragEnter,
   handleDragLeave,
   handleDrop,
   handleDragEnd

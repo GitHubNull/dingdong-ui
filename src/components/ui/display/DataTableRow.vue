@@ -4,6 +4,7 @@
     :class="rowClasses"
     :style="rowStyle"
     :data-g-row-index="focusIndex ?? undefined"
+    :draggable="rowDraggable || undefined"
     :tabindex="focusIndex == null ? undefined : ctx.keyboard.tabindexFor(focusIndex)"
     :aria-selected="ctx.props.selectionMode ? ctx.selectionApi.isSelected(flatRow.row) : undefined"
     @focus="onRowFocus"
@@ -11,21 +12,25 @@
     @click="ctx.handleRowClick($event, flatRow.row, flatRow.dataIndex)"
     @dblclick="ctx.handleRowDblClick($event, flatRow.row, flatRow.dataIndex)"
     @contextmenu="ctx.handleRowContextMenu($event, flatRow.row, flatRow.dataIndex)"
-    @dragover="ctx.reorder.onRowDragOver($event, flatRow)"
-    @drop="ctx.reorder.onRowDrop($event, flatRow)"
+    @dragstart="ctx.reorder.onRowDragStart($event, flatRow, props.frozen)"
+    @dragover="ctx.reorder.onRowDragOver($event, flatRow, props.frozen)"
+    @dragleave="ctx.reorder.onRowDragLeave($event)"
+    @drop="ctx.reorder.onRowDrop($event, flatRow, props.frozen)"
+    @dragend="ctx.reorder.onRowDragEnd()"
   >
     <template v-for="column in ctx.bodyColumns.value" :key="column.uid">
       <!-- rowspan 分组：非首行跳过组字段列 -->
       <DataTableCell
         v-if="!skipCell(column.props)"
         :rowspan="cellRowspan(column.props)"
-        :class="bodyCellClasses(column.props)"
+        :class="[bodyCellClasses(column.props), { 'g-datatable__cell--column-selected': ctx.columnSelection.isColumnSelected(column) }]"
         :cell-style="bodyCellStyle(column.props)"
         :density="column.density?.value"
         :item-size="itemSize ? itemSize * (cellRowspan(column.props) ?? 1) : undefined"
         :gridlines="ctx.props.showGridlines"
         :size="ctx.props.size"
         :editing="isCellInEdit(column.props)"
+        :data-g-col-key="ctx.columnKey(column.props, column.uid)"
         @click="onCellClick(column.props)"
         @keydown.enter="onCellEnter(column.props)"
         @keydown.esc="onCellEsc(column.props)"
@@ -58,17 +63,38 @@
           <DdChevronRight v-else size="16" />
         </button>
         <!-- 行拖拽列 -->
-        <span
-          v-else-if="column.props.rowReorder"
-          class="g-datatable__reorder-handle"
-          :draggable="!frozen || undefined"
-          :aria-label="t('ui.dataTable.reorderRow')"
-          @dragstart="ctx.reorder.onRowDragStart($event, flatRow)"
-          @dragend="ctx.reorder.onRowDragEnd()"
-        >
-          <i v-if="column.props.rowReorderIcon" :class="column.props.rowReorderIcon" />
-          <DdDrag v-else size="16" />
-        </span>
+        <template v-else-if="column.props.rowReorder">
+          <span
+            v-if="ctx.reorder.rowDragMode.value === 'handle'"
+            class="g-datatable__reorder-handle"
+            :draggable="!frozen || undefined"
+            :aria-label="t('ui.dataTable.reorderRow')"
+            @dragstart.stop="ctx.reorder.onRowHandleDragStart($event, flatRow)"
+            @dragend.stop="ctx.reorder.onRowDragEnd()"
+          >
+            <ColumnSlot
+              v-if="column.slots.rowreordericon"
+              :density="column.density?.value"
+              :slot="column.slots.rowreordericon"
+              :scope="{ data: flatRow.row, field: column.props.field, index: flatRow.dataIndex, rowIndex: flatRow.index }"
+            />
+            <i v-else-if="column.props.rowReorderIcon" :class="column.props.rowReorderIcon" aria-hidden="true" />
+            <svg
+              v-else
+              class="g-datatable__reorder-handle-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M5 7h14M5 12h14M5 17h14" />
+            </svg>
+          </span>
+        </template>
         <!-- 行编辑列 -->
         <span v-else-if="column.props.rowEditor" class="g-datatable__row-editor">
           <template v-if="isRowEditing">
@@ -125,7 +151,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { DdCheck, DdChevronDown, DdChevronRight, DdClose, DdDrag, DdEdit } from '../icon/ddCompatIcons'
+import { DdCheck, DdChevronDown, DdChevronRight, DdClose, DdEdit } from '../icon/ddCompatIcons'
 import ColumnSlot from './ColumnSlot'
 import DataTableCell from './DataTableCell.vue'
 import { G_DATA_TABLE_CONTEXT } from './dataTableContext'
@@ -161,11 +187,15 @@ const rowClasses = computed(() => [
     'g-datatable__row--hoverable': ctx.props.rowHover,
     'g-datatable__row--frozen': props.frozen,
     'g-datatable__row--editing': isRowEditing.value,
+    'g-datatable__row--reorderable': rowSelectDraggable.value,
     'g-datatable__row--dragging': ctx.reorder.rowDragIndex.value === props.flatRow.dataIndex,
     'g-datatable__row--drop-target': ctx.reorder.rowDropIndex.value === props.flatRow.dataIndex,
     'g-datatable__row--context-selected': ctx.isContextSelected(props.flatRow.row)
   }
 ])
+
+const rowDraggable = computed(() => ctx.reorder.rowDraggable(props.flatRow, props.frozen))
+const rowSelectDraggable = computed(() => ctx.reorder.rowSelectDraggable(props.flatRow, props.frozen))
 
 const rowStyle = computed(() => ctx.props.rowStyle?.(props.flatRow.row, props.flatRow.dataIndex))
 

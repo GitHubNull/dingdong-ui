@@ -42,8 +42,10 @@
         :aria-sort="ariaSort(column)"
         :draggable="ctx.reorder.columnDraggable(column) || undefined"
         @click="onHeaderClick($event, column)"
+        @contextmenu="onHeaderContextMenu($event, column)"
         @dragstart="ctx.reorder.onColumnDragStart($event, column)"
         @dragover="ctx.reorder.onColumnDragOver($event, column)"
+        @dragleave="ctx.reorder.onColumnDragLeave($event)"
         @drop="ctx.reorder.onColumnDrop($event, column)"
         @dragend="ctx.reorder.onColumnDragEnd()"
       >
@@ -88,6 +90,18 @@
           @mousedown.stop="ctx.resize.onResizeStart($event, column, ctx.columnKey(column.props, column.uid))"
           @click.stop
         />
+        <span
+          v-if="dropPositionOf(column)"
+          class="g-datatable__reorder-indicator"
+          :class="{
+            'g-datatable__reorder-indicator--before': dropPositionOf(column) === 'before',
+            'g-datatable__reorder-indicator--after': dropPositionOf(column) === 'after'
+          }"
+          aria-hidden="true"
+        >
+          <DdArrowDown size="16" class="g-datatable__reorder-indicator-top" />
+          <DdArrowUp size="16" class="g-datatable__reorder-indicator-bottom" />
+        </span>
       </th>
     </tr>
     <!-- 行式筛选 -->
@@ -190,11 +204,17 @@ function headerCellClasses(column: GColumnInstance) {
     {
       'g-datatable__header-cell--sortable': column.props.sortable,
       'g-datatable__header-cell--sorted': sortOrderOf(column) != null,
-      'g-datatable__header-cell--drop-target': ctx.reorder.columnDropUid.value === column.uid,
+      'g-datatable__header-cell--reorderable': ctx.reorder.columnDraggable(column),
+      'g-datatable__header-cell--column-selected': ctx.columnSelection.isColumnSelected(column),
       'g-datatable__header-cell--frozen': !!column.props.frozen,
       'g-datatable__header-cell--frozen-right': column.props.frozen && column.props.alignFrozen === 'right'
     }
   ]
+}
+
+function dropPositionOf(column: GColumnInstance): 'before' | 'after' | null {
+  if (ctx.reorder.columnDropUid.value !== column.uid) return null
+  return ctx.reorder.columnDropPosition.value
 }
 
 function headerFrozenStyle(column: GColumnInstance): Record<string, string> | undefined {
@@ -208,10 +228,18 @@ function headerScope(column: GColumnInstance) {
 }
 
 function onHeaderClick(event: MouseEvent, column: GColumnInstance): void {
-  if (!column.props.sortable) return
-  const field = sortFieldOf(column)
-  if (field === undefined) return
-  ctx.state.onSort(event, field)
+  if (column.props.sortable) {
+    const field = sortFieldOf(column)
+    if (field === undefined) return
+    ctx.state.onSort(event, field)
+    return
+  }
+  // 未配置排序的列：左键单击列头直接选中整列（columnSelectable 开启时）
+  ctx.columnSelection.handleHeaderClick(event, column)
+}
+
+function onHeaderContextMenu(event: MouseEvent, column: GColumnInstance): void {
+  ctx.columnSelection.handleContextMenu(event, column)
 }
 
 function filterFieldKey(column: GColumnInstance): string | null {

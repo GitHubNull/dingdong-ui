@@ -2,6 +2,23 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.10.7] - 2026-12-23
+
+### Added
+
+- `GDataTable` Excel 式选中整行/整列块拖拽：`rowReorderSelection`（选中整行后在任意单元格按住拖动整块调整行序，事件带 `mode:'selection'`、`rowIndexes`、`insertIndex`）；`columnSelectable` + `columnSelection`（`v-model:column-selection`）+ `columnSelectOnContextMenu`（整列高亮；未配置排序的列左键点列头选整列，配置排序的列走右键直接选中或 `column-contextmenu` 自定义菜单；选中列后任意单元格拖动整块换列序，`column-reorder` 带 `mode:'selection'`、`columnIndexes`、`insertIndex`）；暴露 `selectColumn` / `clearColumnSelection`。
+- 行拖拽手柄默认图标改为 Bars 三横线 SVG（`cursor: move`），支持 `rowReorderIcon` 类名与新增 `#rowreordericon` 列插槽定制自定义图标；`row-reorder` 手柄列与 `rowReorderSelection` 互斥（先配置先生效，后续互斥配置忽略并 warning）。
+- showcase「列操作」新增「行选中拖拽」「列选中拖拽」演示。
+
+### Changed
+
+- 列拖拽重排（`GDataTable` / `GTable`）：可拖表头悬停四向移动光标 `cursor: move`，拖拽按目标列左/右半区 before/after 并显示上下插入指示箭头（替换旧左侧蓝条/绿边样式），相邻原地投放不换序不发事件，冻结列与拖动列自身不接受投放，表头内交互控件起拖不触发；原生拖拽不强制 `effectAllowed`（对齐 PrimeVue 拖拽光标/幽灵）。
+- `GPaginator` 上一页/下一页图标改为单色 chevron（对齐 PrimeVue AngleLeft/AngleRight，与首尾双 chevron 一致）；`GSelect` 下拉指示图标改为单色 chevron-down（对齐 PrimeVue Select）。
+
+### Fixed
+
+- `GDataTable` `column-reorder` 的 `dropIndex` 改为移动后的新索引（与 before/after 落点口径一致）。
+
 ## [0.10.6] - 2026-12-23
 
 ### Fixed

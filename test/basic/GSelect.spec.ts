@@ -51,6 +51,8 @@ describe('GSelect', () => {
     const selected = mount(GSelect, { props: { options, modelValue: 1 } })
     expect(selected.get('.g-select__value').text()).toBe('One')
     expect(selected.get('.g-select__value').classes()).not.toContain('g-select__value--placeholder')
+    // 下拉箭头对齐 PrimeVue Select：单色 chevron-down（不再是带琥珀点缀的箭头）
+    expect(empty.get('.g-select__arrow path').attributes('d')).toBe('M6 9l6 6 6-6')
   })
 
   it('renders label, size, error, ariaLabel and disabled states', () => {

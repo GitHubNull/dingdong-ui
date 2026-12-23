@@ -93,6 +93,7 @@ export type {
   RowCollapseEvent,
   RowReorderEvent,
   ColumnReorderEvent,
+  ColumnContextMenuEvent,
   ColumnResizeEndEvent,
   ContextMenuEvent,
   StateSaveEvent,

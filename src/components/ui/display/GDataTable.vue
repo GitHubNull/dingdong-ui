@@ -59,6 +59,17 @@
         <span class="sr-only">{{ t('ui.dataTable.loading') }}</span>
       </slot>
     </div>
+
+    <template v-if="reorder.rowIndicator.value">
+      <span
+        class="g-datatable__row-reorder-indicator"
+        :style="{ left: `${reorder.rowIndicator.value.left}px`, top: `${reorder.rowIndicator.value.top}px`, width: `${reorder.rowIndicator.value.width}px` }"
+        aria-hidden="true"
+      >
+        <DdArrowRight size="14" class="g-datatable__row-reorder-indicator-left" />
+        <DdArrowLeft size="14" class="g-datatable__row-reorder-indicator-right" />
+      </span>
+    </template>
   </div>
 </template>
 
@@ -66,7 +77,7 @@
 import { computed, provide, ref, useSlots, watch } from 'vue'
 import { useDensity } from '../../../composables/useDensity'
 import { useI18n } from 'vue-i18n'
-import { DdLoader } from '../icon/ddCompatIcons'
+import { DdArrowLeft, DdArrowRight, DdLoader } from '../icon/ddCompatIcons'
 import GPaginator from '../navigation/GPaginator.vue'
 import DataTableBody from './DataTableBody.vue'
 import DataTableFooter from './DataTableFooter.vue'
@@ -75,6 +86,7 @@ import { G_DATA_TABLE_CONTEXT, type DataTableContext, type HeaderRowModel } from
 import { G_COLUMN_REGISTRY, createColumnRegistry, groupRows, rowCells, visibleColumns } from './columnRegistry'
 import { useDataTableEditing } from './composables/useDataTableEditing'
 import { useDataTableReorder } from './composables/useDataTableReorder'
+import { useDataTableColumnSelection } from './composables/useDataTableColumnSelection'
 import { useDataTableResize } from './composables/useDataTableResize'
 import { useDataTableKeyboard } from './composables/useDataTableKeyboard'
 import { useDataTableSelection } from './composables/useDataTableSelection'
@@ -118,6 +130,11 @@ const props = withDefaults(defineProps<DataTableProps>(), {
   filterLocale: undefined,
   resizableColumns: false,
   columnResizeMode: 'fit',
+  reorderableColumns: false,
+  rowReorderSelection: false,
+  columnSelectable: false,
+  columnSelection: undefined,
+  columnSelectOnContextMenu: false,
   selection: undefined,
   selectionMode: undefined,
   compareSelectionBy: 'deepEquals',
@@ -184,6 +201,9 @@ const emit = defineEmits<{
   'column-resize-end': [event: any]
   'column-reorder': [event: any]
   'row-reorder': [event: any]
+  'update:columnSelection': [keys: string[]]
+  'column-selection-change': [keys: string[]]
+  'column-contextmenu': [event: any]
   'state-save': [event: any]
   'state-restore': [event: any]
   'lazy-load': [event: any]
@@ -208,7 +228,12 @@ const resize = useDataTableResize(props, emitAny, {
   getColumns: () => bodyColumns.value,
   keyOf: column => columnKey(column.props as ColumnProps, column.uid)
 })
-const reorder = useDataTableReorder(props, registry, emitAny)
+const columnSelection = useDataTableColumnSelection({
+  props,
+  bodyColumns,
+  columnKeyOf: column => columnKey(column.props as ColumnProps, column.uid),
+  emit: emitAny
+})
 const scrollEl = ref<HTMLElement | null>(null)
 
 // ---------- 列模型 ----------
@@ -271,6 +296,14 @@ const pagedRows = computed(() => {
   return paginateSlice(sortedRows.value, state.first.value, state.rows.value)
 })
 
+const reorder = useDataTableReorder(props, registry, emitAny, {
+  bodyColumns,
+  columnKeyOf: column => columnKey(column.props as ColumnProps, column.uid),
+  isRowSelected: row => selectionApi.isSelected(row),
+  pagedRows,
+  columnSelection
+})
+
 // 父级 v-model:select-all 受控同步
 watch(
   [() => props.selectAll, pagedRows],
@@ -326,7 +359,9 @@ const rootClasses = computed(() => [
     'g-datatable--scrollable': props.scrollable,
     // 存在纵向滚动容器时才启用表头/冻结行吸附，避免非滚动表格吸附到页面滚动条
     'g-datatable--scroll-y': props.scrollable && !!props.scrollHeight,
-    'g-datatable--flex': props.scrollable && props.scrollHeight === 'flex'
+    'g-datatable--flex': props.scrollable && props.scrollHeight === 'flex',
+    'g-datatable--row-select-drag': reorder.rowDragMode.value === 'selection',
+    'g-datatable--column-drag': columnSelection.dragArmed.value
   }
 ])
 
@@ -351,6 +386,7 @@ function isGroupFieldColumn(column: ColumnProps): boolean {
 }
 
 function handleRowClick(event: MouseEvent, row: any, index: number): void {
+  if (columnSelection.hasSelection.value) columnSelection.clear()
   emit('row-click', { originalEvent: event, data: row, index })
   selectionApi.onRowClick(event, row, index)
 }
@@ -373,6 +409,11 @@ function isContextSelected(row: any): boolean {
 }
 
 function handleRowContextMenu(event: MouseEvent, row: any, index: number): void {
+  const target = event.target as Element | null
+  const cell = target?.closest?.('td[data-g-col-key]') as HTMLElement | null
+  const key = cell?.dataset.gColKey
+  const column = key ? bodyColumns.value.find(item => columnKey(item.props as ColumnProps, item.uid) === key) : undefined
+  if (column && columnSelection.handleContextMenu(event, column)) return
   if (props.contextMenu) {
     event.preventDefault()
     internalContextSelection.value = row
@@ -396,7 +437,12 @@ function exportCSV(options?: { selectionOnly?: boolean }): void {
 }
 const bodyRef = ref<InstanceType<typeof DataTableBody> | null>(null)
 function scrollToIndex(index: number) { bodyRef.value?.scrollToIndex(index) }
-defineExpose({ exportCSV, scrollToIndex })
+defineExpose({
+  exportCSV,
+  scrollToIndex,
+  selectColumn: (key: string, options?: { additive?: boolean }) => columnSelection.select(key, options),
+  clearColumnSelection: () => columnSelection.clear()
+})
 
 useDataTableStateStore({
   props,
@@ -420,6 +466,7 @@ const context: DataTableContext = {
   editing,
   resize,
   reorder,
+  columnSelection,
   scrollEl,
   emitEvent: emitAny,
   bodyColumns,

@@ -60,8 +60,10 @@ export interface GColumnRegistry {
   unregisterGroup(uid: number): void
   registerRow(groupUid: number, density?: ColumnDensity): GColumnRowInstance
   unregisterRow(uid: number): void
-  /** 列重排：把 fromUid 移动到 toUid 的位置 */
-  reorder(fromUid: number, toUid: number): void
+  /** 列重排：把 fromUid 移到 toUid 之前/之后（缺省 before） */
+  reorder(fromUid: number, toUid: number, position?: 'before' | 'after'): void
+  /** 整块列重排：把 fromUids 整块（保持当前相对顺序）移到 toUid 之前/之后 */
+  reorderMany(fromUids: number[], toUid: number, position?: 'before' | 'after'): void
 }
 
 export const G_COLUMN_REGISTRY: InjectionKey<GColumnRegistry> = Symbol('g-column-registry')
@@ -197,17 +199,32 @@ export function createColumnRegistry(): GColumnRegistry {
       rows.value = rows.value.filter(instance => instance.uid !== uid)
       bump()
     },
-    reorder(fromUid, toUid) {
+    reorder(fromUid, toUid, position = 'before') {
       const list = [...instances.value]
       const fromIndex = list.findIndex(instance => instance.uid === fromUid)
       const toIndex = list.findIndex(instance => instance.uid === toUid)
       if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return
       const [moved] = list.splice(fromIndex, 1)
-      list.splice(toIndex, 0, moved)
+      const targetIndex = list.findIndex(instance => instance.uid === toUid)
+      list.splice(position === 'after' ? targetIndex + 1 : targetIndex, 0, moved)
       list.forEach((instance, index) => {
         instance.order = index
       })
       instances.value = list
+      bump()
+    },
+    reorderMany(fromUids, toUid, position = 'before') {
+      const list = [...instances.value]
+      const fromSet = new Set(fromUids)
+      const block = list.filter(instance => fromSet.has(instance.uid))
+      if (!block.length || fromSet.has(toUid) || !list.some(instance => instance.uid === toUid)) return
+      const remaining = list.filter(instance => !fromSet.has(instance.uid))
+      const targetIndex = remaining.findIndex(instance => instance.uid === toUid)
+      remaining.splice(position === 'after' ? targetIndex + 1 : targetIndex, 0, ...block)
+      remaining.forEach((instance, index) => {
+        instance.order = index
+      })
+      instances.value = remaining
       bump()
     }
   }
