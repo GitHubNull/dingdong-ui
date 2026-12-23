@@ -35,3 +35,53 @@ it('updates placement on resize and puts the arrow on the facing edge', async ()
   expect(popup.style.left).toBe('138px')
   expect(popup.getAttribute('data-placement')).toBe('right')
 })
+it('renders icon, title, body and custom colors/font size', async () => {
+  const w = tooltip({
+    delay: 0,
+    icon: 'dd-info',
+    title: '提示标题',
+    body: '正文内容',
+    content: '兜底',
+    backgroundColor: 'rgb(10, 20, 30)',
+    textColor: 'rgb(240, 240, 240)',
+    foregroundColor: 'rgb(255, 200, 0)',
+    fontSize: 15,
+    transitionDuration: 120
+  })
+  await w.trigger('mouseenter'); vi.advanceTimersByTime(0); await nextTick(); await nextTick()
+  const popup = document.querySelector('.g-tooltip__popup') as HTMLElement
+  expect(popup.querySelector('.g-tooltip__title')?.textContent).toBe('提示标题')
+  expect(popup.querySelector('.g-tooltip__content')?.textContent).toBe('正文内容')
+  expect(popup.querySelector('.g-tooltip__icon')).toBeTruthy()
+  expect(popup.style.backgroundColor).toBe('rgb(10, 20, 30)')
+  expect(popup.style.color).toBe('rgb(240, 240, 240)')
+  expect(popup.style.fontSize).toBe('15px')
+  expect((popup.querySelector('.g-tooltip__icon') as HTMLElement).style.color).toBe('rgb(255, 200, 0)')
+  expect((popup.querySelector('.g-tooltip__title') as HTMLElement).style.color).toBe('rgb(255, 200, 0)')
+  expect((popup.style as CSSStyleDeclaration).getPropertyValue('--g-tooltip-transition-duration')).toBe('120ms')
+  const arrow = popup.querySelector('.g-tooltip__arrow') as HTMLElement
+  expect(arrow.style.backgroundColor).toBe('rgb(10, 20, 30)')
+  expect(w.emitted('show')).toHaveLength(1)
+  expect(w.emitted('visible-change')?.[0]).toEqual([true])
+})
+it('supports custom hideDelay and finite or persistent duration', async () => {
+  const w = tooltip({ delay: 0, hideDelay: 250, duration: 800, content: 'timed' })
+  await w.trigger('mouseenter'); vi.advanceTimersByTime(0); await nextTick()
+  expect(document.querySelector('.g-tooltip__popup')).toBeTruthy()
+  await w.trigger('mouseleave'); vi.advanceTimersByTime(200); await nextTick()
+  expect(document.querySelector('.g-tooltip__popup')).toBeTruthy()
+  vi.advanceTimersByTime(50); await nextTick()
+  expect(document.querySelector('.g-tooltip__popup')).toBeNull()
+  expect(w.emitted('hide')).toHaveLength(1)
+
+  await w.setProps({ hideDelay: 1000, duration: 300 })
+  await w.trigger('mouseenter'); vi.advanceTimersByTime(0); await nextTick()
+  expect(document.querySelector('.g-tooltip__popup')).toBeTruthy()
+  vi.advanceTimersByTime(300); await nextTick()
+  expect(document.querySelector('.g-tooltip__popup')).toBeNull()
+
+  await w.setProps({ duration: 'persistent' })
+  await w.trigger('mouseenter'); vi.advanceTimersByTime(0); await nextTick()
+  vi.advanceTimersByTime(5000); await nextTick()
+  expect(document.querySelector('.g-tooltip__popup')).toBeTruthy()
+})

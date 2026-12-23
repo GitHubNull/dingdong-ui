@@ -2,9 +2,7 @@
   "ui": {
     "confirmTitle": "确认操作",
     "loading": "加载中...",
-    "empty": {
-      "default": "暂无数据"
-    },
+    "empty": { "default": "暂无数据" },
     "clear": "清除",
     "close": "关闭",
     "required": "必选",
@@ -28,12 +26,8 @@
       "pageUnit": "页",
       "prev": "上一页"
     },
-    "button": {
-      "defaultLabel": "按钮"
-    },
-    "input": {
-      "clear": "清除输入"
-    },
+    "button": { "defaultLabel": "按钮" },
+    "input": { "clear": "清除输入" },
     "panel": {
       "expand": "展开面板",
       "collapse": "折叠面板"
@@ -46,29 +40,21 @@
       "selected": "已选择 {count} 项",
       "total": "共 {count} 条记录"
     },
-    "alert": {
-      "close": "关闭"
-    },
+    "alert": { "close": "关闭" },
     "confirm": {
       "title": "确认",
       "content": "确定要执行此操作吗？",
       "confirm": "确定",
       "cancel": "取消"
     },
-    "message": {
-      "close": "关闭消息"
-    },
+    "message": { "close": "关闭消息" },
     "modal": {
       "close": "关闭",
       "maximize": "最大化",
       "restore": "还原"
     },
-    "spinner": {
-      "loading": "加载中"
-    },
-    "toast": {
-      "close": "关闭通知"
-    },
+    "spinner": { "loading": "加载中" },
+    "toast": { "close": "关闭通知" },
     "radialMenu": {
       "menu": "环形菜单",
       "back": "返回上一层",
@@ -101,15 +87,9 @@
       "minLength": "长度不能少于 {count} 个字符",
       "maxLength": "长度不能超过 {count} 个字符"
     },
-    "breadcrumb": {
-      "label": "面包屑导航"
-    },
-    "drawer": {
-      "close": "关闭"
-    },
-    "tabs": {
-      "proxyCapture": "代理抓包"
-    },
+    "breadcrumb": { "label": "面包屑导航" },
+    "drawer": { "close": "关闭" },
+    "tabs": { "proxyCapture": "代理抓包" },
     "diff": {
       "added": "增加",
       "removed": "删除",
@@ -238,19 +218,13 @@
       "expand": "展开",
       "collapse": "折叠"
     },
-    "virtualScroller": {
-      "loading": "加载中..."
-    },
-    "speedDial": {
-      "label": "快捷操作"
-    },
+    "virtualScroller": { "loading": "加载中..." },
+    "speedDial": { "label": "快捷操作" },
     "inputTags": {
       "removeTag": "移除 {tag}",
       "suggestionsEmpty": "无匹配项"
     },
-    "list": {
-      "filterMessage": "{count} 条匹配结果"
-    },
+    "list": { "filterMessage": "{count} 条匹配结果" },
     "httpViewer": {
       "request": "请求",
       "response": "响应",
@@ -304,7 +278,17 @@
         "expand": "展开搜索栏",
         "collapse": "收起搜索栏",
         "matchCount": "{current} / {total}",
-        "noMatch": "无匹配"
+        "noMatch": "无匹配",
+        "replacePlaceholder": "替换为…（正则可用 $1）",
+        "scopeAll": "全文",
+        "scopeSelection": "选区",
+        "scopeTip": "切换替换范围：全文或当前选区",
+        "scopeAllTip": "替换范围：全文（点击切换为选区替换）",
+        "scopeSelectionTip": "替换范围：选区（点击切换为全文替换）",
+        "replacePrev": "替换上一个",
+        "replaceNext": "替换下一个",
+        "replaceCurrent": "替换当前",
+        "replaceAll": "全部替换"
       },
       "codec": {
         "menu": "编解码",
@@ -339,11 +323,17 @@
         "readonly": "只读",
         "wrapDisabledHint": "编辑模式下软换行已关闭"
       },
-      "virtual": {
-        "wrapDisabledLarge": "报文过大，软换行已停用以保持滚动性能"
-      },
+      "virtual": { "wrapDisabledLarge": "报文过大，软换行已停用以保持滚动性能" },
       "render": {
         "notHtml": "当前内容不是 HTML，无法渲染"
+      },
+      "headerSection": {
+        "title": "Header",
+        "hideNoise": "隐藏低价值头",
+        "showNoise": "显示全部头",
+        "hiddenCount": "已隐藏 {count} 条低价值头",
+        "localizeDate": "时间本地化",
+        "dateFormat": "时间格式（YYYY-MM-DD HH:mm:ss.SSSS）"
       }
     },
     "codeEditor": {
@@ -406,7 +396,15 @@
         "urlDecode": "URL 解码",
         "qrCode": "生成二维码",
         "highlightSelection": "背景高亮",
-        "removeHighlight": "取消高亮"
+        "removeHighlight": "取消高亮",
+        "hexEncode": "Hex 编码",
+        "hexDecode": "Unhex 解码",
+        "hexConfigured": "按当前格式编码",
+        "caseMenu": "大小写转换",
+        "toUpperCase": "转为大写",
+        "toLowerCase": "转为小写",
+        "toTitleCase": "首字母大写",
+        "swapCase": "反转大小写"
       },
       "qrTitle": "选中文本二维码",
       "qrTooLong": "二维码最多支持 256 个字符（当前 {count} 个）",
@@ -427,6 +425,29 @@
       "minimapLabel": "小地图",
       "highlightSelection": "背景高亮",
       "removeHighlight": "取消高亮",
+      "foldToggle": "展开 / 折叠代码块",
+      "openEncoding": "打开文件编码",
+      "saveEncoding": "另存为编码",
+      "splitHorizontal": "左右分屏对照",
+      "splitVertical": "上下分屏对照",
+      "allTabsTip": "跨全部标签搜索与替换",
+      "allTabsShort": "跨标签",
+      "maxTabsReached": "最多同时编辑 {max} 个标签",
+      "maxTabsLimitTip": "已达标签上限 {max}",
+      "closeTab": "关闭标签",
+      "addTab": "新建标签",
+      "renameTabTip": "双击重命名标签",
+      "splitLayoutTip": "切换分屏方式",
+      "splitScrollLinked": "双向滚动联动",
+      "splitScrollIndependent": "独立滚动",
+      "splitScrollLocked": "锁定参考屏",
+      "splitResizeTip": "拖动调整分屏占比（双击恢复 50:50，方向键微调）",
+      "lockRefTip": "将此视图设为固定参考屏",
+      "unlockRefTip": "当前为锁定参考屏（点击解除）",
+      "refPane": "参考屏",
+      "editPane": "修改屏",
+      "pane": "视图 {index}",
+      "globalResultCount": "{count} 处匹配 · {tabs} 个标签",
       "highlightColors": {
         "yellow": "黄色",
         "green": "绿色",

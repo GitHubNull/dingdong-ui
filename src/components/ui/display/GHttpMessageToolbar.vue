@@ -26,7 +26,7 @@
     <!-- 视图选项 -->
     <GDropdown trigger="click" placement="bottom-end" :arrow="false">
       <template #trigger>
-        <button type="button" class="g-http-toolbar__btn" :title="t('ui.httpViewer.toolbar.view')" :aria-label="t('ui.httpViewer.toolbar.view')" data-testid="view-options-btn">
+        <button ref="viewBtnRef" type="button" class="g-http-toolbar__btn" :title="t('ui.httpViewer.toolbar.view')" :aria-label="t('ui.httpViewer.toolbar.view')" data-testid="view-options-btn">
           <DdEye size="15" />
         </button>
       </template>
@@ -44,30 +44,13 @@
           <span>{{ t(item.labelKey) }}</span>
           <DdCheck v-if="state[item.key]" size="13" class="g-http-toolbar__check" data-testid="check" />
         </button>
-        <template v-if="!fontSettings">
-          <div class="g-http-toolbar__menu-title">{{ t('ui.httpViewer.toolbar.viewFontSettings') }}</div>
-          <button
-            v-for="size in FONT_SIZES"
-            :key="size"
-            type="button"
-            class="g-http-toolbar__menu-item"
-            :class="{ 'g-http-toolbar__menu-item--active': state.fontSize === size }"
-            :data-font-size="size"
-            @click="state.fontSize = size"
-          >
-            <DdFontSize size="14" class="g-http-toolbar__menu-icon" />
-            <span>{{ size }}px</span>
-            <DdCheck v-if="state.fontSize === size" size="13" class="g-http-toolbar__check" />
-          </button>
-        </template>
         <button
-          v-if="fontSettings"
           type="button"
           class="g-http-toolbar__menu-item"
           data-testid="open-font-settings"
-          @click="emit('open-font-settings')"
+          @click="onFontSettingsClick"
         >
-          <DdQuill size="14" class="g-http-toolbar__menu-icon" />
+          <DdFontSize size="14" class="g-http-toolbar__menu-icon" />
           <span>{{ t('ui.httpViewer.toolbar.fontSettings') }}</span>
         </button>
       </div>
@@ -95,17 +78,25 @@
         </button>
       </div>
     </GDropdown>
+
+    <GHttpFontSettingsDialog
+      v-model="fontDialogVisible"
+      :family="state.fontFamily ?? fontSettings?.family"
+      :size="state.fontSize"
+      :line-height="state.lineHeight ?? fontSettings?.lineHeight ?? 1.5"
+      @save="onSaveFont"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, inject, type Component } from 'vue'
+import { computed, inject, ref, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { DdCheck, DdCopy, DdDownload, DdEye, DdFontSize, DdImage, DdListOrdered, DdParagraph, DdQuill, DdSend, DdTextWrap } from '../icon/ddCompatIcons'
+import { DdCheck, DdCopy, DdDownload, DdEye, DdFontSize, DdImage, DdListOrdered, DdParagraph, DdSend, DdTextWrap } from '../icon/ddCompatIcons'
 import GDropdown from '../feedback/GDropdown.vue'
 import { ddIconComponent } from '../icon/ddIconComponent'
+import GHttpFontSettingsDialog from './GHttpFontSettingsDialog.vue'
 import { HTTP_VIEWER_STATE_KEY, type HttpViewerState } from './composables/useHttpViewerState'
-import { FONT_SIZES } from './httpUtils/httpFontSizes'
 import type { HttpFontSettings } from './httpUtils/httpTypes'
 
 export interface SendTarget {
@@ -127,7 +118,7 @@ interface Props {
   sendTargets?: SendTarget[]
   /** 容器级使用时传入活动面板状态；缺省从面板 inject */
   state?: HttpViewerState
-  /** 提供字体设置（外部字体对话框）时在视图菜单追加「字体设置」入口 */
+  /** 提供外部字体设置时点击入口仅 emit open-font-settings；缺省打开内置字体设置弹窗 */
   fontSettings?: HttpFontSettings | null
 }
 
@@ -161,6 +152,22 @@ const VIEW_ITEMS: Array<{ key: ViewOptionKey; labelKey: string; testid: string; 
 
 function toggleViewOption(key: ViewOptionKey): void {
   state.value[key] = !state.value[key]
+}
+
+const viewBtnRef = ref<HTMLButtonElement>()
+const fontDialogVisible = ref(false)
+
+function onFontSettingsClick(): void {
+  viewBtnRef.value?.click()
+  emit('open-font-settings')
+  if (props.fontSettings) return
+  fontDialogVisible.value = true
+}
+
+function onSaveFont(value: Required<HttpFontSettings>): void {
+  state.value.fontFamily = value.family || undefined
+  state.value.fontSize = value.size
+  state.value.lineHeight = value.lineHeight
 }
 
 const DEFAULT_TARGETS = computed<SendTarget[]>(() => [

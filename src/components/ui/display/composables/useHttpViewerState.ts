@@ -14,6 +14,10 @@ export interface HttpViewerState {
   showWhitespace: boolean
   /** 报文字号（px），作用于视图 CSS 变量 */
   fontSize: number
+  /** 内置字体设置弹窗覆盖的字体族（可选） */
+  fontFamily?: string
+  /** 内置字体设置弹窗覆盖的行高倍数（可选） */
+  lineHeight?: number
 }
 
 export interface HttpViewerStateOptions {

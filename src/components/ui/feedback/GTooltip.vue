@@ -1,6 +1,6 @@
 <template>
-  <div 
-    class="g-tooltip" 
+  <div
+    class="g-tooltip"
     ref="tooltipRef"
     :style="densityStyle"
     @mouseenter="trigger === 'hover' && showTooltip()"
@@ -8,7 +8,7 @@
     @click="handleClick"
   >
     <slot></slot>
-    
+
     <Teleport to="body">
       <Transition name="tooltip">
         <div
@@ -19,12 +19,24 @@
           :data-placement="placement"
           role="tooltip"
         >
-          <div class="g-tooltip__content">
-            <slot name="content">
-              {{ content }}
-            </slot>
+          <div class="g-tooltip__layout">
+            <div v-if="hasIcon" class="g-tooltip__icon" :style="iconAndTitleColor ? { color: iconAndTitleColor } : undefined">
+              <slot name="icon">
+                <component :is="resolvedIcon" :size="16" />
+              </slot>
+            </div>
+            <div class="g-tooltip__main">
+              <div v-if="hasTitle" class="g-tooltip__title" :style="iconAndTitleColor ? { color: iconAndTitleColor } : undefined">
+                <slot name="title">{{ title }}</slot>
+              </div>
+              <div class="g-tooltip__content">
+                <slot name="body">
+                  <slot name="content">{{ body ?? content }}</slot>
+                </slot>
+              </div>
+            </div>
           </div>
-          <div v-if="arrow" class="g-tooltip__arrow"></div>
+          <div v-if="arrow" class="g-tooltip__arrow" :style="arrowStyle"></div>
         </div>
       </Transition>
     </Teleport>
@@ -32,29 +44,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, nextTick, watch, onMounted, onBeforeUnmount, useSlots } from 'vue'
 import { useDensity } from '../../../composables/useDensity'
-import type { ControlDensity } from '../types/density'
+import { resolveFasIcon } from '../../../utils/fasIconMap'
+import type { TooltipProps } from '../types/feedback'
 
-interface Props {
-  density?: ControlDensity
-  content?: string
-  placement?: 'top' | 'bottom' | 'left' | 'right'
-  trigger?: 'hover' | 'click'
-  disabled?: boolean
-  arrow?: boolean
-  delay?: number
-  /** 弹层宽度（数字按 px）；长内容（如完整路径）用内联样式放宽 max-width */
-  width?: number | string
-}
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<TooltipProps>(), {
   placement: 'top',
   trigger: 'hover',
   disabled: false,
   arrow: true,
-  delay: 100
+  delay: 100,
+  hideDelay: 100,
+  duration: 'persistent',
+  transitionDuration: 200
 })
+
+const emit = defineEmits<{
+  show: []
+  hide: []
+  'visible-change': [value: boolean]
+}>()
 
 const { densityStyle } = useDensity(() => props.density, 'control', 'g-tooltip')
 const tooltipRef = ref<HTMLElement>()
@@ -64,49 +74,122 @@ const tooltipStyle = ref<Record<string, string>>({})
 
 let showTimer: number | null = null
 let hideTimer: number | null = null
+let durationTimer: number | null = null
+
+const slots = useSlots()
+const hasIcon = computed(() => Boolean(props.icon || slots.icon))
+const hasTitle = computed(() => Boolean(props.title || slots.title))
+
+const resolvedIcon = computed(() => {
+  if (!props.icon) return null
+  return typeof props.icon === 'string' ? resolveFasIcon(props.icon) : props.icon
+})
 
 const tooltipClasses = computed(() => {
   const baseClasses = [
     'g-tooltip__popup',
     'fixed z-[2500] px-2 py-1 text-sm text-white bg-gray-900 rounded shadow-lg max-w-xs'
   ]
-
   return baseClasses.join(' ')
 })
 
 const popupStyle = computed(() => {
   const style: Record<string, string | number> = { ...densityStyle.value, ...tooltipStyle.value }
+  style['--g-tooltip-transition-duration'] = `${Math.max(0, props.transitionDuration)}ms`
   if (props.width !== undefined) {
     style.width = typeof props.width === 'number' ? `${props.width}px` : props.width
     style.maxWidth = '95vw'
   }
+  if (props.backgroundColor) {
+    style.backgroundColor = props.backgroundColor
+    style.backgroundImage = 'none'
+  }
+  if (props.textColor) style.color = props.textColor
+  if (props.fontSize !== undefined) {
+    style.fontSize = typeof props.fontSize === 'number' ? `${props.fontSize}px` : props.fontSize
+  }
   return style
 })
+
+const iconAndTitleColor = computed(() => props.foregroundColor || props.textColor)
+
+const arrowStyle = computed(() => {
+  const style: Record<string, string> = {}
+  if (props.backgroundColor) {
+    style.backgroundColor = props.backgroundColor
+    style.backgroundImage = 'none'
+  }
+  return style
+})
+
+const clearDurationTimer = () => {
+  if (durationTimer !== null) clearTimeout(durationTimer)
+  durationTimer = null
+}
 
 const clearTimers = () => {
   if (showTimer !== null) clearTimeout(showTimer)
   if (hideTimer !== null) clearTimeout(hideTimer)
   showTimer = hideTimer = null
+  clearDurationTimer()
 }
-const close = () => { clearTimers(); visible.value = false }
-const showTooltip = () => {
+
+const scheduleAutoHide = () => {
+  clearDurationTimer()
+  if (typeof props.duration === 'number' && props.duration > 0) {
+    durationTimer = window.setTimeout(() => {
+      durationTimer = null
+      close()
+    }, props.duration)
+  }
+}
+
+const close = () => {
   clearTimers()
-  if (props.disabled || visible.value) return
+  visible.value = false
+}
+
+const openNow = () => {
+  clearTimers()
+  if (props.disabled) return
+  visible.value = true
+  nextTick(updatePosition)
+  scheduleAutoHide()
+}
+
+const showTooltip = () => {
+  if (hideTimer !== null) clearTimeout(hideTimer)
+  hideTimer = null
+  clearDurationTimer()
+  if (props.disabled || visible.value || showTimer !== null) return
   showTimer = window.setTimeout(() => {
     showTimer = null
     if (props.disabled) return
     visible.value = true
     nextTick(updatePosition)
-  }, props.delay)
+    scheduleAutoHide()
+  }, Math.max(0, props.delay))
 }
+
 const hideTooltip = () => {
   clearTimers()
-  hideTimer = window.setTimeout(() => { hideTimer = null; visible.value = false }, 100)
+  const delayMs = Math.max(0, props.hideDelay)
+  if (delayMs === 0) {
+    visible.value = false
+    return
+  }
+  hideTimer = window.setTimeout(() => {
+    hideTimer = null
+    visible.value = false
+  }, delayMs)
 }
+
 const handleClick = () => {
   if (props.trigger !== 'click' || props.disabled) return
-  if (visible.value || showTimer !== null) close(); else showTooltip()
+  if (visible.value || showTimer !== null) close()
+  else showTooltip()
 }
+
 const outsideClick = (event: MouseEvent) => {
   if (props.trigger === 'click' && !tooltipRef.value?.contains(event.target as Node)) close()
 }
@@ -116,7 +199,7 @@ const updatePosition = () => {
 
   const triggerRect = tooltipRef.value.getBoundingClientRect()
   const tooltipRect = tooltipContentRef.value.getBoundingClientRect()
-  
+
   let top = 0
   let left = 0
 
@@ -139,13 +222,11 @@ const updatePosition = () => {
       break
   }
 
-  // Viewport boundary checks
   const viewport = {
     width: window.innerWidth,
     height: window.innerHeight
   }
 
-  // Adjust for viewport boundaries
   if (left < 8) left = 8
   if (left + tooltipRect.width > viewport.width - 8) {
     left = viewport.width - tooltipRect.width - 8
@@ -160,19 +241,32 @@ const updatePosition = () => {
     left: `${left}px`
   }
 }
+
+watch(visible, value => {
+  emit('visible-change', value)
+  if (value) emit('show')
+  else emit('hide')
+})
 watch(() => [props.disabled, props.trigger], close)
-watch(() => [props.placement, props.width, props.content, densityStyle.value], () => nextTick(updatePosition))
+watch(() => props.duration, () => {
+  if (visible.value) scheduleAutoHide()
+})
+watch(() => [props.placement, props.width, props.content, props.body, props.title, props.fontSize, densityStyle.value], () => nextTick(updatePosition))
+
 onMounted(() => {
   window.addEventListener('resize', updatePosition)
   window.addEventListener('scroll', updatePosition, true)
   document.addEventListener('click', outsideClick)
 })
+
 onBeforeUnmount(() => {
-  close()
+  clearTimers()
   window.removeEventListener('resize', updatePosition)
   window.removeEventListener('scroll', updatePosition, true)
   document.removeEventListener('click', outsideClick)
 })
+
+defineExpose({ visible, showTooltip, hideTooltip, close })
 </script>
 
 <style scoped>
@@ -183,6 +277,34 @@ onBeforeUnmount(() => {
 .g-tooltip__popup {
   @apply pointer-events-none;
   padding: var(--g-tooltip-density-py, 4px) var(--g-tooltip-density-px, 8px);
+}
+
+.g-tooltip__layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.g-tooltip__icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 1px;
+}
+
+.g-tooltip__main {
+  min-width: 0;
+  flex: 1;
+}
+
+.g-tooltip__title {
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 2px;
+}
+
+.g-tooltip__title:last-child {
+  margin-bottom: 0;
 }
 
 .g-tooltip__content {
@@ -198,10 +320,9 @@ onBeforeUnmount(() => {
 .g-tooltip__popup[data-placement="left"] > .g-tooltip__arrow { right: -4px; top: calc(50% - 4px); }
 .g-tooltip__popup[data-placement="right"] > .g-tooltip__arrow { left: -4px; top: calc(50% - 4px); }
 
-/* Transition animations */
 .tooltip-enter-active,
 .tooltip-leave-active {
-  transition: all 0.2s ease;
+  transition: all var(--g-tooltip-transition-duration, 0.2s) ease;
 }
 
 .tooltip-enter-from,

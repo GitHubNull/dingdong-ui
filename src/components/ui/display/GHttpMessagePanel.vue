@@ -1,5 +1,5 @@
 <template>
-  <div class="g-http-message-panel" :data-kind="kind" :data-chrome="chrome" data-testid="g-http-message-panel" @focusin="emit('focusin', kind)">
+  <div ref="panelRootRef" class="g-http-message-panel" :data-kind="kind" :data-chrome="chrome" data-testid="g-http-message-panel" @focusin="emit('focusin', kind)">
     <!-- 分栏模式面板头：类型 + 协议 + 状态 + 工具条（对齐参照界面） -->
     <div v-if="chrome === 'split'" class="g-http-message-panel__header" data-testid="panel-header">
       <DdSend v-if="kind === 'request'" size="14" class="g-http-message-panel__header-icon" />
@@ -85,6 +85,7 @@
               :line-height="viewLineHeight"
               :editable="editable"
               :max-undo-steps="maxUndoSteps"
+              :header-view-options="headerViewOptions"
               @node-select="onNodeSelect"
               @update:content="onContentEdit"
             />
@@ -125,9 +126,11 @@
         :match-count="matchCount"
         :active-index="activeIndex"
         :defaults="searchDefaults"
+        :replace-enabled="!isHexView"
         @search="onSearch"
         @prev="stepMatch(-1)"
         @next="stepMatch(1)"
+        @replace="onReplace"
         @update:auto-scroll="autoScroll = $event"
       />
     </div>
@@ -164,20 +167,19 @@ import GHttpPathFilterModal from './GHttpPathFilterModal.vue'
 import { sniffContentType } from './httpUtils/httpSniff'
 import { splitHeadBody } from './httpUtils/httpTokenizer'
 import { buildJsonPretty, buildMarkupPretty } from './httpUtils/httpFoldTree'
-import { applyCodec } from './httpUtils/httpCodecs'
-import { pathOfNode } from './httpUtils/httpPathOfNode'
 import { stepFontSize } from './httpUtils/httpFontSizes'
 import { HTTP_LINE_HEIGHT } from './httpUtils/httpViewStyle'
 import { parseHttpMessageParts } from './httpUtils/httpMessageParts'
 import { createHttpViewerState, provideHttpViewerState } from './composables/useHttpViewerState'
 import { useHttpPanelSearch } from './composables/useHttpPanelSearch'
+import { useHttpPanelExtras } from './composables/useHttpPanelExtras'
+import { useHttpMessageReplace } from './composables/useHttpMessageReplace'
 import type {
-  CodecDirection,
-  CodecKind,
   FoldNode,
   HttpContextMenuMode,
   HttpExtraView,
   HttpFontSettings,
+  HttpHeaderViewOptions,
   HttpMessageMeta,
   HttpMessagePayload,
   HttpRenderServices,
@@ -185,7 +187,7 @@ import type {
   HttpMessageKind,
   SearchOptions
 } from './httpUtils/httpTypes'
-import type { RadialMenuItem } from '../types/feedback'
+import type { HttpReplaceRequest, TextRange } from './httpUtils/httpReplace'
 
 interface Props {
   kind: HttpMessageKind
@@ -207,6 +209,7 @@ interface Props {
   emptyTitle?: string
   emptyHint?: string
   renderServices?: HttpRenderServices | null
+  headerViewOptions?: HttpHeaderViewOptions
 }
 const props = withDefaults(defineProps<Props>(), {
   message: null,
@@ -226,7 +229,8 @@ const props = withDefaults(defineProps<Props>(), {
   fontSettings: null,
   emptyTitle: undefined,
   emptyHint: undefined,
-  renderServices: null
+  renderServices: null,
+  headerViewOptions: undefined
 })
 
 const emit = defineEmits<{
@@ -297,13 +301,14 @@ const resolvedView = computed<HttpViewMode>(() => {
 })
 
 const effectiveFontSettings = computed<HttpFontSettings | null>(() => {
-  if (!props.fontSettings) return null
-  return { family: props.fontSettings.family, size: state.fontSize, lineHeight: props.fontSettings.lineHeight }
+  if (!props.fontSettings && !state.fontFamily && !state.lineHeight) return null
+  return { family: state.fontFamily ?? props.fontSettings?.family, size: state.fontSize, lineHeight: state.lineHeight ?? props.fontSettings?.lineHeight }
 })
 
 const viewLineHeight = computed(() => {
-  if (!props.fontSettings) return HTTP_LINE_HEIGHT
-  return Math.max(1, Math.round(state.fontSize * (props.fontSettings.lineHeight ?? 1.4)))
+  const ratio = state.lineHeight ?? props.fontSettings?.lineHeight
+  if (!props.fontSettings && !state.lineHeight) return HTTP_LINE_HEIGHT
+  return Math.max(1, Math.round(state.fontSize * (ratio ?? 1.4)))
 })
 
 const viewStyle = computed(() => {
@@ -311,7 +316,8 @@ const viewStyle = computed(() => {
     '--g-http-font-size': `${state.fontSize}px`,
     '--g-http-line-height': `${viewLineHeight.value}px`
   }
-  if (props.fontSettings?.family) style.fontFamily = props.fontSettings.family
+  const family = state.fontFamily || props.fontSettings?.family
+  if (family) style.fontFamily = family
   return style
 })
 
@@ -416,66 +422,46 @@ function onContentContextMenu(event: MouseEvent): void {
   emit('context-menu', { x: event.clientX, y: event.clientY, kind: props.kind })
 }
 
-const CODEC_KINDS: CodecKind[] = ['base64', 'url', 'htmlEntity', 'unicode', 'hex']
-const CODEC_LABEL_KEYS: Record<CodecKind, string> = {
-  base64: 'ui.httpViewer.codec.base64',
-  url: 'ui.httpViewer.codec.url',
-  htmlEntity: 'ui.httpViewer.codec.htmlEntity',
-  unicode: 'ui.httpViewer.codec.unicode',
-  hex: 'ui.httpViewer.codec.hex'
+const panelRootRef = ref<HTMLElement>()
+const { codecModal, pathModal, radialItems } = useHttpPanelExtras({
+  t,
+  isPretty: () => resolvedView.value === 'pretty',
+  sniffType: () => sniff.value.type,
+  selectedNode,
+  selectionText,
+  contentText: () => contentText.value
+})
+
+function resolveSelectionRange(): TextRange | null {
+  const text = contentText.value
+  const root = panelRootRef.value
+  if (resolvedView.value === 'raw' && root) {
+    const ta = root.querySelector<HTMLTextAreaElement>('[data-testid="g-http-editor"]')
+    if (ta && ta.selectionStart !== ta.selectionEnd) {
+      const start = Math.max(0, Math.min(text.length, ta.selectionStart))
+      const end = Math.max(start, Math.min(text.length, ta.selectionEnd))
+      return { start, end }
+    }
+  }
+  const sel = typeof window !== 'undefined' ? window.getSelection() : null
+  const selected = sel?.toString() ?? ''
+  if (selected) {
+    const idx = text.indexOf(selected)
+    if (idx !== -1) return { start: idx, end: idx + selected.length }
+  }
+  return null
 }
 
-const codecModal = reactive({ visible: false, label: '', result: '', error: '' })
-const pathModal = reactive<{ visible: boolean; lang: 'json' | 'xml'; body: string; expression: string }>({
-  visible: false, lang: 'json', body: '', expression: ''
+const replacer = useHttpMessageReplace({
+  contentText: () => contentText.value,
+  resolveSelection: resolveSelectionRange,
+  activeStart: () => resolvedView.value === 'raw' && activeMatch.value ? activeMatch.value.start : null,
+  applyContent: nextContent => onContentEdit(nextContent),
+  onSearched: (query, opts) => { onSearch(query, opts); reSearch() }
 })
 
-const canPathFilter = computed(() => {
-  if (resolvedView.value !== 'pretty' || !selectedNode.value) return false
-  return sniff.value.type === 'json' || sniff.value.type === 'xml'
-})
-
-const radialItems = computed<RadialMenuItem[]>(() => {
-  const items: RadialMenuItem[] = []
-  const hasSelection = selectionText.value !== ''
-  const directions: CodecDirection[] = ['encode', 'decode']
-  for (const dir of directions) {
-    items.push({
-      id: `codec-${dir}`,
-      label: `${t('ui.httpViewer.codec.menu')} · ${dir === 'encode' ? t('ui.httpViewer.codec.encode') : t('ui.httpViewer.codec.decode')}`,
-      disabled: !hasSelection,
-      children: CODEC_KINDS.map(kind => ({
-        id: `codec-${dir}-${kind}`,
-        label: t(CODEC_LABEL_KEYS[kind]),
-        command: () => runCodec(kind, dir)
-      }))
-    })
-  }
-  if (canPathFilter.value && selectedNode.value) {
-    const lang = sniff.value.type === 'json' ? 'json' : 'xml'
-    items.push({
-      id: 'path-filter',
-      label: lang === 'json' ? t('ui.httpViewer.pathFilter.jsonPath') : t('ui.httpViewer.pathFilter.xpath'),
-      command: () => openPathFilter(lang, selectedNode.value!)
-    })
-  }
-  return items
-})
-
-function runCodec(kind: CodecKind, direction: CodecDirection): void {
-  const input = selectionText.value
-  const r = applyCodec(kind, direction, input)
-  codecModal.label = `${t(CODEC_LABEL_KEYS[kind])} ${direction === 'encode' ? t('ui.httpViewer.codec.encode') : t('ui.httpViewer.codec.decode')}`
-  codecModal.result = r.result
-  codecModal.error = r.ok ? '' : (r.error ?? t('ui.httpViewer.codec.failed'))
-  codecModal.visible = true
-}
-
-function openPathFilter(lang: 'json' | 'xml', node: FoldNode): void {
-  pathModal.lang = lang
-  pathModal.body = splitHeadBody(contentText.value).body
-  pathModal.expression = pathOfNode(node, lang)
-  pathModal.visible = true
+function onReplace(req: HttpReplaceRequest): void {
+  replacer.runReplace(req)
 }
 
 function onContentEdit(content: string): void {
@@ -494,7 +480,7 @@ function openSearch(): void {
   searchBarRef.value?.openAndFocus()
 }
 
-defineExpose({ scrollToLine, openSearch, state, resolvedView })
+defineExpose({ scrollToLine, openSearch, state, resolvedView, lastReplaceCount: replacer.lastReplaceCount })
 </script>
 
 <style scoped src="./GHttpMessageViewer.styles.css"></style>

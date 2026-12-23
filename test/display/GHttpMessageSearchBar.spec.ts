@@ -166,6 +166,39 @@ describe('GHttpMessageSearchBar 搜索交互', () => {
     const events = w.emitted('search')
     expect(events![events!.length - 1][0]).toBe('')
   })
+
+  it('替换行五个功能按钮全部为图标且无文字，带 hover 提示并在点击时发出对应动作', async () => {
+    const w = mount(GHttpMessageSearchBar, { global })
+    await w.get('[data-testid="search-input"]').setValue('foo')
+    const ids = ['replace-prev', 'replace-next', 'replace-current', 'replace-all-btn', 'replace-scope']
+    for (const id of ids) {
+      const btn = w.get(`[data-testid="${id}"]`)
+      expect(btn.text()).toBe('')
+      expect(btn.find('svg').exists()).toBe(true)
+      expect(btn.attributes('title')).toBeTruthy()
+      expect(btn.attributes('aria-label')).toBeTruthy()
+    }
+    expect(w.get('[data-testid="replace-prev"]').attributes('title')).toBe('替换上一个')
+    expect(w.get('[data-testid="replace-next"]').attributes('title')).toBe('替换下一个')
+    expect(w.get('[data-testid="replace-current"]').attributes('title')).toBe('替换当前')
+    expect(w.get('[data-testid="replace-all-btn"]').attributes('title')).toBe('全部替换')
+
+    const scopeBtn = w.get('[data-testid="replace-scope"]')
+    expect(scopeBtn.attributes('aria-pressed')).toBe('false')
+    expect(scopeBtn.attributes('title')).toContain('全文')
+    const allSvg = scopeBtn.find('svg').html()
+    await scopeBtn.trigger('click')
+    expect(scopeBtn.attributes('aria-pressed')).toBe('true')
+    expect(scopeBtn.attributes('title')).toContain('选区')
+    expect(scopeBtn.find('svg').html()).not.toBe(allSvg)
+
+    await w.get('[data-testid="replace-prev"]').trigger('click')
+    await w.get('[data-testid="replace-next"]').trigger('click')
+    await w.get('[data-testid="replace-current"]').trigger('click')
+    await w.get('[data-testid="replace-all-btn"]').trigger('click')
+    const replaces = w.emitted('replace')!
+    expect(replaces.map(e => (e[0] as { action: string }).action)).toEqual(['prev', 'next', 'current', 'all'])
+  })
 })
 
 describe('httpShortcut', () => {

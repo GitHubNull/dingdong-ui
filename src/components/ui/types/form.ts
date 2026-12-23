@@ -170,6 +170,32 @@ export interface CodeEditorShortcuts {
   deleteLine?: string
   zoomIn?: string
   zoomOut?: string
+  /** 选中字符串转大写快捷键，默认 Mod+Shift+U */
+  toUpperCase?: string
+  /** 选中字符串转小写快捷键，默认 Mod+Shift+L */
+  toLowerCase?: string
+}
+
+export type CodeEditorSplitLayout = 'off' | 'horizontal' | 'vertical'
+export type CodeEditorSplitScrollMode = 'linked' | 'independent' | 'locked'
+
+export interface CodeEditorHexFormat {
+  /** 字节前缀，默认 ''（可传 '0x'） */
+  prefix?: string
+  /** 多字节分隔符，默认 ' '（可传 ', '、',' 或 ''） */
+  separator?: string
+  /** hex 字母大写，默认 false */
+  uppercase?: boolean
+}
+
+export type CodeEditorFileEncoding = 'utf-8' | 'utf-8-bom' | 'utf-16le' | 'utf-16be' | 'latin1'
+export type CodeEditorOpenEncoding = 'utf-8' | 'utf-16le' | 'gbk' | 'latin1' | 'utf-8-bom'
+
+export interface CodeEditorTab {
+  id: string
+  label: string
+  content: string
+  language?: string
 }
 
 export interface CodeEditorMenuContext {
@@ -240,4 +266,34 @@ export interface CodeEditorProps {
   bookmarkColor?: string
   showMinimap?: boolean
   exportFileName?: string
+  /** 代码折叠（支持 json、js/ts、go/golang、xml 及其别名），默认开启 */
+  foldable?: boolean
+  /** 右键 Hex 编码默认格式（0x 前缀、分隔符、大小写） */
+  hexFormat?: CodeEditorHexFormat
+  /** 同一份代码分屏：horizontal 左右、vertical 上下、off 关闭，默认 off */
+  splitLayout?: CodeEditorSplitLayout
+  /** 分屏滚动联动：linked 双向联动、independent 独立、locked 参考屏锁定，默认 independent */
+  splitScrollMode?: CodeEditorSplitScrollMode
+  /** 分屏第一块占比（0~1 小数，默认 0.5 五五开；限制在 0.15~0.85，支持 v-model:splitRatio 与拖动分隔条调整） */
+  splitRatio?: number
+  /** 参考屏锁定时图标，默认 dd-lock */
+  splitLockIcon?: string
+  /** 参考屏未锁定（可点击锁定）图标，默认 dd-unlock */
+  splitUnlockIcon?: string
+  /** 参考屏锁定按钮提示文案 */
+  splitLockTooltip?: string
+  /** 未锁定按钮提示文案 */
+  splitUnlockTooltip?: string
+  /** 多标签编辑开关（传入 tabs 时也自动开启），默认关闭 */
+  multiTab?: boolean
+  /** 多标签数据（v-model:tabs）；未传时组件内部自管理 */
+  tabs?: CodeEditorTab[]
+  /** 当前标签 id（v-model:activeTabId） */
+  activeTabId?: string
+  /** 标签数量上限（硬上限 5），默认 5 */
+  maxTabs?: number
+  /** 另存为编码，默认 utf-8 */
+  saveEncoding?: CodeEditorFileEncoding
+  /** 打开文件解码编码（自动识别 BOM 覆盖），默认 utf-8 */
+  openEncoding?: CodeEditorOpenEncoding
 }

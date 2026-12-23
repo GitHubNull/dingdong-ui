@@ -110,31 +110,51 @@ describe('GHttpMessageViewer 扩展能力', () => {
     expect(w.emitted('open-font-settings')).toHaveLength(1)
   })
 
-  it('工具栏仅在提供 fontSettings 时展示字体设置菜单项', () => {
+  it('无论是否提供 fontSettings，工具栏都只展示一个字体设置菜单入口', async () => {
     const state = createHttpViewerState()
     const without = mount(GHttpMessageToolbar, { global, props: { state, fontSettings: null } })
-    expect(without.find('[data-testid="view-options-btn"]').exists()).toBe(true)
-    expect(without.props('fontSettings')).toBeNull()
+    await without.get('[data-testid="view-options-btn"]').trigger('click')
+    expect(without.findAll('[data-testid="open-font-settings"]')).toHaveLength(1)
+    expect(without.findAll('[data-font-size]')).toHaveLength(0)
+    without.unmount()
+
     const withFont = mount(GHttpMessageToolbar, {
       global,
       props: { state, fontSettings: { family: 'Fira Code', size: 15, lineHeight: 1.5 } }
     })
-    expect(withFont.props('fontSettings')).not.toBeNull()
+    await withFont.get('[data-testid="view-options-btn"]').trigger('click')
+    expect(withFont.findAll('[data-testid="open-font-settings"]')).toHaveLength(1)
+    expect(withFont.findAll('[data-font-size]')).toHaveLength(0)
+    withFont.unmount()
   })
 
-  it('提供外部字体设置时隐藏内置字号档位（避免与字体设置弹窗重复）', async () => {
+  it('字体设置入口：外部 fontSettings 走事件，未提供时打开内置弹窗且两者均不铺字号档位', async () => {
     const w = mountViewer({ fontSettings: { family: 'Fira Code', size: 15, lineHeight: 1.5 } })
     await nextTick()
     await w.get('[data-testid="view-options-btn"]').trigger('click')
     expect(w.find('[data-font-size]').exists()).toBe(false)
-    expect(w.find('[data-testid="open-font-settings"]').exists()).toBe(true)
+    expect(w.findAll('[data-testid="open-font-settings"]')).toHaveLength(1)
     expect(w.find('[data-testid="toggle-wordwrap"]').exists()).toBe(true)
+    await w.get('[data-testid="open-font-settings"]').trigger('click')
+    await nextTick()
+    expect(w.emitted('open-font-settings')).toHaveLength(1)
+    expect(document.body.querySelector('[data-testid="font-settings-body"]')).toBeNull()
+    w.unmount()
 
     const plain = mountViewer()
     await nextTick()
     await plain.get('[data-testid="view-options-btn"]').trigger('click')
-    expect(plain.findAll('[data-font-size]').length).toBeGreaterThan(0)
-    expect(plain.find('[data-testid="open-font-settings"]').exists()).toBe(false)
+    expect(plain.findAll('[data-font-size]')).toHaveLength(0)
+    expect(plain.findAll('[data-testid="open-font-settings"]')).toHaveLength(1)
+    await plain.get('[data-testid="open-font-settings"]').trigger('click')
+    await nextTick()
+    expect(document.body.querySelector('[data-testid="font-settings-body"]')).toBeTruthy()
+    expect(plain.find('[data-testid="toggle-wordwrap"]').exists()).toBe(false)
+    document.body.querySelector<HTMLButtonElement>('[data-testid="font-settings-cancel"]')!.click()
+    await nextTick()
+    await nextTick()
+    plain.unmount()
+    document.body.innerHTML = ''
   })
 
   it('meta.badges 渲染到标签头与分栏面板头', async () => {

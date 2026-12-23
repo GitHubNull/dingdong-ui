@@ -2,6 +2,29 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.12.0] - 2026-12-23
+
+### Added
+
+- `GCodeEditor` 二阶段增强（无新增第三方依赖）：
+  - 代码折叠：`foldable` 支持 JSON、JS/TS、Go/Golang、XML 及其别名，折叠只改视图不改原始文本，搜索命中折叠区自动展开定位；提供 `collapseAllFolds` / `expandAllFolds` 实例方法。
+  - 同文档分屏对照：`splitLayout`（horizontal 左右 / vertical 上下 / off）、`splitScrollMode`（linked 双向联动 / independent 独立 / locked 参考屏锁定）、`splitRatio` 占比（默认 0.5，`v-model:splitRatio`），6px 分隔条鼠标拖动实时调整（钳制 0.15~0.85、悬停/拖动高亮、`col-resize`/`row-resize` 光标、拖拽期间锁定全局文本选中）、双击复位 50:50、方向键微调（5%，Shift 10%）；`splitLockIcon` / `splitUnlockIcon` / `splitLockTooltip` / `splitUnlockTooltip` 可配；两窗格共享同一文档，上下分屏容器总高沿用 480px 规则；emit `update:splitLayout` / `update:splitScrollMode` / `update:splitRatio`。
+  - Hex 与大小写转换：右键「编码转换 → Hex 编码 / Unhex 解码」（按 `hexFormat` 前缀/分隔符/大小写 + 5 个固定预设），「大小写转换」转大写/转小写/首字母大写/反转大小写（作用于选区）；快捷键 `CodeEditorShortcuts` 新增 `toUpperCase` / `toLowerCase`（默认 `Mod+Shift+U` / `Mod+Shift+L`）。
+  - 多标签编辑：`multiTab` 开关（传入 `tabs` 自动开启），`v-model:tabs` / `v-model:activeTabId`，双击标签重命名，标签数硬上限 5（超限 emit `error`），`addTab` 实例方法；`Ctrl+F` 查找勾选「所有标签」跨标签过滤，支持一次性全部替换；emit `update:tabs` / `update:activeTabId`。
+  - 文件打开与另存：`openEncoding`（UTF-8/UTF-16LE/UTF-8 BOM/GBK/Latin-1 读取，BOM 优先于所选编码）与 `saveEncoding`（UTF-8/UTF-8 BOM/UTF-16LE/UTF-16BE/Latin-1，不支持 GBK 写出），工具栏导入/另存与编码下拉；emit `open-file`（名称/内容/编码）与 `save-as`（含编码与字节数组 `bytes`）。
+  - 新增类型导出：`CodeEditorSplitLayout`、`CodeEditorSplitScrollMode`、`CodeEditorHexFormat`、`CodeEditorFileEncoding`、`CodeEditorOpenEncoding`、`CodeEditorTab`。
+- `GTooltip` 富内容增强：新增 `icon`（dd-* / fas: / ri- 图标名或 Vue 组件）、`title`、`body`（与插槽同名）、`textColor`、`backgroundColor`、`foregroundColor`（图标与标题强调色）、`fontSize`，`duration`（毫秒自动消失或 `'persistent'` 持续显示）、`hideDelay`（移出后延迟关闭）、`transitionDuration`（淡入淡出时长）；原 `content` 与插槽用法完全兼容。
+- `GHttpMessageViewer` 报文替换与显示增强：
+  - 底部替换行：全文/选区范围替换，正则 `$1` 展开与关键词字面量两种模式，替换上一个/下一个/当前/全部，替换后直接回写报文并 emit `update:request` / `update:response`；搜索与替换共用 `opt-whole-word` 全词开关；emit `replace`。
+  - Pretty 非编辑视图：Header/Body 整体折叠（默认均伸展）、低价值头隐藏计数（`headerViewOptions.extraNoiseHeaders` 追加去重、`defaultNoiseHeaders` 覆盖）、Header 时间本地化显示（默认关闭、格式可配、仅改显示不改数据，raw/hex 与报文数据原样）。
+  - 新增 `GHttpFontSettingsDialog` 字体设置弹窗：工具栏「显示设置」统一下挂字体族/字号档位（存在外部 `font-settings` 插槽时隐藏重复档位），`open-font-settings` 事件透出供宿主接入。
+
+### Changed
+
+- `GCodeEditor` 左右分屏容器补 `min-height`，修复分屏下窗格高度塌缩；其余 0.11.0 既有 props/emits/expose 全部兼容。
+- `GHttpMessageViewer` 搜索栏输入框与替换输入框统一 24px 等高、图标缩小，替换输入框左侧与搜索输入框左对齐；`.g-http-search-bar__replace-input` 行内 `margin-left` 保证极窄栏折行仍对齐。
+- showcase 新增「GCodeEditorEnhance（折叠/分屏/Hex/多标签/编码）」「GTooltipRich」「ReplaceHeader」演示；注册表 `code-editor` / `http-message-viewer` / `tooltip` 说明同步；文档 `doc/参考/表单.md`、`doc/参考/反馈.md`、`doc/参考/展示.md` 同步。
+
 ## [0.11.0] - 2026-12-23
 
 ### Added

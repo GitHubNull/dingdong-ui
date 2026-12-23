@@ -236,15 +236,17 @@
 
 .g-http-search-bar__icon {
   @apply text-gray-400 flex-shrink-0;
-  margin-left: 0.5rem;
+  margin-left: 0.375rem;
 }
 
 .g-http-search-bar__inputwrap .g-http-search-bar__input {
-  @apply w-full px-2 py-1 text-sm outline-none bg-transparent border-0;
+  @apply w-full px-2 text-xs outline-none bg-transparent border-0;
+  height: 22px;
+  line-height: 22px;
 }
 
 .g-http-search-bar__clear {
-  @apply inline-flex items-center justify-center w-5 h-5 mr-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 flex-shrink-0;
+  @apply inline-flex items-center justify-center w-4 h-4 mr-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 flex-shrink-0;
 }
 
 .g-http-search-bar__count {
@@ -379,9 +381,9 @@
 
 /* ---- 搜索栏按钮带边框（对齐参照） ---- */
 .g-http-search-bar__body .g-http-toolbar__btn {
-  @apply border border-gray-300 bg-white rounded-md;
-  width: 26px;
-  height: 26px;
+  @apply border border-gray-300 bg-white rounded;
+  width: 22px;
+  height: 22px;
 }
 
 .g-http-tab-header__meta-badge {
@@ -392,4 +394,33 @@
 
 .g-http-message-panel__banner {
   @apply shrink-0;
+}
+
+.g-http-search-bar__expanded {
+  display: flex;
+  flex-direction: column;
+}
+
+.g-http-search-bar__replace {
+  @apply flex flex-wrap items-center gap-1.5 px-2 py-1 border-t border-gray-100;
+}
+
+.g-http-search-bar__replace .g-http-search-bar__replace-input {
+  @apply flex-1 min-w-[120px] px-2 text-xs border border-gray-300 rounded bg-white outline-none;
+  margin-left: 1.75rem;
+  height: 24px;
+  line-height: 1;
+}
+
+.g-http-search-bar__replace-btn {
+  @apply inline-flex items-center justify-center text-gray-600 rounded border border-gray-200 bg-white hover:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed;
+  width: 26px;
+  height: 24px;
+  padding: 0;
+}
+
+.g-http-search-bar__replace-btn--active {
+  background-color: rgb(var(--c-blue-50, 239 246 255));
+  color: rgb(var(--c-blue-700, 29 78 216));
+  border-color: rgb(var(--c-blue-200, 191 219 254));
 }

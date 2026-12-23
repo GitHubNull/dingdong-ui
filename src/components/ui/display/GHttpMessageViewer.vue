@@ -214,6 +214,7 @@ import type {
   HttpContextMenuMode,
   HttpExtraView,
   HttpFontSettings,
+  HttpHeaderViewOptions,
   HttpMessageKind,
   HttpMessageMeta,
   HttpMessagePayload,
@@ -282,6 +283,8 @@ interface Props {
   hideToolbar?: boolean
   /** 标签页布局下两侧面板 v-show 保活（保留显示选项与滚动位置） */
   keepAlive?: boolean
+  /** Header 展示层配置（低价值头追加/覆盖、时间本地化格式等，仅作用于 pretty 视图显示） */
+  headerViewOptions?: HttpHeaderViewOptions
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -318,7 +321,8 @@ const props = withDefaults(defineProps<Props>(), {
   emptyResponse: undefined,
   renderServices: null,
   hideToolbar: false,
-  keepAlive: false
+  keepAlive: false,
+  headerViewOptions: undefined
 })
 
 const emit = defineEmits<{
@@ -403,7 +407,8 @@ function panelProps(kind: HttpMessageKind) {
     fontSettings: props.fontSettings,
     emptyTitle: empty?.title,
     emptyHint: empty?.hint,
-    renderServices: props.renderServices
+    renderServices: props.renderServices,
+    headerViewOptions: props.headerViewOptions
   }
 }
 
@@ -439,8 +444,6 @@ function onExport(kind: HttpMessageKind, format: ExportFormat): void {
     downloadTextFile(kind, content)
   }
 }
-
-
 
 interface PanelHandle {
   kind?: HttpMessageKind
@@ -482,8 +485,7 @@ function onSearchState(state: { query: string; options: SearchOptions; matchCoun
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (props.shortcut === '') return
-  if (!matchShortcut(event, props.shortcut)) return
+  if (props.shortcut === '' || !matchShortcut(event, props.shortcut)) return
   event.preventDefault()
   panelRefs.get(shortcutTarget())?.openSearch?.()
 }
@@ -491,7 +493,6 @@ function onKeydown(event: KeyboardEvent): void {
 function getPanelState(kind: HttpMessageKind): HttpViewerState | undefined {
   return panelRefs.get(kind)?.state
 }
-
 defineExpose({ getPanelState })
 </script>
 

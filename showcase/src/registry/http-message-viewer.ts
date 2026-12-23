@@ -36,6 +36,13 @@ const entry: ShowcaseEntry = {
       code: () => import('../demos/http-message-viewer/SearchDemo.vue?raw')
     },
     {
+      title: '报文替换与 Header/Body 视图控制',
+      description:
+        '搜索栏新增替换行：正则替换（$1 捕获组）与关键词替换、大小写/全词开关复用齿轮设置，支持全文或选区范围，以及替换上一个/下一个/当前/全部；替换后直接更新报文并 emit `update:request` / `update:response`。Pretty 非编辑视图工具条支持 Header/Body 整体伸展收缩（默认伸展）、低价值头隐藏与计数（`headerViewOptions.extraNoiseHeaders` 追加去重、`defaultNoiseHeaders` 覆盖）以及 Header 时间本地化与 `dateFormat` 格式配置（只改显示，默认关闭）。',
+      component: () => import('../demos/http-message-viewer/ReplaceHeaderDemo.vue'),
+      code: () => import('../demos/http-message-viewer/ReplaceHeaderDemo.vue?raw')
+    },
+    {
       title: 'Ctrl+滚轮缩放字号',
       description:
         '`wheelZoom` 默认开启：按住 Ctrl 在报文区滚轮即可在 12/13/14/16/18px 档位间缩放，与工具条字号菜单同步；双面板各自独立缩放。设为 `false` 可关闭，保留浏览器默认行为。',

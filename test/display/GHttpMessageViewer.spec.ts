@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { mount } from '@vue/test-utils'
+import { DOMWrapper, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/i18n'
 import GHttpMessageViewer from '@/components/ui/display/GHttpMessageViewer.vue'
@@ -14,6 +14,11 @@ const global = { plugins: [i18n] }
 
 const REQ = 'GET /api/users HTTP/1.1\r\nHost: example.com\r\n\r\n'
 const RESP = 'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{"a":1}'
+
+function setInputValue(el: HTMLInputElement, value: string): void {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, value)
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+}
 
 function mountViewer(props: Record<string, unknown> = {}) {
   return mount(GHttpMessageViewer, {
@@ -200,15 +205,33 @@ describe('GHttpMessageViewer 工具条事件', () => {
     expect(w.find('.g-http-view__gutter').exists()).toBe(false)
   })
 
-  it('视图选项切换字号', async () => {
-    const w = mountViewer()
+  it('视图选项只留一个字体设置入口，内置字体弹窗调整字号/行高/字体生效', async () => {
+    const w = mountViewer({ panels: 'request' })
     await w.vm.$nextTick()
     await w.get('[data-testid="view-options-btn"]').trigger('click')
-    await w.get('[data-font-size="16"]').trigger('click')
-    expect(w.get('[data-font-size="16"]').classes()).toContain('g-http-toolbar__menu-item--active')
+    expect(w.findAll('[data-font-size]')).toHaveLength(0)
+    expect(w.findAll('[data-testid="open-font-settings"]')).toHaveLength(1)
+    await w.get('[data-testid="open-font-settings"]').trigger('click')
+    await w.vm.$nextTick()
+    const sizeInput = document.body.querySelector<HTMLInputElement>('[data-testid="font-size-input"]')!
+    expect(sizeInput).toBeTruthy()
+    await new DOMWrapper(sizeInput).setValue('16')
+    await new DOMWrapper(document.body.querySelector('[data-testid="font-family-select"]')!).setValue('Fira Code')
+    await new DOMWrapper(document.body.querySelector('[data-testid="font-line-height-input"]')!).setValue('1.6')
+    await w.vm.$nextTick()
+    document.body.querySelector<HTMLButtonElement>('[data-testid="font-settings-save"]')!.click()
+    await w.vm.$nextTick()
+    await w.vm.$nextTick()
+    const style = w.get('.g-http-view').attributes('style')
+    expect(style).toContain('--g-http-font-size: 16px')
+    expect(style).toContain('--g-http-line-height: 26px')
+    expect(style).toContain('Fira Code')
+    expect(document.body.querySelector('[data-testid="font-settings-body"]')).toBeNull()
+    w.unmount()
+    document.body.innerHTML = ''
   })
 
-  it('滚轮缩放与工具条档位同步，双面板互不影响', async () => {
+  it('滚轮缩放与字体设置弹窗同步，双面板互不影响', async () => {
     const w = mountViewer({ layout: 'horizontal' })
     await w.vm.$nextTick()
     const contents = w.findAll('.g-http-message-panel__content')
@@ -221,10 +244,19 @@ describe('GHttpMessageViewer 工具条事件', () => {
     expect(fontSizeOf('response')).toContain('--g-http-font-size: 13px')
 
     await w.get('[data-testid="view-options-btn"]').trigger('click')
-    expect(w.get('[data-font-size="14"]').classes()).toContain('g-http-toolbar__menu-item--active')
-    await w.get('[data-font-size="18"]').trigger('click')
+    await w.get('[data-testid="open-font-settings"]').trigger('click')
+    await w.vm.$nextTick()
+    const sizeInput = document.body.querySelector<HTMLInputElement>('[data-testid="font-size-input"]')!
+    expect(sizeInput.value).toBe('14')
+    setInputValue(sizeInput, '18')
+    await w.vm.$nextTick()
+    document.body.querySelector<HTMLButtonElement>('[data-testid="font-settings-save"]')!.click()
+    await w.vm.$nextTick()
+    await w.vm.$nextTick()
     expect(fontSizeOf('request')).toContain('--g-http-font-size: 18px')
     expect(fontSizeOf('response')).toContain('--g-http-font-size: 13px')
+    w.unmount()
+    document.body.innerHTML = ''
   })
 
   it('wheelZoom=false 透传到分栏面板', async () => {

@@ -43,7 +43,13 @@ export type {
   CodeEditorShortcuts,
   CodeEditorMenuItem,
   CodeEditorMenuContext,
-  CodeEditorMenuApi
+  CodeEditorMenuApi,
+  CodeEditorSplitLayout,
+  CodeEditorSplitScrollMode,
+  CodeEditorHexFormat,
+  CodeEditorFileEncoding,
+  CodeEditorOpenEncoding,
+  CodeEditorTab
 } from '../types'
 
 // 这个包专注于：

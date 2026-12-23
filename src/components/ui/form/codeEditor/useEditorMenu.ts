@@ -1,6 +1,7 @@
 import { computed, ref, type Ref } from 'vue'
-import type { CodeEditorMenuApi, CodeEditorMenuContext, CodeEditorMenuItem } from '../../types/form'
+import type { CodeEditorHexFormat, CodeEditorMenuApi, CodeEditorMenuContext, CodeEditorMenuItem } from '../../types/form'
 import { decodeBase64, decodeUrl, encodeBase64, encodeUrl } from './encode'
+import { decodeHexText, encodeHexText, swapCaseText, toTitleCaseText } from './textTransforms'
 import { HIGHLIGHT_COLORS } from './highlightRanges'
 import type { EditorSelectionInfo } from './useEditorDocument'
 
@@ -22,7 +23,8 @@ export interface EditorMenuContext {
   isReadonly: () => boolean
   customMenu: () => CodeEditorMenuItem[] | undefined
   extraMenu: () => CodeEditorMenuItem[] | undefined
-  shortcutLabels: () => { undo: string; redo: string; search: string; replace: string }
+  shortcutLabels: () => { undo: string; redo: string; search: string; replace: string; toUpperCase?: string; toLowerCase?: string }
+  hexFormat?: () => CodeEditorHexFormat
   highlightSelection: (color: string) => void
   removeHighlight: () => void
   hasHighlight: () => boolean
@@ -106,7 +108,33 @@ export function useEditorMenu(ctx: EditorMenuContext) {
           { id: 'base64-decode', label: ctx.t('ui.codeEditor.menu.base64Decode'), action: () => ctx.transformSelection(decodeBase64) },
           { divider: true },
           { id: 'url-encode', label: ctx.t('ui.codeEditor.menu.urlEncode'), action: () => ctx.transformSelection(encodeUrl) },
-          { id: 'url-decode', label: ctx.t('ui.codeEditor.menu.urlDecode'), action: () => ctx.transformSelection(decodeUrl) }
+          { id: 'url-decode', label: ctx.t('ui.codeEditor.menu.urlDecode'), action: () => ctx.transformSelection(decodeUrl) },
+          { divider: true },
+          {
+            id: 'hex-encode',
+            label: ctx.t('ui.codeEditor.menu.hexEncode'),
+            children: [
+              { id: 'hex-encode-configured', label: ctx.t('ui.codeEditor.menu.hexConfigured'), action: () => ctx.transformSelection(text => encodeHexText(text, ctx.hexFormat?.() ?? {})) },
+              { id: 'hex-encode-0x-space', label: '0xff 0x01', action: () => ctx.transformSelection(text => encodeHexText(text, { prefix: '0x', separator: ' ' })) },
+              { id: 'hex-encode-0x-comma', label: '0xff,0x01', action: () => ctx.transformSelection(text => encodeHexText(text, { prefix: '0x', separator: ',' })) },
+              { id: 'hex-encode-plain-space', label: 'ff 01', action: () => ctx.transformSelection(text => encodeHexText(text, { prefix: '', separator: ' ' })) },
+              { id: 'hex-encode-plain-comma', label: 'ff,01', action: () => ctx.transformSelection(text => encodeHexText(text, { prefix: '', separator: ',' })) },
+              { id: 'hex-encode-plain-compact', label: 'ff01', action: () => ctx.transformSelection(text => encodeHexText(text, { prefix: '', separator: '' })) }
+            ]
+          },
+          { id: 'hex-decode', label: ctx.t('ui.codeEditor.menu.hexDecode'), action: () => ctx.transformSelection(decodeHexText) }
+        ]
+      },
+      {
+        id: 'case',
+        label: ctx.t('ui.codeEditor.menu.caseMenu'),
+        icon: 'code',
+        disabled: !hasSelection || !editing,
+        children: [
+          { id: 'case-upper', label: ctx.t('ui.codeEditor.menu.toUpperCase'), shortcut: labels.toUpperCase, action: () => ctx.transformSelection(text => text.toUpperCase()) },
+          { id: 'case-lower', label: ctx.t('ui.codeEditor.menu.toLowerCase'), shortcut: labels.toLowerCase, action: () => ctx.transformSelection(text => text.toLowerCase()) },
+          { id: 'case-title', label: ctx.t('ui.codeEditor.menu.toTitleCase'), action: () => ctx.transformSelection(toTitleCaseText) },
+          { id: 'case-swap', label: ctx.t('ui.codeEditor.menu.swapCase'), action: () => ctx.transformSelection(swapCaseText) }
         ]
       },
       {

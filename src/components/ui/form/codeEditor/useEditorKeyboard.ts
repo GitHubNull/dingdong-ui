@@ -15,6 +15,9 @@ export interface EditorKeyboardContext {
   zoomIn: () => void
   zoomOut: () => void
   getTabSize: () => number
+  toUpperCase?: () => void
+  toLowerCase?: () => void
+  insertTab?: () => void
   isDisabled: () => boolean
   isReadonly: () => boolean
   shortcutSpecs: Ref<Required<CodeEditorShortcuts>>
@@ -77,8 +80,19 @@ export function useEditorKeyboard(ctx: EditorKeyboardContext) {
       ctx.deleteLine()
       return
     }
+    if (matchesShortcut(event, specs.toUpperCase)) {
+      event.preventDefault()
+      ctx.toUpperCase?.()
+      return
+    }
+    if (matchesShortcut(event, specs.toLowerCase)) {
+      event.preventDefault()
+      ctx.toLowerCase?.()
+      return
+    }
     if (event.key === 'Tab') {
       event.preventDefault()
+      if (ctx.insertTab) { ctx.insertTab(); return }
       const target = event.target as HTMLTextAreaElement
       const start = target.selectionStart
       const end = target.selectionEnd

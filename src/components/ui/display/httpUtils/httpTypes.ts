@@ -156,3 +156,17 @@ export interface HttpMessageMeta {
   /** 额外徽标文案（如「已解码」），显示在页签与面板头 */
   badges?: string[]
 }
+
+/** Header 展示层选项（仅作用于 pretty 视图显示，不修改原始报文数据） */
+export interface HttpHeaderViewOptions {
+  /** 覆盖内置低价值头清单（缺省用内置列表） */
+  defaultNoiseHeaders?: string[]
+  /** 追加低价值头（与生效默认合并并大小写不敏感去重） */
+  extraNoiseHeaders?: string[]
+  /** 初始是否隐藏低价值头（默认 false） */
+  hideNoiseHeaders?: boolean
+  /** 初始是否本地化时间头显示（默认 false） */
+  localizeDates?: boolean
+  /** 时间本地化格式（默认 YYYY-MM-DD HH:mm:ss.SSSS） */
+  dateFormat?: string
+}

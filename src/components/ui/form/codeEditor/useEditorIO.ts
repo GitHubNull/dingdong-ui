@@ -1,4 +1,6 @@
 import { nextTick, ref } from 'vue'
+import type { CodeEditorFileEncoding, CodeEditorOpenEncoding } from '../../types/form'
+import { decodeFileContent, encodeFileContent } from './fileEncoding'
 import { normalizeLanguage } from './highlight'
 
 export interface EditorIOContext {
@@ -12,6 +14,12 @@ export interface EditorIOContext {
   emitExport: (payload: { name: string; content: string }) => void
   reportError: (message: string) => void
   importErrorMessage: () => string
+  openEncoding?: () => CodeEditorOpenEncoding
+  saveEncoding?: () => CodeEditorFileEncoding
+  /** 多标签开启时由宿主接管打开文件（新建标签），返回 true 表示已处理 */
+  handleOpenedFile?: (name: string, content: string) => boolean
+  emitSaveAs?: (payload: { name: string; content: string; encoding: CodeEditorFileEncoding; bytes: Uint8Array }) => void
+  emitOpenFile?: (payload: { name: string; content: string; encoding: CodeEditorOpenEncoding }) => void
 }
 
 export function useEditorIO(ctx: EditorIOContext) {
@@ -27,9 +35,13 @@ export function useEditorIO(ctx: EditorIOContext) {
     const file = input.files?.[0]
     if (!file) return
     try {
-      const content = await file.text()
-      ctx.applyEdit(content, 0, 0, 'edit')
+      const encoding = ctx.openEncoding?.() ?? 'utf-8'
+      const content = await decodeFileContent(file, encoding)
+      if (!ctx.handleOpenedFile?.(file.name, content)) {
+        ctx.applyEdit(content, 0, 0, 'edit')
+      }
       ctx.emitImport({ name: file.name, content })
+      ctx.emitOpenFile?.({ name: file.name, content, encoding })
       void nextTick(() => ctx.focusTextarea())
     } catch {
       ctx.reportError(ctx.importErrorMessage())
@@ -38,15 +50,18 @@ export function useEditorIO(ctx: EditorIOContext) {
     }
   }
 
-  function exportCode(): void {
+  function exportCode(encodingOverride?: CodeEditorFileEncoding): void {
     const language = normalizeLanguage(ctx.language())
     const extension = language === 'text' ? 'txt' : language
     const base = ctx.exportFileName() || 'code'
     const name = base.includes('.') ? base : `${base}.${extension}`
     const content = ctx.value()
+    const encoding = encodingOverride || ctx.saveEncoding?.() || 'utf-8'
+    const bytes = encodeFileContent(content, encoding)
     ctx.emitExport({ name, content })
+    ctx.emitSaveAs?.({ name, content, encoding, bytes })
     try {
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
+      const blob = new Blob([bytes], { type: 'application/octet-stream' })
       const url = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       anchor.href = url
@@ -56,7 +71,7 @@ export function useEditorIO(ctx: EditorIOContext) {
       document.body.removeChild(anchor)
       setTimeout(() => URL.revokeObjectURL(url), 0)
     } catch {
-      // 无下载环境时仍通过 export 事件交付内容
+      // 无下载环境时仍通过 export / save-as 事件交付内容
     }
   }
 

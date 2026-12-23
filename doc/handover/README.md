@@ -10,6 +10,7 @@
 | 2026-12-02 | Showcase 官方演示对齐：12 组件 162 节 1:1 补齐 + 键盘导航/分页容器/冻结行/flex 滚动 | 已完成（门禁+浏览器验收通过，未提交未发布） | [HANDOVER.md](showcase-official-alignment/HANDOVER.md) / [实现结果](showcase-official-alignment/RESULT.md) |
 | 2026-12-12 | HTTP 报文查看器：`GHttpMessageViewer` 复合组件（高亮/折叠/搜索/编解码/路径筛选/布局切换/编辑撤销）+ Ctrl+滚轮缩放、搜索栏热区优化、行号槽紧凑化与单行复制 | 已完成（`0.7.0` / `0.7.1` 发布） | [HANDOVER.md](http-message-viewer/HANDOVER.md) |
 | 2026-12-23 | GDataTable 行列拖拽换序：列头拖拽光标/指示箭头、行手柄图标 Bars 化可定制、Excel 式选中整行/整列拖拽（含显式互斥模式与右键选列） | 已完成（随 `0.10.7` 发布） | [HANDOVER.md](table-drag-reorder/HANDOVER.md) |
+| 2026-12-23 | GTooltip 富内容/配色/时长、GCodeEditor 折叠/分屏/Hex/大小写/多标签/编码存取、GHttpMessageViewer 报文替换与 Header/Body 显示增强 | 已完成（随 `0.12.0` 发布） | [HANDOVER.md](tooltip-codeeditor-httpviewer-enhance/HANDOVER.md) / [实现结果](tooltip-codeeditor-httpviewer-enhance/RESULT-2026-12-23.md) |
 
 ## 命名约定
 

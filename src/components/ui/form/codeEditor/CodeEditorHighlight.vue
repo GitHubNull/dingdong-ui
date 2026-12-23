@@ -4,7 +4,7 @@
     :key="lineIndex"
     class="gce-hl__line"
     :class="{ 'gce-hl__line--wrap': softWrap }"
-  ><span v-for="(piece, pieceIndex) in allPieces[lineIndex]" :key="pieceIndex" :class="piece.className" :style="piece.backgroundColor ? { backgroundColor: piece.backgroundColor } : undefined">{{ piece.text }}</span><span v-if="showInvisible && lineIndex < lines.length - 1" class="gce-hl__eol">↵</span></div></div></pre>
+  ><span v-for="(piece, pieceIndex) in allPieces[lineIndex]" :key="pieceIndex" :class="piece.className" :style="piece.backgroundColor ? { backgroundColor: piece.backgroundColor } : undefined">{{ piece.text }}</span><span v-if="foldedSet.has(lineIndex)" class="gce-hl__fold-ellipsis"> ⋯ </span><span v-if="showInvisible && lineIndex < lines.length - 1" class="gce-hl__eol">↵</span></div></div></pre>
 </template>
 
 <script setup lang="ts">
@@ -27,7 +27,10 @@ const props = defineProps<{
   scrollTop: number
   scrollLeft: number
   editorWidth: number
+  foldedViewLines?: number[]
 }>()
+
+const foldedSet = computed(() => new Set(props.foldedViewLines ?? []))
 
 const lines = computed(() => props.code.split('\n'))
 const tokensByLine = computed(() => tokenize(props.code, props.language))
@@ -98,6 +101,11 @@ const contentStyle = computed(() => ({
   overflow: visible;
   color: var(--gce-muted);
   opacity: 0.75;
+}
+
+.gce-hl__fold-ellipsis {
+  color: var(--gce-accent);
+  font-weight: 600;
 }
 
 .gce-hl__mark {

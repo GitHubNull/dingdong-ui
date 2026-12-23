@@ -217,6 +217,24 @@
   @apply text-xs text-gray-500 hover:text-primary-600 px-1.5 py-0.5 rounded hover:bg-gray-100 transition-colors;
 }
 
+.g-http-view__section-bar {
+  @apply flex-wrap items-center gap-1;
+}
+
+.g-http-view__fold-btn--active {
+  background-color: rgb(var(--c-blue-50, 239 246 255));
+  color: rgb(var(--c-blue-700, 29 78 216));
+}
+
+.g-http-view__hidden-hint {
+  @apply text-[11px] text-gray-400 whitespace-nowrap;
+}
+
+.g-http-view__date-format {
+  @apply text-xs px-1.5 py-0.5 border border-gray-200 rounded bg-white text-gray-700 outline-none;
+  width: 172px;
+}
+
 .g-http-view__fold-toggle {
   @apply inline-block w-4 text-gray-400 cursor-pointer select-none text-center hover:text-gray-600;
   margin-left: -0.25rem;

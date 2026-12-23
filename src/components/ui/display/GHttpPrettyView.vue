@@ -27,13 +27,70 @@
     <div v-if="!prettyOk" class="g-http-view__banner" role="alert">
       {{ t('ui.httpViewer.pretty.parseFailed') }}
     </div>
-    <div v-if="prettyOk" class="g-http-view__fold-actions">
-      <button type="button" class="g-http-view__fold-btn" data-testid="expand-all" @click="expandAll">
-        {{ t('ui.httpViewer.pretty.expandAll') }}
+    <div class="g-http-view__fold-actions g-http-view__section-bar" data-testid="pretty-section-bar">
+      <button
+        type="button"
+        class="g-http-view__fold-btn"
+        :class="{ 'g-http-view__fold-btn--active': !headerExpanded }"
+        :aria-expanded="headerExpanded"
+        data-testid="toggle-header-section"
+        @click="headerExpanded = !headerExpanded"
+      >
+        {{ headerExpanded ? '▾' : '▸' }} {{ t('ui.httpViewer.headerSection.title') }}
       </button>
-      <button type="button" class="g-http-view__fold-btn" data-testid="collapse-all" @click="collapseAllNodes">
-        {{ t('ui.httpViewer.pretty.collapseAll') }}
+      <button
+        v-if="hasBody"
+        type="button"
+        class="g-http-view__fold-btn"
+        :class="{ 'g-http-view__fold-btn--active': !bodyExpanded }"
+        :aria-expanded="bodyExpanded"
+        data-testid="toggle-body-section"
+        @click="bodyExpanded = !bodyExpanded"
+      >
+        {{ bodyExpanded ? '▾' : '▸' }} Body
       </button>
+      <template v-if="headerExpanded">
+        <button
+          type="button"
+          class="g-http-view__fold-btn"
+          :class="{ 'g-http-view__fold-btn--active': hideNoiseHeaders }"
+          :aria-pressed="hideNoiseHeaders"
+          data-testid="toggle-noise-headers"
+          @click="hideNoiseHeaders = !hideNoiseHeaders"
+        >
+          {{ hideNoiseHeaders ? t('ui.httpViewer.headerSection.showNoise') : t('ui.httpViewer.headerSection.hideNoise') }}
+          ({{ hideNoiseHeaders ? prettySection.hiddenCount : prettySection.totalNoiseCount }})
+        </button>
+        <span v-if="hideNoiseHeaders" class="g-http-view__hidden-hint" data-testid="hidden-header-count">
+          {{ t('ui.httpViewer.headerSection.hiddenCount', { count: prettySection.hiddenCount }) }}
+        </span>
+        <button
+          type="button"
+          class="g-http-view__fold-btn"
+          :class="{ 'g-http-view__fold-btn--active': localizeDates }"
+          :aria-pressed="localizeDates"
+          data-testid="toggle-date-localize"
+          @click="localizeDates = !localizeDates"
+        >
+          {{ t('ui.httpViewer.headerSection.localizeDate') }}
+        </button>
+        <input
+          v-if="localizeDates"
+          v-model="dateFormat"
+          type="text"
+          class="g-http-view__date-format"
+          :aria-label="t('ui.httpViewer.headerSection.dateFormat')"
+          data-testid="date-format-input"
+        />
+      </template>
+      <template v-if="prettyOk">
+        <button type="button" class="g-http-view__fold-btn" data-testid="expand-all" @click="expandAll">
+          {{ t('ui.httpViewer.pretty.expandAll') }}
+        </button>
+        <button type="button" class="g-http-view__fold-btn" data-testid="collapse-all" @click="collapseAllNodes">
+          {{ t('ui.httpViewer.pretty.collapseAll') }}
+        </button>
+      </template>
     </div>
     <GVirtualScroller
       v-if="virtualized"
@@ -109,9 +166,10 @@ import {
   visibleLines
 } from './httpUtils/httpFoldTree'
 import { sniffContentType } from './httpUtils/httpSniff'
+import { DEFAULT_HTTP_DATE_FORMAT, buildPrettyDisplayLines, resolveNoiseHeaderSet } from './httpUtils/httpHeaderView'
 import { segmentsForLine, type LineMatchRange, type RenderSegment } from './httpUtils/httpSegments'
 import { HTTP_LINE_HEIGHT, HTTP_VIRTUAL_THRESHOLD, gutterWidthStyle, tokenClass } from './httpUtils/httpViewStyle'
-import type { FoldNode, HighlightLine, HttpMessageKind, SearchMatch } from './httpUtils/httpTypes'
+import type { FoldNode, HighlightLine, HttpHeaderViewOptions, HttpMessageKind, SearchMatch } from './httpUtils/httpTypes'
 
 interface Props {
   content: string
@@ -126,6 +184,7 @@ interface Props {
   /** 可编辑：复用 raw 高亮编辑层展示美化后的完整文本并回传编辑结果 */
   editable?: boolean
   maxUndoSteps?: number
+  headerViewOptions?: HttpHeaderViewOptions
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -138,7 +197,8 @@ const props = withDefaults(defineProps<Props>(), {
   lineHeight: HTTP_LINE_HEIGHT,
   virtualThreshold: HTTP_VIRTUAL_THRESHOLD,
   editable: false,
-  maxUndoSteps: 5
+  maxUndoSteps: 5,
+  headerViewOptions: undefined
 })
 
 const emit = defineEmits<{
@@ -154,6 +214,21 @@ const scrollerRef = ref<InstanceType<typeof GVirtualScroller>>()
 const editingRef = ref<InstanceType<typeof GHttpRawView>>()
 const collapsed = ref<Set<string>>(new Set())
 const selectedNodeId = ref<string | null>(null)
+const headerExpanded = ref(true)
+const bodyExpanded = ref(true)
+const hideNoiseHeaders = ref(props.headerViewOptions?.hideNoiseHeaders ?? false)
+const localizeDates = ref(props.headerViewOptions?.localizeDates ?? false)
+const dateFormat = ref(props.headerViewOptions?.dateFormat || DEFAULT_HTTP_DATE_FORMAT)
+
+watch(() => props.headerViewOptions?.hideNoiseHeaders, v => {
+  if (v !== undefined) hideNoiseHeaders.value = v
+})
+watch(() => props.headerViewOptions?.localizeDates, v => {
+  if (v !== undefined) localizeDates.value = v
+})
+watch(() => props.headerViewOptions?.dateFormat, v => {
+  if (v) dateFormat.value = v
+})
 
 const headBody = computed(() => splitHeadBody(props.content))
 const bodyType = computed(() => sniffContentType(props.content).type)
@@ -204,7 +279,22 @@ const foldNodes = computed<FoldNode[]>(() => {
   return pretty.value.nodes.map(n => ({ ...n, openLine: n.openLine + offset, closeLine: n.closeLine + offset }))
 })
 
-const displayLines = computed(() => visibleLines(allLines.value, foldNodes.value, collapsed.value))
+const hasBody = computed(() => headBody.value.body !== '')
+const noiseSet = computed(() => resolveNoiseHeaderSet(props.headerViewOptions))
+
+const prettySection = computed(() => buildPrettyDisplayLines({
+  allLines: allLines.value,
+  headerCount: headLines.value.length,
+  nodeVisibleLines: visibleLines(allLines.value, foldNodes.value, collapsed.value),
+  headerExpanded: headerExpanded.value,
+  bodyExpanded: bodyExpanded.value,
+  hideNoise: hideNoiseHeaders.value,
+  noiseSet: noiseSet.value,
+  localizeDates: localizeDates.value,
+  dateFormat: dateFormat.value
+}))
+
+const displayLines = computed(() => prettySection.value.lines)
 
 const gutterStyle = computed(() => gutterWidthStyle(displayLines.value.length))
 
@@ -242,6 +332,8 @@ function toggleNode(node: FoldNode): void {
 
 function expandAll(): void {
   collapsed.value = new Set()
+  headerExpanded.value = true
+  bodyExpanded.value = true
 }
 
 function collapseAllNodes(): void {

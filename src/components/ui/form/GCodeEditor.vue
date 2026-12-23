@@ -1,16 +1,5 @@
 <template>
-  <div
-    ref="rootRef"
-    class="g-code-editor"
-    :class="{
-      'g-code-editor--dark': theme === 'dark',
-      'g-code-editor--fill': fill,
-      'g-code-editor--disabled': disabled,
-      'g-code-editor--readonly': readonly
-    }"
-    :style="[densityStyle, rootVars]"
-    :data-density="density"
-  >
+  <div ref="rootRef" class="g-code-editor" :class="{ 'g-code-editor--dark': theme === 'dark', 'g-code-editor--fill': fill, 'g-code-editor--disabled': disabled, 'g-code-editor--readonly': readonly }" :style="[densityStyle, rootVars]" :data-density="density">
     <CodeEditorToolbar
       v-if="showToolbar"
       :can-undo="canUndo" :can-redo="canRedo" :show-undo-redo="showUndoRedo"
@@ -19,49 +8,67 @@
       :font-size="stateFontSize" :line-height="stateLineHeight" :font-family="stateFontFamily"
       :tab-size="stateTabSize" :min-font-size="minFontSize" :max-font-size="maxFontSize"
       :shortcut-labels="shortcutLabels"
+      :open-encoding="stateOpenEncoding" :save-encoding="stateSaveEncoding" :split-layout="stateSplitLayout"
       @undo="undo" @redo="redo" @copy-all="clipboard.copyAll" @paste="clipboard.pasteFromClipboard"
       @import="io.triggerImport" @export="io.exportCode" @toggle-search="toggleSearchPanel"
       @toggle-wrap="setSoftWrap(!stateSoftWrap)" @toggle-invisible="setShowInvisible(!stateShowInvisible)"
       @update:font-size="setFontSize($event)" @update:line-height="setLineHeight($event)"
       @update:font-family="setFontFamily($event)" @update:tab-size="setTabSize($event)"
-      @update:ruler-column="setRulerColumn($event)"
+      @update:ruler-column="setRulerColumn($event)" @toggle-split="onToolbarSplit"
+      @update:open-encoding="setOpenEncoding($event)" @update:save-encoding="setSaveEncoding($event)"
     />
 
+    <CodeEditorTabBar
+      v-if="tabsEnabled"
+      :tabs="tabCtl.tabs.value" :active-tab-id="tabCtl.activeTabId.value" :max-tabs="tabCtl.maxLimit.value"
+      :disabled="disabled || readonly"
+      @select="id => tabCtl.switchTab(id)" @add="() => tabCtl.addTab()" @close="id => tabCtl.closeTab(id)"
+      @rename="(id, label) => tabCtl.renameTab(id, label)"
+    />
+
+    <div v-if="stateSplitLayout !== 'off'" class="gce-splitbar">
+      <button type="button" class="gce-splitbar__btn" :class="{ 'gce-splitbar__btn--active': stateSplitScrollMode === 'linked' }" :aria-pressed="stateSplitScrollMode === 'linked'" data-testid="split-mode-linked" @click="setSplitScrollMode('linked')">{{ t('ui.codeEditor.splitScrollLinked') }}</button>
+      <button type="button" class="gce-splitbar__btn" :class="{ 'gce-splitbar__btn--active': stateSplitScrollMode === 'independent' }" :aria-pressed="stateSplitScrollMode === 'independent'" data-testid="split-mode-independent" @click="setSplitScrollMode('independent')">{{ t('ui.codeEditor.splitScrollIndependent') }}</button>
+      <button type="button" class="gce-splitbar__btn" :class="{ 'gce-splitbar__btn--active': stateSplitScrollMode === 'locked' }" :aria-pressed="stateSplitScrollMode === 'locked'" data-testid="split-mode-locked" @click="setSplitScrollMode('locked')">{{ t('ui.codeEditor.splitScrollLocked') }}</button>
+      <button type="button" class="gce-splitbar__btn gce-splitbar__close" data-testid="split-close-btn" @click="setSplitLayout('off')">×</button>
+    </div>
+
     <div class="g-code-editor__body" @wheel="handleWheel">
-      <CodeEditorGutter
-        v-if="showLineNumbers"
-        :line-count="lineCount" :line-heights="measuredHeights" :line-height="stateLineHeight"
-        :active-line="activeLine" :bookmarks="bookmarks.localBookmarks.value" :scroll-top="scrollTop"
-        :bookmark-icon="resolvedBookmarkIcon" :bookmark-color="resolvedBookmarkColor"
-        @copy-line="clipboard.copyLine" @bookmark-click="handleBookmarkClick"
-        @bookmark-hover="onBookmarkHover" @bookmark-leave="onBookmarkLeave"
-      />
-      <div ref="mainRef" class="g-code-editor__main">
-        <CodeEditorHighlight
-          :code="value" :language="language" :soft-wrap="stateSoftWrap" :show-invisible="stateShowInvisible"
-          :tab-size="stateTabSize" :matches="searchOpen ? searchMatches : []" :current-match-index="searchOpen ? searchCurrentIndex : -1"
-          :highlights="highlights.localHighlights.value"
-          :scroll-top="scrollTop" :scroll-left="scrollLeft" :editor-width="editorWidth"
-        />
-        <div v-if="stateRulerColumn > 0" class="g-code-editor__ruler" :style="rulerStyle" :data-ruler-column="stateRulerColumn"></div>
-        <textarea
-          ref="textareaRef"
-          class="g-code-editor__textarea"
-          :class="{ 'g-code-editor__textarea--wrap': stateSoftWrap }"
-          :value="value" :placeholder="placeholder" :disabled="disabled" :readonly="readonly"
-          :wrap="stateSoftWrap ? 'soft' : 'off'"
-          spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
-          @input="handleInput" @focus="handleFocus" @blur="handleBlur" @keydown="handleKeydown"
-          @scroll="handleScroll" @keyup="updateActiveLine" @click="updateActiveLine"
-          @select="updateActiveLine" @contextmenu.prevent="menu.openContextMenu"
-        ></textarea>
+      <div ref="viewsRef" class="gce-views" :class="{ 'gce-views--horizontal': stateSplitLayout === 'horizontal', 'gce-views--vertical': stateSplitLayout === 'vertical' }">
+        <div v-for="key in renderedPaneKeys" :key="key" class="gce-view-cell" :data-pane-key="key" :style="paneCellStyle(key)">
+          <div v-if="stateSplitLayout !== 'off'" class="gce-view-cell__bar">
+            <span>{{ paneTitle(key) }}</span>
+            <button
+              type="button" class="gce-view-cell__lock" :class="{ 'gce-view-cell__lock--active': isPaneLocked(key) }"
+              :title="paneLockTitle(key)" :aria-label="paneLockTitle(key)" :aria-pressed="isPaneLocked(key)"
+              :data-testid="`split-lock-${key}`" @click="toggleLockPane(key)"
+            >
+              <component :is="paneLockIcon(key)" size="13" />
+            </button>
+          </div>
+          <CodeEditorPane
+            :ref="el => setPaneRef(key, el)"
+            :view-text="folding.viewText.value" :language="effectiveLanguage" :soft-wrap="stateSoftWrap"
+            :show-invisible="stateShowInvisible" :tab-size="stateTabSize"
+            :matches="editorMatches.list" :current-match-index="editorMatches.index"
+            :highlights="mappedHighlights" :show-line-numbers="showLineNumbers" :active-line="activeLine"
+            :bookmarks="bookmarks.localBookmarks.value" :bookmark-icon="resolvedBookmarkIcon" :bookmark-color="resolvedBookmarkColor"
+            :visible-line-numbers="folding.foldModel.value.visibleLineNumbers" :fold-states="folding.foldStates.value"
+            :show-fold-column="folding.showFoldColumn.value" :folded-view-lines="folding.foldedViewLines.value"
+            :placeholder="placeholder" :disabled="disabled" :readonly="readonly" :show-minimap="showMinimap"
+            :auto-resize="autoResize" :fill="fill" :min-height="minHeight || '120px'" :max-height="maxHeight"
+            :ruler-column="stateRulerColumn" :line-height="stateLineHeight" :font-size="stateFontSize"
+            :in-split="stateSplitLayout !== 'off'" :locked="isPaneLocked(key)"
+            @input="event => onPaneInput(key, event)" @keydown="event => onPaneKeydown(key, event)"
+            @focus="event => { activePaneKey = key; handleFocus(event) }" @blur="handleBlur"
+            @scroll="pos => onPaneScroll(key, pos)" @selection-update="onSelectionUpdate"
+            @contextmenu="event => onPaneContextmenu(key, event)" @copy-line="clipboard.copyLine"
+            @bookmark-click="handleBookmarkClick" @bookmark-hover="onBookmarkHover" @bookmark-leave="onBookmarkLeave"
+            @toggle-fold="line => folding.toggleFoldAtLine(line)"
+          />
+        </div>
+        <div v-if="stateSplitLayout !== 'off'" class="gce-split-divider" :class="{ 'gce-split-divider--dragging': splitDragging }" role="separator" tabindex="0" :aria-orientation="stateSplitLayout === 'horizontal' ? 'vertical' : 'horizontal'" :aria-valuenow="Math.round(splitRatio * 100)" :title="t('ui.codeEditor.splitResizeTip')" data-testid="split-divider" @mousedown="startSplitDrag" @dblclick="resetSplitRatio" @keydown="onSplitDividerKeydown" />
       </div>
-      <CodeEditorMinimap
-        v-if="showMinimap"
-        :code="value" :language="language" :scroll-top="scrollTop"
-        :scroll-height="contentHeight" :client-height="viewportHeight"
-        @scroll-to="scrollToMinimap"
-      />
     </div>
 
     <CodeEditorSearchPanel
@@ -70,16 +77,23 @@
       :query="searchQuery" :replacement="searchReplacement" :case-sensitive="searchCaseSensitive"
       :whole-word="searchWholeWord" :regex="searchRegex" :in-selection="searchInSelection"
       :collapsed="searchCollapsed" :pinned="searchPinned" :auto-hide="searchAutoHide"
-      :navigation="searchNavigation" :match-count="searchMatchCount" :current-index="searchCurrentIndex"
-      :regex-error="searchRegexError" :selection-required="searchSelectionRequired"
-      :readonly="readonly" :disabled="disabled"
+      :navigation="searchNavigation"
+      :match-count="globalSearch.isActive.value ? globalSearch.matchCount.value : searchMatchCount"
+      :current-index="globalSearch.isActive.value ? globalSearch.currentIndex.value : searchCurrentIndex"
+      :regex-error="searchRegexError" :selection-required="globalSearch.isActive.value ? false : searchSelectionRequired"
+      :readonly="readonly" :disabled="disabled" :multi-tab="tabsEnabled" :all-tabs="globalSearch.allTabs.value"
       @update:query="searchQuery = $event" @update:replacement="searchReplacement = $event"
       @update:case-sensitive="searchCaseSensitive = $event" @update:whole-word="searchWholeWord = $event"
       @update:regex="searchRegex = $event" @toggle-in-selection="setInSelection(!searchInSelection)"
-      @next="searchNext" @prev="searchPrev" @replace="searchReplace" @replace-all="searchReplaceAll"
+      @next="onSearchNext" @prev="onSearchPrev" @replace="onSearchReplace" @replace-all="onSearchReplaceAll"
       @update:collapsed="searchCollapsed = $event" @update:pinned="searchPinned = $event"
-      @close="closeSearchPanel"
-    />
+      @update:all-tabs="onUpdateAllTabs" @close="closeSearch"
+    >
+      <CodeEditorGlobalResults
+        v-if="globalSearch.isActive.value" :matches="globalSearch.matches.value"
+        :active-index="globalSearch.currentIndex.value" @select="globalSearch.selectMatch"
+      />
+    </CodeEditorSearchPanel>
 
     <CodeEditorContextMenu
       v-if="menu.menuOpen.value"
@@ -111,37 +125,48 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { resolveFasIcon } from '../../../utils/fasIconMap'
 import { useDensity } from '../../../composables/useDensity'
-import type { CodeEditorBookmarkIcon, CodeEditorProps } from '../types/form'
+import type {
+  CodeEditorBookmark, CodeEditorBookmarkIcon, CodeEditorFileEncoding, CodeEditorHighlightRange,
+  CodeEditorOpenEncoding, CodeEditorProps, CodeEditorSplitLayout, CodeEditorSplitScrollMode, CodeEditorTab
+} from '../types/form'
+import { DdLock, DdUnlock } from '../icon/ddCompatIcons'
 import CodeEditorBookmarkNote from './codeEditor/CodeEditorBookmarkNote.vue'
 import CodeEditorBookmarkTooltip from './codeEditor/CodeEditorBookmarkTooltip.vue'
 import CodeEditorContextMenu from './codeEditor/CodeEditorContextMenu.vue'
-import CodeEditorGutter from './codeEditor/CodeEditorGutter.vue'
-import CodeEditorHighlight from './codeEditor/CodeEditorHighlight.vue'
-import CodeEditorMinimap from './codeEditor/CodeEditorMinimap.vue'
+import CodeEditorGlobalResults from './codeEditor/CodeEditorGlobalResults.vue'
+import CodeEditorPane from './codeEditor/CodeEditorPane.vue'
 import CodeEditorQrDialog from './codeEditor/CodeEditorQrDialog.vue'
 import CodeEditorSearchPanel from './codeEditor/CodeEditorSearchPanel.vue'
+import CodeEditorTabBar from './codeEditor/CodeEditorTabBar.vue'
 import CodeEditorToolbar from './codeEditor/CodeEditorToolbar.vue'
-import {
-  DEFAULT_BOOKMARK_COLOR,
-  DEFAULT_BOOKMARK_ICON,
-  normalizeBookmarkIcon
-} from './codeEditor/bookmarkPresets'
-import { deleteLines, moveLines } from './codeEditor/lineOps'
+import { DEFAULT_BOOKMARK_COLOR, DEFAULT_BOOKMARK_ICON, normalizeBookmarkIcon } from './codeEditor/bookmarkPresets'
+import { applyFoldedViewEdit, type FoldModel } from './codeEditor/foldModel'
 import { formatShortcut, resolveShortcuts } from './codeEditor/shortcuts'
+import { useCodeEditorCommands } from './codeEditor/useCodeEditorCommands'
+import { useCodeEditorFolding } from './codeEditor/useCodeEditorFolding'
+import { useCodeEditorSplitResize } from './codeEditor/useCodeEditorSplitResize'
+import { useCodeEditorSearchBridge } from './codeEditor/useCodeEditorSearchBridge'
+import { useCodeEditorTabs } from './codeEditor/useCodeEditorTabs'
 import { useEditorBookmarkHover } from './codeEditor/useEditorBookmarkHover'
 import { useEditorBookmarks } from './codeEditor/useEditorBookmarks'
-import { useEditorClipboard } from './codeEditor/useEditorClipboard'
 import { useEditorDocument } from './codeEditor/useEditorDocument'
 import { useEditorHighlights } from './codeEditor/useEditorHighlights'
 import { useEditorIO } from './codeEditor/useEditorIO'
-import { useEditorKeyboard } from './codeEditor/useEditorKeyboard'
-import { useEditorLayout } from './codeEditor/useEditorLayout'
-import { useEditorMenu } from './codeEditor/useEditorMenu'
-import { useEditorSearch } from './codeEditor/useEditorSearch'
 import { useEditorSettings } from './codeEditor/useEditorSettings'
+
+type PaneKey = 'a' | 'b'
+interface PaneExpose {
+  textareaEl: () => HTMLTextAreaElement | undefined
+  focus: () => void
+  setScroll: (top: number, left: number) => void
+  scrollRangeIntoView: (viewOffset: number) => void
+  scheduleLayout: () => void
+  autoResizeTextarea: () => void
+}
 
 const props = withDefaults(defineProps<CodeEditorProps>(), {
   language: 'text', theme: 'light', showLineNumbers: true, lineHeight: 20, fontSize: 14, tabSize: 2,
@@ -150,7 +175,11 @@ const props = withDefaults(defineProps<CodeEditorProps>(), {
   rulerColumn: 0, fontFamily: "'JetBrains Mono', Monaco, Consolas, monospace", minFontSize: 10, maxFontSize: 32,
   showUndoRedo: true, shortcuts: undefined, searchAutoHide: false, searchNavigation: 'vertical',
   contextMenu: undefined, contextMenuExtra: undefined, bookmarks: undefined, bookmarkIcon: 'flag',
-  bookmarkColor: undefined, showMinimap: true, exportFileName: 'code'
+  bookmarkColor: undefined, showMinimap: true, exportFileName: 'code',
+  foldable: true, hexFormat: undefined, splitLayout: 'off', splitScrollMode: 'independent',
+  splitLockIcon: 'dd-lock', splitUnlockIcon: 'dd-unlock', splitLockTooltip: undefined, splitUnlockTooltip: undefined,
+  multiTab: false, tabs: undefined, activeTabId: undefined, maxTabs: 5,
+  saveEncoding: 'utf-8', openEncoding: 'utf-8', splitRatio: 0.5
 })
 
 const emit = defineEmits<{
@@ -165,48 +194,107 @@ const emit = defineEmits<{
   'update:softWrap': [value: boolean]
   'update:showInvisible': [value: boolean]
   'update:rulerColumn': [value: number]
-  'update:bookmarks': [value: import('../types/form').CodeEditorBookmark[]]
-  'update:highlights': [value: import('../types/form').CodeEditorHighlightRange[]]
+  'update:bookmarks': [value: CodeEditorBookmark[]]
+  'update:highlights': [value: CodeEditorHighlightRange[]]
+  'update:tabs': [value: CodeEditorTab[]]
+  'update:activeTabId': [value: string]
+  'update:splitLayout': [value: CodeEditorSplitLayout]
+  'update:splitScrollMode': [value: CodeEditorSplitScrollMode]
+  'update:splitRatio': [value: number]
+  'update:saveEncoding': [value: CodeEditorFileEncoding]
+  'update:openEncoding': [value: CodeEditorOpenEncoding]
   copy: [text: string]
   import: [payload: { name: string; content: string }]
   export: [payload: { name: string; content: string }]
+  'save-as': [payload: { name: string; content: string; encoding: CodeEditorFileEncoding; bytes: Uint8Array }]
+  'open-file': [payload: { name: string; content: string; encoding: CodeEditorOpenEncoding }]
   error: [message: string]
 }>()
 
 const { t } = useI18n()
 const { density, densityStyle } = useDensity(() => props.density, 'control', 'g-code-editor')
-
 const rootRef = ref<HTMLElement>()
-const mainRef = ref<HTMLElement>()
-const textareaRef = ref<HTMLTextAreaElement>()
 const searchPanelRef = ref<InstanceType<typeof CodeEditorSearchPanel>>()
 const notice = ref('')
 let noticeTimer: ReturnType<typeof setTimeout> | undefined
 
-const canEdit = (): boolean => !props.disabled && !props.readonly
-const focusTextarea = (): void => textareaRef.value?.focus()
+const stateSplitLayout = ref<CodeEditorSplitLayout>(props.splitLayout || 'off')
+const stateSplitScrollMode = ref<CodeEditorSplitScrollMode>(props.splitScrollMode || 'independent')
+const stateSaveEncoding = ref<CodeEditorFileEncoding>(props.saveEncoding || 'utf-8')
+const stateOpenEncoding = ref<CodeEditorOpenEncoding>(props.openEncoding || 'utf-8')
+const lockedPane = ref<PaneKey>('a')
+const activePaneKey = ref<PaneKey>('a')
+const paneInstances = reactive<Partial<Record<PaneKey, PaneExpose>>>({})
+const renderedPaneKeys = computed<PaneKey[]>(() => (stateSplitLayout.value === 'off' ? ['a'] : ['a', 'b']))
+const { viewsRef, splitRatio, splitDragging, paneCellStyle, startSplitDrag, resetSplitRatio, onSplitDividerKeydown } =
+  useCodeEditorSplitResize({ layout: () => stateSplitLayout.value, modelRatio: () => props.splitRatio, onRatioChange: value => emit('update:splitRatio', value), onLayoutChange: () => void nextTick(scheduleAllLayouts) })
+const activePane = computed<PaneExpose | undefined>(() => paneInstances[activePaneKey.value] || paneInstances.a)
+const textareaRef = computed<HTMLTextAreaElement | undefined>(() => activePane.value?.textareaEl())
 
+function setPaneRef(key: PaneKey, el: unknown): void {
+  paneInstances[key] = (el as PaneExpose | null) || undefined
+}
+function scheduleAllLayouts(): void { paneInstances.a?.scheduleLayout(); paneInstances.b?.scheduleLayout() }
+function autoResizePanes(): void { paneInstances.a?.autoResizeTextarea(); paneInstances.b?.autoResizeTextarea() }
+const canEdit = (): boolean => !props.disabled && !props.readonly
+const focusTextarea = (): void => activePane.value?.focus()
+
+const foldBox: { model?: () => FoldModel; lineOf?: (offset: number) => number } = {}
 const doc = useEditorDocument({
   textareaRef,
   initialValue: props.modelValue ?? '',
   canEdit,
   emitValue: nextValue => emit('update:modelValue', nextValue),
   emitLineChange: line => emit('line-change', line),
-  scheduleLayout: () => layout.scheduleLayout()
+  scheduleLayout: scheduleAllLayouts,
+  getViewText: source => foldBox.model ? foldBox.model().viewText : source,
+  fromViewOffset: offset => foldBox.model ? foldBox.model().fromViewOffset(offset) : offset,
+  toViewOffset: offset => foldBox.model ? foldBox.model().toViewOffset(offset) : offset,
+  sourceToLine: offset => foldBox.lineOf ? foldBox.lineOf(offset) : 1,
+  applyFoldedInput: (nextView, s, e) => applyFoldedViewEdit(foldBox.model!(), nextView, s, e)
 })
-const { value, activeLine, lineCount, canUndo, canRedo, getSelectionInfo, updateActiveLine, applyEdit, recordTyping, undo, redo, syncExternal } = doc
+const { value, activeLine, lineCount, canUndo, canRedo, getSelectionInfo, updateActiveLine, applyEdit, undo, redo, syncExternal } = doc
+
+const tabsEnabled = computed(() => props.multiTab || (!!props.tabs && props.tabs.length > 0))
+const effectiveLanguage = computed(() => (tabsEnabled.value && tabCtl.activeTab.value?.language) || props.language)
+const folding = useCodeEditorFolding({
+  source: value,
+  language: () => effectiveLanguage.value,
+  enabled: () => props.foldable,
+  afterFoldChange: () => doc.refreshViewText()
+})
+foldBox.model = () => folding.foldModel.value
+foldBox.lineOf = offset => folding.lineOfSourceOffset(offset)
+
+function reportError(message: string): void {
+  notice.value = message
+  emit('error', message)
+  if (noticeTimer) clearTimeout(noticeTimer)
+  noticeTimer = setTimeout(() => { notice.value = '' }, 2600)
+}
+
+const tabCtl = useCodeEditorTabs({
+  enabled: () => tabsEnabled.value,
+  initialTabs: () => props.tabs,
+  initialActiveTabId: () => props.activeTabId,
+  maxTabs: () => props.maxTabs,
+  currentValue: value,
+  loadDocument: (content, caret) => {
+    folding.clearFolds()
+    doc.loadDocument(content, caret ?? 0)
+    void nextTick(() => { paneInstances.a?.setScroll(0, 0); paneInstances.b?.setScroll(0, 0) })
+  },
+  emitUpdateTabs: list => emit('update:tabs', list),
+  emitUpdateActiveTabId: id => emit('update:activeTabId', id),
+  reportMaxReached: limit => reportError(t('ui.codeEditor.maxTabsReached', { max: limit })),
+  onAfterSwitch: () => { activePaneKey.value = 'a'; doc.refreshViewText() }
+})
 
 const settings = useEditorSettings(
   {
-    fontSize: () => props.fontSize,
-    lineHeight: () => props.lineHeight,
-    fontFamily: () => props.fontFamily,
-    tabSize: () => props.tabSize,
-    softWrap: () => props.softWrap,
-    showInvisible: () => props.showInvisible,
-    rulerColumn: () => props.rulerColumn,
-    minFontSize: () => props.minFontSize,
-    maxFontSize: () => props.maxFontSize
+    fontSize: () => props.fontSize, lineHeight: () => props.lineHeight, fontFamily: () => props.fontFamily,
+    tabSize: () => props.tabSize, softWrap: () => props.softWrap, showInvisible: () => props.showInvisible,
+    rulerColumn: () => props.rulerColumn, minFontSize: () => props.minFontSize, maxFontSize: () => props.maxFontSize
   },
   (event, payload) => { (emit as unknown as (event: string, payload: number | string | boolean) => void)(event, payload) }
 )
@@ -216,55 +304,9 @@ const {
   setFontSize, setLineHeight, zoomIn, zoomOut, setFontFamily, setTabSize, setSoftWrap, setShowInvisible, setRulerColumn
 } = settings
 
-const layout = useEditorLayout({
-  textareaRef,
-  mainRef,
-  getAutoResize: () => props.autoResize,
-  getFill: () => props.fill,
-  getMinHeight: () => props.minHeight || '120px',
-  getMaxHeight: () => props.maxHeight || '',
-  getLineHeight: () => stateLineHeight.value,
-  getFontSize: () => stateFontSize.value,
-  getSoftWrap: () => stateSoftWrap.value,
-  getRulerColumn: () => stateRulerColumn.value,
-  getLineCount: () => lineCount.value
-})
-const { scrollTop, scrollLeft, editorWidth, contentHeight, viewportHeight, measuredHeights, autoResizeTextarea, handleScroll: handleScrollRaw, scheduleLayout, scrollRangeIntoView, rulerStyle } = layout
-
-const reportError = (message: string): void => {
-  notice.value = message
-  emit('error', message)
-  if (noticeTimer) clearTimeout(noticeTimer)
-  noticeTimer = setTimeout(() => { notice.value = '' }, 2600)
-}
-
-const clipboard = useEditorClipboard({
-  value: () => value.value,
-  getSelectionInfo,
-  applyEdit,
-  canEdit,
-  focusTextarea,
-  selectAllTextarea: () => {
-    const el = textareaRef.value
-    if (!el) return
-    el.focus()
-    el.select()
-    updateActiveLine()
-  },
-  emitCopy: text => emit('copy', text),
-  reportError,
-  transformErrorMessage: () => t('ui.codeEditor.transformError'),
-  clipboardErrorMessage: () => t('ui.codeEditor.clipboardError')
-})
-
 const resolvedBookmarkIcon = computed<CodeEditorBookmarkIcon>(() => normalizeBookmarkIcon(props.bookmarkIcon || DEFAULT_BOOKMARK_ICON))
 const resolvedBookmarkColor = computed(() => props.bookmarkColor || DEFAULT_BOOKMARK_COLOR)
-
-const highlights = useEditorHighlights({
-  propsHighlights: () => props.highlights,
-  emitHighlights: list => emit('update:highlights', list)
-})
-
+const highlights = useEditorHighlights({ propsHighlights: () => props.highlights, emitHighlights: list => emit('update:highlights', list) })
 const bookmarks = useEditorBookmarks({
   propsBookmarks: () => props.bookmarks,
   emitBookmarks: list => emit('update:bookmarks', list),
@@ -273,9 +315,57 @@ const bookmarks = useEditorBookmarks({
   getDefaultColor: () => resolvedBookmarkColor.value
 })
 
+const searchBridge = useCodeEditorSearchBridge({
+  value,
+  getSelection: () => { const info = getSelectionInfo(); return { start: info.start, end: info.end } },
+  applyEdit,
+  updateActiveLine,
+  textareaRef,
+  activePane,
+  folding,
+  tabsEnabled,
+  tabs: tabCtl.tabs,
+  activeTabId: tabCtl.activeTabId,
+  switchTab: id => { tabCtl.switchTab(id) },
+  replaceTabs: list => tabCtl.replaceTabs(list),
+  focusPanelInput: kind => searchPanelRef.value?.focusInput(kind)
+})
+const {
+  searchOpen, searchCollapsed, searchPinned, searchQuery, searchReplacement, searchCaseSensitive,
+  searchWholeWord, searchRegex, searchInSelection, searchCurrentIndex, searchMatchCount, searchRegexError,
+  searchSelectionRequired, setInSelection, globalSearch, editorMatches,
+  onSearchNext, onSearchPrev, onSearchReplace, onSearchReplaceAll, onUpdateAllTabs, closeSearch, openSearchWithFocus, toggleSearchPanel
+} = searchBridge
+
+const shortcutSpecs = computed(() => resolveShortcuts(props.shortcuts))
+const shortcutLabels = computed(() => ({
+  undo: formatShortcut(shortcutSpecs.value.undo),
+  redo: formatShortcut(shortcutSpecs.value.redo),
+  search: formatShortcut(shortcutSpecs.value.search),
+  replace: formatShortcut(shortcutSpecs.value.replace),
+  toUpperCase: formatShortcut(shortcutSpecs.value.toUpperCase),
+  toLowerCase: formatShortcut(shortcutSpecs.value.toLowerCase)
+}))
+
+const { clipboard, menu, handleKeydown, handleWheel } = useCodeEditorCommands({
+  value, getSelectionInfo, applyEdit, undo, redo, canUndo, canRedo, canEdit, focusTextarea, textareaRef,
+  openSearchWithFocus, getTabSize: () => stateTabSize.value, zoomIn, zoomOut, shortcutLabels, shortcutSpecs,
+  hexFormat: () => props.hexFormat, customMenu: () => props.contextMenu, extraMenu: () => props.contextMenuExtra,
+  isDisabled: () => props.disabled, isReadonly: () => props.readonly,
+  addSelectionHighlight: (start, end, color) => highlights.addSelectionHighlight(start, end, color),
+  removeHighlightInRange: (start, end) => highlights.removeInRange(start, end),
+  hasHighlightAt: (start, end) => highlights.hasHighlightAt(start, end),
+  emitCopy: text => emit('copy', text), reportError, t: key => t(key)
+})
+
+function guessFileLanguage(name: string): string | undefined {
+  const map: Record<string, string> = { json: 'json', js: 'js', mjs: 'js', cjs: 'js', ts: 'ts', tsx: 'ts', jsx: 'js', go: 'go', xml: 'xml', html: 'html', htm: 'html', vue: 'vue' }
+  return map[name.toLowerCase().split('.').pop() || '']
+}
+
 const io = useEditorIO({
   value: () => value.value,
-  language: () => props.language,
+  language: () => effectiveLanguage.value,
   exportFileName: () => props.exportFileName || 'code',
   canEdit,
   applyEdit,
@@ -283,115 +373,77 @@ const io = useEditorIO({
   emitImport: payload => emit('import', payload),
   emitExport: payload => emit('export', payload),
   reportError,
-  importErrorMessage: () => t('ui.codeEditor.importError')
+  importErrorMessage: () => t('ui.codeEditor.importError'),
+  openEncoding: () => stateOpenEncoding.value,
+  saveEncoding: () => stateSaveEncoding.value,
+  handleOpenedFile: (name, content) => {
+    if (!tabsEnabled.value) return false
+    tabCtl.addTab({ label: name, content, language: guessFileLanguage(name) })
+    return true
+  },
+  emitSaveAs: payload => emit('save-as', payload),
+  emitOpenFile: payload => emit('open-file', payload)
 })
 const { fileInputRef } = io
 
-const search = useEditorSearch({
-  value,
-  getSelection: () => { const info = getSelectionInfo(); return { start: info.start, end: info.end } },
-  selectRange: (start, end, shouldScroll) => {
-    const el = textareaRef.value
-    if (!el) return
-    el.setSelectionRange(start, end)
-    if (shouldScroll) scrollRangeIntoView(start)
-    updateActiveLine()
-  },
-  applyEdit: (nextValue, start, end) => applyEdit(nextValue, start, end, 'edit')
-})
-const {
-  open: searchOpen, collapsed: searchCollapsed, pinned: searchPinned, query: searchQuery,
-  replacement: searchReplacement, caseSensitive: searchCaseSensitive, wholeWord: searchWholeWord,
-  regex: searchRegex, inSelection: searchInSelection, currentIndex: searchCurrentIndex,
-  matches: searchMatches, matchCount: searchMatchCount, regexError: searchRegexError,
-  selectionRequired: searchSelectionRequired, openPanel: openSearchPanel, closePanel: closeSearchPanel,
-  setInSelection, next: searchNext, prev: searchPrev, replaceCurrent: searchReplace, replaceAll: searchReplaceAll
-} = search
+const mappedHighlights = computed(() => highlights.localHighlights.value
+  .map(range => folding.mapRange(range))
+  .filter((range): range is NonNullable<typeof range> => !!range))
 
-const openSearchWithFocus = (focus: 'search' | 'replace' = 'search'): void => {
-  openSearchPanel()
-  void nextTick(() => searchPanelRef.value?.focusInput(focus))
+function setSplitLayout(layout: CodeEditorSplitLayout): void {
+  stateSplitLayout.value = layout
+  emit('update:splitLayout', layout)
+  void nextTick(scheduleAllLayouts)
+}
+function setSplitScrollMode(mode: CodeEditorSplitScrollMode): void { stateSplitScrollMode.value = mode; emit('update:splitScrollMode', mode) }
+function setSaveEncoding(encoding: CodeEditorFileEncoding): void { stateSaveEncoding.value = encoding; emit('update:saveEncoding', encoding) }
+function setOpenEncoding(encoding: CodeEditorOpenEncoding): void { stateOpenEncoding.value = encoding; emit('update:openEncoding', encoding) }
+function onToolbarSplit(layout: CodeEditorSplitLayout): void { setSplitLayout(stateSplitLayout.value === layout ? 'off' : layout) }
+
+function isPaneLocked(key: PaneKey): boolean {
+  return stateSplitLayout.value !== 'off' && stateSplitScrollMode.value === 'locked' && lockedPane.value === key
+}
+function paneTitle(key: PaneKey): string {
+  if (stateSplitScrollMode.value === 'locked') return t(isPaneLocked(key) ? 'ui.codeEditor.refPane' : 'ui.codeEditor.editPane')
+  return t('ui.codeEditor.pane', { index: key === 'a' ? 1 : 2 })
+}
+function paneLockIcon(key: PaneKey): Component {
+  const locked = isPaneLocked(key)
+  return resolveFasIcon(locked ? props.splitLockIcon : props.splitUnlockIcon) || (locked ? DdLock : DdUnlock)
+}
+function paneLockTitle(key: PaneKey): string {
+  return isPaneLocked(key) ? (props.splitLockTooltip || t('ui.codeEditor.lockRefTip')) : (props.splitUnlockTooltip || t('ui.codeEditor.unlockRefTip'))
+}
+function toggleLockPane(key: PaneKey): void {
+  if (isPaneLocked(key)) setSplitScrollMode('independent')
+  else { lockedPane.value = key; setSplitScrollMode('locked') }
 }
 
-const toggleSearchPanel = (): void => {
-  if (searchOpen.value) closeSearchPanel()
-  else openSearchWithFocus('search')
+let syncingScroll = false
+function onPaneScroll(key: PaneKey, pos: { top: number; left: number }): void {
+  onBookmarkLeave()
+  if (stateSplitLayout.value === 'off' || stateSplitScrollMode.value !== 'linked' || syncingScroll) return
+  const other = paneInstances[key === 'a' ? 'b' : 'a']
+  if (!other) return
+  syncingScroll = true
+  other.setScroll(pos.top, pos.left)
+  void nextTick(() => { syncingScroll = false })
 }
 
-const shortcutSpecs = computed(() => resolveShortcuts(props.shortcuts))
-const shortcutLabels = computed(() => ({
-  undo: formatShortcut(shortcutSpecs.value.undo),
-  redo: formatShortcut(shortcutSpecs.value.redo),
-  search: formatShortcut(shortcutSpecs.value.search),
-  replace: formatShortcut(shortcutSpecs.value.replace)
-}))
-
-const menu = useEditorMenu({
-  value: () => value.value,
-  getSelectionInfo,
-  applyEdit,
-  insertText: text => clipboard.insertText(text),
-  copyText: text => clipboard.copyText(text),
-  paste: () => { void clipboard.pasteFromClipboard() },
-  cut: () => clipboard.cutSelection(),
-  selectAll: () => clipboard.selectAll(),
-  transformSelection: transform => clipboard.transformSelection(transform),
-  undo,
-  redo,
-  canUndo,
-  canRedo,
-  isDisabled: () => props.disabled,
-  isReadonly: () => props.readonly,
-  customMenu: () => props.contextMenu,
-  extraMenu: () => props.contextMenuExtra,
-  shortcutLabels: () => shortcutLabels.value,
-  highlightSelection: color => { const info = getSelectionInfo(); if (info.text) highlights.addSelectionHighlight(info.start, info.end, color) },
-  removeHighlight: () => { const info = getSelectionInfo(); highlights.removeInRange(info.start, info.end) },
-  hasHighlight: () => { const info = getSelectionInfo(); return highlights.hasHighlightAt(info.start, info.end) },
-  t: key => t(key),
-  focusTextarea
-})
-
-function moveCurrentLine(direction: -1 | 1): void {
-  if (!canEdit()) return
-  const info = getSelectionInfo()
-  const result = moveLines(value.value, info.start, info.end, direction)
-  if (!result) return
-  applyEdit(result.value, result.selectionStart, result.selectionEnd, 'edit')
+function onPaneInput(key: PaneKey, event: Event): void {
+  activePaneKey.value = key
+  const target = event.target as HTMLTextAreaElement
+  if (!canEdit() || target.closest('fieldset[disabled]')) return
+  doc.handleViewInput(target.value, target.selectionStart ?? target.value.length, target.selectionEnd ?? target.selectionStart ?? target.value.length)
+  updateActiveLine()
 }
+function onPaneKeydown(key: PaneKey, event: KeyboardEvent): void { activePaneKey.value = key; handleKeydown(event) }
+function onSelectionUpdate(): void { updateActiveLine() }
+function onPaneContextmenu(key: PaneKey, event: MouseEvent): void { activePaneKey.value = key; menu.openContextMenu(event) }
+function handleFocus(event: FocusEvent): void { emit('focus', event) }
+function handleBlur(event: FocusEvent): void { emit('blur', event) }
 
-function deleteCurrentLine(): void {
-  if (!canEdit()) return
-  const info = getSelectionInfo()
-  const result = deleteLines(value.value, info.start, info.end)
-  if (!result) return
-  applyEdit(result.value, result.selectionStart, result.selectionEnd, 'edit')
-}
-
-const { handleKeydown, handleWheel } = useEditorKeyboard({
-  textareaRef,
-  value: () => value.value,
-  applyEdit,
-  undo,
-  redo,
-  openSearch: openSearchWithFocus,
-  moveLineUp: () => moveCurrentLine(-1),
-  moveLineDown: () => moveCurrentLine(1),
-  deleteLine: deleteCurrentLine,
-  zoomIn,
-  zoomOut,
-  getTabSize: () => stateTabSize.value,
-  isDisabled: () => props.disabled,
-  isReadonly: () => props.readonly,
-  shortcutSpecs
-})
-
-const gutterWidth = computed(() => {
-  const digits = String(lineCount.value).length
-  const numberSize = Math.max(10, stateFontSize.value - 2)
-  return Math.max(26, Math.ceil(digits * numberSize * 0.62) + 14)
-})
-
+const gutterWidth = computed(() => Math.max(26, Math.ceil(String(lineCount.value).length * Math.max(10, stateFontSize.value - 2) * 0.62) + 14))
 const rootVars = computed<Record<string, string>>(() => ({
   '--gce-font-size': `${stateFontSize.value}px`,
   '--gce-line-height': `${stateLineHeight.value}px`,
@@ -403,82 +455,45 @@ const rootVars = computed<Record<string, string>>(() => ({
   '--gce-max-height': props.maxHeight || 'none'
 }))
 
-function handleInput(event: Event): void {
-  if (props.disabled || props.readonly || textareaRef.value?.closest('fieldset[disabled]')) return
-  updateActiveLine()
-  const target = event.target as HTMLTextAreaElement
-  const nextValue = target.value
-  const start = Math.min(target.selectionStart ?? nextValue.length, nextValue.length)
-  const end = Math.min(target.selectionEnd ?? start, nextValue.length)
-  recordTyping(nextValue, start, end)
-}
-
-function handleFocus(event: FocusEvent): void {
-  emit('focus', event)
-}
-
-function handleBlur(event: FocusEvent): void {
-  emit('blur', event)
-}
-
-function handleScroll(): void {
-  handleScrollRaw()
-  onBookmarkLeave()
-}
-
-function scrollToMinimap(nextTop: number): void {
-  const el = textareaRef.value
-  if (!el) return
-  const max = Math.max(0, el.scrollHeight - el.clientHeight)
-  el.scrollTop = Math.max(0, Math.min(max, nextTop))
-  handleScrollRaw()
-}
-
 const { hover: bookmarkHover, show: onBookmarkHover, hide: onBookmarkLeave } = useEditorBookmarkHover({
   getBookmarks: () => bookmarks.localBookmarks.value,
   getDefaultIcon: () => resolvedBookmarkIcon.value,
   getDefaultColor: () => resolvedBookmarkColor.value,
   rootRef
 })
+function handleBookmarkClick(line: number, event: MouseEvent): void { onBookmarkLeave(); bookmarks.onBookmarkClick(line, event) }
+function handleBookmarkSave(payload: { note: string; icon?: CodeEditorBookmarkIcon; color?: string }): void { onBookmarkLeave(); bookmarks.saveNote(payload) }
+function handleBookmarkRemove(): void { onBookmarkLeave(); bookmarks.remove() }
 
-function handleBookmarkClick(line: number, event: MouseEvent): void {
-  onBookmarkLeave()
-  bookmarks.onBookmarkClick(line, event)
-}
-
-function handleBookmarkSave(payload: { note: string; icon?: CodeEditorBookmarkIcon; color?: string }): void {
-  onBookmarkLeave()
-  bookmarks.saveNote(payload)
-}
-
-function handleBookmarkRemove(): void {
-  onBookmarkLeave()
-  bookmarks.remove()
-}
-
-watch(() => props.modelValue, nextValue => {
-  syncExternal(nextValue ?? '')
-})
-
-watch(() => [props.modelValue, props.autoResize, props.minHeight, props.maxHeight, props.lineHeight, props.fontSize], () => {
-  void nextTick(() => {
-    autoResizeTextarea()
-    updateActiveLine()
-  })
-})
-
-watch(value, (next, previous) => highlights.applyTextChange(previous, next), { flush: 'sync' })
+watch(() => props.modelValue, nextValue => syncExternal(nextValue ?? ''))
+watch(() => props.splitLayout, value => { if (value !== undefined) stateSplitLayout.value = value })
+watch(() => props.splitScrollMode, value => { if (value !== undefined) stateSplitScrollMode.value = value })
+watch(() => props.saveEncoding, value => { if (value) stateSaveEncoding.value = value })
+watch(() => props.openEncoding, value => { if (value) stateOpenEncoding.value = value })
+watch(value, (next, previous) => {
+  highlights.applyTextChange(previous, next)
+  if (tabsEnabled.value) tabCtl.syncActiveContent(next)
+}, { flush: 'sync' })
 
 watch(
-  [value, () => props.language, stateFontSize, stateLineHeight, stateFontFamily, stateTabSize, stateSoftWrap, stateShowInvisible, () => props.showLineNumbers],
-  scheduleLayout
+  [value, folding.viewText, () => props.language, effectiveLanguage, stateFontSize, stateLineHeight, stateFontFamily, stateTabSize, stateSoftWrap, stateShowInvisible, () => props.showLineNumbers, () => props.autoResize, () => props.minHeight, () => props.maxHeight],
+  () => { void nextTick(() => { autoResizePanes(); scheduleAllLayouts(); updateActiveLine() }) }
 )
 
-onBeforeUnmount(() => {
-  if (noticeTimer) clearTimeout(noticeTimer)
-})
+onBeforeUnmount(() => { if (noticeTimer) clearTimeout(noticeTimer) })
 
-defineExpose({ focus: focusTextarea, undo, redo, openSearch: () => openSearchWithFocus('search') })
+defineExpose({
+  focus: focusTextarea, undo, redo, openSearch: () => openSearchWithFocus('search'),
+  addTab: (init?: { content?: string; label?: string; language?: string }) => tabCtl.addTab(init),
+  closeTab: (id: string) => tabCtl.closeTab(id),
+  switchTab: (id: string) => tabCtl.switchTab(id),
+  openFile: () => io.triggerImport(),
+  saveAs: (encoding?: CodeEditorFileEncoding) => io.exportCode(encoding),
+  expandAllFolds: () => folding.expandAll(),
+  collapseAllFolds: () => folding.collapseAll(),
+  setSplitLayout,
+  setSplitScrollMode
+})
 </script>
 
 <style scoped src="./codeEditor/GCodeEditor.styles.css"></style>

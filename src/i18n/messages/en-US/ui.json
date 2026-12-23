@@ -2,9 +2,7 @@
   "ui": {
     "confirmTitle": "Confirm action",
     "loading": "Loading...",
-    "empty": {
-      "default": "No data"
-    },
+    "empty": { "default": "No data" },
     "clear": "Clear",
     "close": "Close",
     "required": "Required",
@@ -28,12 +26,8 @@
       "pageUnit": "page",
       "prev": "Previous page"
     },
-    "button": {
-      "defaultLabel": "Button"
-    },
-    "input": {
-      "clear": "Clear input"
-    },
+    "button": { "defaultLabel": "Button" },
+    "input": { "clear": "Clear input" },
     "panel": {
       "expand": "Expand panel",
       "collapse": "Collapse panel"
@@ -46,29 +40,21 @@
       "selected": "{count} selected",
       "total": "{count} records"
     },
-    "alert": {
-      "close": "Close"
-    },
+    "alert": { "close": "Close" },
     "confirm": {
       "title": "Confirm",
       "content": "Are you sure you want to perform this action?",
       "confirm": "OK",
       "cancel": "Cancel"
     },
-    "message": {
-      "close": "Close message"
-    },
+    "message": { "close": "Close message" },
     "modal": {
       "close": "Close",
       "maximize": "Maximize",
       "restore": "Restore"
     },
-    "spinner": {
-      "loading": "Loading"
-    },
-    "toast": {
-      "close": "Close notification"
-    },
+    "spinner": { "loading": "Loading" },
+    "toast": { "close": "Close notification" },
     "radialMenu": {
       "menu": "Radial menu",
       "back": "Back one level",
@@ -101,15 +87,9 @@
       "minLength": "Length must be at least {count} characters",
       "maxLength": "Length must not exceed {count} characters"
     },
-    "breadcrumb": {
-      "label": "Breadcrumb navigation"
-    },
-    "drawer": {
-      "close": "Close"
-    },
-    "tabs": {
-      "proxyCapture": "Proxy capture"
-    },
+    "breadcrumb": { "label": "Breadcrumb navigation" },
+    "drawer": { "close": "Close" },
+    "tabs": { "proxyCapture": "Proxy capture" },
     "diff": {
       "added": "Added",
       "removed": "Removed",
@@ -238,19 +218,13 @@
       "expand": "Expand",
       "collapse": "Collapse"
     },
-    "virtualScroller": {
-      "loading": "Loading..."
-    },
-    "speedDial": {
-      "label": "Quick actions"
-    },
+    "virtualScroller": { "loading": "Loading..." },
+    "speedDial": { "label": "Quick actions" },
     "inputTags": {
       "removeTag": "Remove {tag}",
       "suggestionsEmpty": "No matches"
     },
-    "list": {
-      "filterMessage": "{count} matching results"
-    },
+    "list": { "filterMessage": "{count} matching results" },
     "httpViewer": {
       "request": "Request",
       "response": "Response",
@@ -304,7 +278,17 @@
         "expand": "Expand search bar",
         "collapse": "Collapse search bar",
         "matchCount": "{current} / {total}",
-        "noMatch": "No matches"
+        "noMatch": "No matches",
+        "replacePlaceholder": "Replace with... ($1 in regex)",
+        "scopeAll": "All",
+        "scopeSelection": "Selection",
+        "scopeTip": "Toggle replace scope: whole message or selection",
+        "scopeAllTip": "Replace scope: whole message (click to switch to selection)",
+        "scopeSelectionTip": "Replace scope: selection (click to switch to whole message)",
+        "replacePrev": "Replace prev",
+        "replaceNext": "Replace next",
+        "replaceCurrent": "Replace current",
+        "replaceAll": "Replace all"
       },
       "codec": {
         "menu": "Encode/Decode",
@@ -339,11 +323,17 @@
         "readonly": "Read only",
         "wrapDisabledHint": "Soft wrap is disabled while editing"
       },
-      "virtual": {
-        "wrapDisabledLarge": "Message too large; soft wrap disabled to keep scrolling smooth"
-      },
+      "virtual": { "wrapDisabledLarge": "Message too large; soft wrap disabled to keep scrolling smooth" },
       "render": {
         "notHtml": "Content is not HTML and cannot be rendered"
+      },
+      "headerSection": {
+        "title": "Header",
+        "hideNoise": "Hide low-value headers",
+        "showNoise": "Show all headers",
+        "hiddenCount": "{count} low-value header(s) hidden",
+        "localizeDate": "Local time",
+        "dateFormat": "Date format (YYYY-MM-DD HH:mm:ss.SSSS)"
       }
     },
     "codeEditor": {
@@ -406,7 +396,15 @@
         "urlDecode": "URL decode",
         "qrCode": "Generate QR code",
         "highlightSelection": "Highlight selection",
-        "removeHighlight": "Remove highlight"
+        "removeHighlight": "Remove highlight",
+        "hexEncode": "Hex encode",
+        "hexDecode": "Unhex decode",
+        "hexConfigured": "Encode (current format)",
+        "caseMenu": "Case conversion",
+        "toUpperCase": "UPPERCASE",
+        "toLowerCase": "lowercase",
+        "toTitleCase": "Title Case",
+        "swapCase": "Swap case"
       },
       "qrTitle": "QR code for selection",
       "qrTooLong": "QR codes support up to 256 characters ({count} selected)",
@@ -427,6 +425,29 @@
       "minimapLabel": "Minimap",
       "highlightSelection": "Highlight selection",
       "removeHighlight": "Remove highlight",
+      "foldToggle": "Fold / unfold block",
+      "openEncoding": "Open file encoding",
+      "saveEncoding": "Save as encoding",
+      "splitHorizontal": "Split side by side",
+      "splitVertical": "Split top and bottom",
+      "allTabsTip": "Search and replace across all tabs",
+      "allTabsShort": "All tabs",
+      "maxTabsReached": "Up to {max} tabs can be open",
+      "maxTabsLimitTip": "Tab limit {max} reached",
+      "closeTab": "Close tab",
+      "addTab": "New tab",
+      "renameTabTip": "Double-click to rename",
+      "splitLayoutTip": "Switch split layout",
+      "splitScrollLinked": "Linked scrolling",
+      "splitScrollIndependent": "Independent scrolling",
+      "splitScrollLocked": "Lock reference pane",
+      "splitResizeTip": "Drag to resize split panes (double-click to reset to 50:50, arrow keys to nudge)",
+      "lockRefTip": "Pin this view as reference",
+      "unlockRefTip": "Locked reference pane (click to unlock)",
+      "refPane": "Reference",
+      "editPane": "Editable",
+      "pane": "Pane {index}",
+      "globalResultCount": "{count} matches in {tabs} tabs",
       "highlightColors": {
         "yellow": "Yellow",
         "green": "Green",

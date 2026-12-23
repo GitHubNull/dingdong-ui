@@ -131,6 +131,19 @@
           >
             {{ t('ui.codeEditor.selectionShort') }}
           </button>
+          <button
+            v-if="multiTab"
+            type="button"
+            class="gce-search__btn gce-search__toggle"
+            :class="{ 'gce-search__toggle--active': allTabs }"
+            :title="t('ui.codeEditor.allTabsTip')"
+            :aria-label="t('ui.codeEditor.allTabsTip')"
+            :aria-pressed="allTabs"
+            data-testid="gce-all-tabs-toggle"
+            @click="emit('update:allTabs', !allTabs)"
+          >
+            {{ t('ui.codeEditor.allTabsShort') }}
+          </button>
           <span v-if="hintText" class="gce-search__hint" :class="{ 'gce-search__hint--error': !!(regexError || selectionRequired) }">
             {{ hintText }}
           </span>
@@ -153,6 +166,7 @@
             type="button"
             class="gce-search__btn"
             :disabled="replaceDisabled"
+            data-testid="gce-replace-btn"
             @click="emit('replace')"
           >
             {{ t('ui.codeEditor.replace') }}
@@ -161,11 +175,13 @@
             type="button"
             class="gce-search__btn"
             :disabled="replaceDisabled"
+            data-testid="gce-replace-all-btn"
             @click="emit('replace-all')"
           >
             {{ t('ui.codeEditor.replaceAll') }}
           </button>
         </div>
+        <slot v-if="allTabs" />
       </template>
     </div>
 
@@ -214,6 +230,8 @@ const props = defineProps<{
   selectionRequired: boolean
   readonly: boolean
   disabled: boolean
+  multiTab?: boolean
+  allTabs?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -229,6 +247,7 @@ const emit = defineEmits<{
   'replace-all': []
   'update:collapsed': [value: boolean]
   'update:pinned': [value: boolean]
+  'update:allTabs': [value: boolean]
   close: []
 }>()
 

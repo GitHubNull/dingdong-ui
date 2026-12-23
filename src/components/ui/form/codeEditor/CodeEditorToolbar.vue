@@ -49,9 +49,30 @@
     >
       <DdUpload size="15" />
     </button>
-    <button type="button" class="gce-toolbar__btn" :title="t('ui.codeEditor.export')" :aria-label="t('ui.codeEditor.export')" @click="emit('export')">
+    <select
+      class="gce-toolbar__select"
+      :value="openEncoding"
+      :title="t('ui.codeEditor.openEncoding')"
+      :aria-label="t('ui.codeEditor.openEncoding')"
+      data-testid="open-encoding-select"
+      :disabled="disabled || readonly"
+      @change="emit('update:openEncoding', ($event.target as HTMLSelectElement).value as CodeEditorOpenEncoding)"
+    >
+      <option v-for="opt in openEncodingOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+    </select>
+    <button type="button" class="gce-toolbar__btn" :title="t('ui.codeEditor.export')" :aria-label="t('ui.codeEditor.export')" data-testid="save-as-btn" @click="emit('export')">
       <DdDownload size="15" />
     </button>
+    <select
+      class="gce-toolbar__select"
+      :value="saveEncoding"
+      :title="t('ui.codeEditor.saveEncoding')"
+      :aria-label="t('ui.codeEditor.saveEncoding')"
+      data-testid="save-encoding-select"
+      @change="emit('update:saveEncoding', ($event.target as HTMLSelectElement).value as CodeEditorFileEncoding)"
+    >
+      <option v-for="opt in saveEncodingOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+    </select>
     <span class="gce-toolbar__sep"></span>
 
     <button
@@ -86,6 +107,33 @@
       @click="emit('toggle-invisible')"
     >
       <DdParagraph size="15" />
+    </button>
+
+    <button
+      type="button"
+      class="gce-toolbar__btn"
+      :class="{ 'gce-toolbar__btn--active': splitLayout === 'horizontal' }"
+      :title="t('ui.codeEditor.splitHorizontal')"
+      :aria-label="t('ui.codeEditor.splitHorizontal')"
+      :aria-pressed="splitLayout === 'horizontal'"
+      :disabled="disabled"
+      data-testid="split-horizontal-btn"
+      @click="emit('toggle-split', 'horizontal')"
+    >
+      <DdLayoutColumn size="15" />
+    </button>
+    <button
+      type="button"
+      class="gce-toolbar__btn"
+      :class="{ 'gce-toolbar__btn--active': splitLayout === 'vertical' }"
+      :title="t('ui.codeEditor.splitVertical')"
+      :aria-label="t('ui.codeEditor.splitVertical')"
+      :aria-pressed="splitLayout === 'vertical'"
+      :disabled="disabled"
+      data-testid="split-vertical-btn"
+      @click="emit('toggle-split', 'vertical')"
+    >
+      <DdLayoutRow size="15" />
     </button>
 
     <span class="gce-toolbar__spacer"></span>
@@ -161,10 +209,14 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import type { CodeEditorFileEncoding, CodeEditorOpenEncoding, CodeEditorSplitLayout } from '../../types/form'
+import { OPEN_ENCODING_OPTIONS, SAVE_ENCODING_OPTIONS } from './fileEncoding'
 import {
   DdClipboard,
   DdCopy,
   DdDownload,
+  DdLayoutColumn,
+  DdLayoutRow,
   DdParagraph,
   DdRedo,
   DdSearch,
@@ -181,7 +233,7 @@ interface ToolbarShortcutLabels {
   replace: string
 }
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   canUndo: boolean
   canRedo: boolean
   showUndoRedo: boolean
@@ -198,7 +250,13 @@ const props = defineProps<{
   minFontSize: number
   maxFontSize: number
   shortcutLabels: ToolbarShortcutLabels
-}>()
+  openEncoding?: CodeEditorOpenEncoding
+  saveEncoding?: CodeEditorFileEncoding
+  splitLayout?: CodeEditorSplitLayout
+}>(), { openEncoding: 'utf-8', saveEncoding: 'utf-8', splitLayout: 'off' })
+
+const openEncodingOptions = OPEN_ENCODING_OPTIONS
+const saveEncodingOptions = SAVE_ENCODING_OPTIONS
 
 const emit = defineEmits<{
   undo: []
@@ -207,6 +265,9 @@ const emit = defineEmits<{
   paste: []
   import: []
   export: []
+  'toggle-split': [layout: CodeEditorSplitLayout]
+  'update:openEncoding': [value: CodeEditorOpenEncoding]
+  'update:saveEncoding': [value: CodeEditorFileEncoding]
   'toggle-search': []
   'toggle-wrap': []
   'toggle-invisible': []
@@ -386,5 +447,17 @@ onBeforeUnmount(() => window.removeEventListener('pointerdown', onPointerDown, t
 
 .gce-toolbar__control:focus {
   border-color: var(--gce-accent);
+}
+
+.gce-toolbar__select {
+  max-width: 86px;
+  height: 24px;
+  padding: 0 2px;
+  border: 1px solid var(--gce-border);
+  border-radius: 6px;
+  background: var(--gce-bg);
+  color: var(--gce-text);
+  font-size: 11px;
+  outline: none;
 }
 </style>

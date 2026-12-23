@@ -37,8 +37,29 @@ export interface TooltipProps {
   trigger?: 'hover' | 'click'
   disabled?: boolean
   arrow?: boolean
+  /** 显示延迟（ms） */
   delay?: number
+  /** 隐藏延迟（ms），鼠标移出后经过该时长再关闭 */
+  hideDelay?: number
+  /** 持续显示策略：'persistent' 一直显示直到移出/点击外部；正数 ms 表示显示后自动消失 */
+  duration?: number | 'persistent'
+  /** 淡入淡出过渡时长（ms） */
+  transitionDuration?: number
   width?: number | string
+  /** 图标：dd-* / fas: / ri- 图标名或 Vue 组件 */
+  icon?: string | Component
+  /** 标题文本 */
+  title?: string
+  /** 正文文本（优先于 content） */
+  body?: string
+  /** 文字颜色（正文与默认前景） */
+  textColor?: string
+  /** 背景颜色（含箭头填充色） */
+  backgroundColor?: string
+  /** 前景强调色（图标与标题颜色；未传时跟随 textColor） */
+  foregroundColor?: string
+  /** 字体大小（数字按 px） */
+  fontSize?: number | string
 }
 
 export interface DropdownItemProps {

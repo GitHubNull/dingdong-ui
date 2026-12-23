@@ -2,15 +2,29 @@
   <div class="gce-gutter" @mousedown.prevent>
     <div class="gce-gutter__inner" :style="{ transform: `translateY(${-scrollTop}px)` }">
       <div
-        v-for="line in lineCount"
+        v-for="(line, rowIndex) in renderedLines"
         :key="line"
         class="gce-gutter__row"
         :class="{
           'gce-gutter__row--active': line === activeLine,
-          'gce-gutter__row--marked': bookmarkMap.has(line)
+          'gce-gutter__row--marked': bookmarkMap.has(line),
+          'gce-gutter__row--with-fold': showFoldColumn
         }"
-        :style="rowStyle(line)"
+        :style="rowStyle(rowIndex, line)"
       >
+        <button
+          v-if="showFoldColumn"
+          type="button"
+          class="gce-gutter__fold"
+          :class="{ 'gce-gutter__fold--collapsed': foldStates?.[line] === 'closed' }"
+          :disabled="!foldStates?.[line]"
+          :title="t('ui.codeEditor.foldToggle')"
+          :aria-label="`${t('ui.codeEditor.foldToggle')} ${line}`"
+          :data-fold-state="foldStates?.[line] || 'none'"
+          @click.stop="foldStates?.[line] && emit('toggle-fold', line)"
+        >
+          <DdChevronDown size="11" />
+        </button>
         <span class="gce-gutter__num">{{ line }}</span>
         <span
           v-if="bookmarkMap.has(line)"
@@ -52,7 +66,7 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { DdCopy } from '../../icon/ddCompatIcons'
+import { DdChevronDown, DdCopy } from '../../icon/ddCompatIcons'
 import type { CodeEditorBookmark, CodeEditorBookmarkIcon } from '../../types/form'
 import {
   DEFAULT_BOOKMARK_COLOR,
@@ -70,6 +84,9 @@ const props = defineProps<{
   scrollTop: number
   bookmarkIcon: CodeEditorBookmarkIcon
   bookmarkColor: string
+  visibleLineNumbers?: number[]
+  foldStates?: Record<number, 'open' | 'closed'>
+  showFoldColumn?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -77,7 +94,10 @@ const emit = defineEmits<{
   'bookmark-click': [line: number, event: MouseEvent]
   'bookmark-hover': [line: number, event: Event]
   'bookmark-leave': []
+  'toggle-fold': [line: number]
 }>()
+
+const renderedLines = computed(() => props.visibleLineNumbers ?? Array.from({ length: props.lineCount }, (_, i) => i + 1))
 
 const { t } = useI18n()
 
@@ -101,8 +121,8 @@ function bookmarkIconComponent(line: number): Component {
   return resolveBookmarkIcon(bookmarkIconKey(line))
 }
 
-function rowStyle(line: number): Record<string, string> {
-  const style: Record<string, string> = { height: `${props.lineHeights[line - 1] || props.lineHeight}px` }
+function rowStyle(rowIndex: number, line: number): Record<string, string> {
+  const style: Record<string, string> = { height: `${props.lineHeights[rowIndex] || props.lineHeight}px` }
   if (bookmarkMap.value.has(line)) style['--gce-bookmark-color'] = bookmarkColorFor(line)
   return style
 }
@@ -172,6 +192,52 @@ function onBookmarkHover(line: number, event: Event): void {
   height: 4px;
   border-radius: 999px;
   background: var(--gce-bookmark-color, var(--gce-accent));
+}
+
+.gce-gutter__row--with-fold {
+  padding-right: 6px;
+}
+
+.gce-gutter__row--with-fold .gce-gutter__num {
+  margin-left: 12px;
+}
+
+.gce-gutter__fold {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: var(--gce-line-height);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--gce-muted);
+  cursor: pointer;
+}
+
+.gce-gutter__fold:disabled {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gce-gutter__fold svg {
+  transition: transform 0.12s ease;
+}
+
+.gce-gutter__fold--collapsed svg {
+  transform: rotate(-90deg);
+}
+
+.gce-gutter__fold:hover {
+  color: var(--gce-text);
+}
+
+.gce-gutter__row--with-fold .gce-gutter__actions {
+  left: 14px;
 }
 
 .gce-gutter__actions {

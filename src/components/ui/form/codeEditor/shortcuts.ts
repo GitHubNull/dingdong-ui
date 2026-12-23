@@ -9,7 +9,9 @@ export const DEFAULT_CODE_EDITOR_SHORTCUTS: Required<CodeEditorShortcuts> = {
   moveLineDown: 'Mod+ArrowDown',
   deleteLine: 'Mod+D',
   zoomIn: 'Mod+Shift+=',
-  zoomOut: 'Mod+Shift+-'
+  zoomOut: 'Mod+Shift+-',
+  toUpperCase: 'Mod+Shift+U',
+  toLowerCase: 'Mod+Shift+L'
 }
 
 interface ParsedShortcut {
@@ -134,6 +136,8 @@ export function resolveShortcuts(shortcuts: CodeEditorShortcuts | undefined): Re
     moveLineDown: shortcuts?.moveLineDown || DEFAULT_CODE_EDITOR_SHORTCUTS.moveLineDown,
     deleteLine: shortcuts?.deleteLine || DEFAULT_CODE_EDITOR_SHORTCUTS.deleteLine,
     zoomIn: shortcuts?.zoomIn || DEFAULT_CODE_EDITOR_SHORTCUTS.zoomIn,
-    zoomOut: shortcuts?.zoomOut || DEFAULT_CODE_EDITOR_SHORTCUTS.zoomOut
+    zoomOut: shortcuts?.zoomOut || DEFAULT_CODE_EDITOR_SHORTCUTS.zoomOut,
+    toUpperCase: shortcuts?.toUpperCase || DEFAULT_CODE_EDITOR_SHORTCUTS.toUpperCase,
+    toLowerCase: shortcuts?.toLowerCase || DEFAULT_CODE_EDITOR_SHORTCUTS.toLowerCase
   }
 }
