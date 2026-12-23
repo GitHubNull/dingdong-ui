@@ -195,3 +195,44 @@ export type {
   ViewerEmptyText
 } from './httpUtils/httpViewerProps'
 export type { HttpScreenshotScope, HttpScreenshotCaptureMode } from './httpUtils/httpCaptureSnapshot'
+
+// 简化版 010 Editor 风格二进制编辑查看器
+export { default as GBinaryEditor } from './GBinaryEditor.vue'
+export {
+  MemoryBinaryDocument,
+  SourceBinaryDocument,
+  BinaryUndoStack,
+  createMemoryDocument,
+  createSourceDocument
+} from './binary/binaryDocument'
+export { inspectBytes } from './binary/binaryInspector'
+export {
+  searchBinaryBytes,
+  parseHexInput,
+  formatBytesAsHex,
+  parseOffsetInput
+} from './binary/binarySearch'
+export type {
+  BinaryByteRange,
+  BinaryChangePatch,
+  BinaryChangeEvent,
+  BinaryDataSource,
+  BinaryDocument,
+  BinaryHighlightColor,
+  BinaryHighlightRange,
+  BinaryBookmark,
+  BinaryHashAlgorithm,
+  BinaryHashScope,
+  BinaryHashRequest,
+  BinaryHashProvider,
+  BinarySearchMode,
+  BinarySearchQuery,
+  BinarySearchMatch,
+  BinarySearchProvider,
+  BinaryBytesPerLineMode,
+  BinaryEndianness,
+  BinaryEditRegion,
+  BinarySideTab,
+  BinaryEditorProps,
+  InspectorEntry
+} from './binary/binaryTypes'

@@ -1,0 +1,264 @@
+/* BinaryGrid：010 Editor 风格密字距十六进制与 ASCII 双栏虚拟滚动视图 */
+
+.g-binary-editor__grid-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: rgb(var(--c-white, 255 255 255));
+  color: rgb(var(--c-slate-800, 30 41 59));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  font-variant-ligatures: none;
+  outline: none;
+}
+
+.g-binary-editor__grid-table {
+  min-width: max-content;
+  padding-bottom: 8px;
+}
+
+.g-binary-editor__grid-row {
+  display: flex;
+  align-items: stretch;
+  height: var(--binary-row-height, 22px);
+  line-height: var(--binary-row-height, 22px);
+  user-select: none;
+}
+
+.g-binary-editor__grid-row--even {
+  background: rgb(var(--c-slate-50, 248 250 252) / 55%);
+}
+
+.g-binary-editor__grid-header {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: rgb(var(--c-slate-100, 241 245 249));
+  border-bottom: 1px solid rgb(var(--c-slate-300, 203 213 225));
+  color: rgb(var(--c-slate-500, 100 116 139));
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.g-binary-editor__spacer {
+  width: 1px;
+}
+
+.g-binary-editor__addr-col {
+  position: relative;
+  flex: 0 0 auto;
+  width: 86px;
+  padding: 0 8px 0 10px;
+  text-align: right;
+  color: rgb(var(--c-slate-500, 100 116 139));
+  background: rgb(var(--c-slate-50, 248 250 252));
+  border-right: 1px solid rgb(var(--c-slate-200, 226 232 240));
+  box-sizing: border-box;
+}
+
+.g-binary-editor__grid-header .g-binary-editor__addr-col {
+  background: rgb(var(--c-slate-100, 241 245 249));
+  text-align: center;
+}
+
+.g-binary-editor__addr-col--bookmarked::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: rgb(var(--c-amber-500, 245 158 11));
+}
+
+.g-binary-editor__addr-text {
+  display: block;
+}
+
+.g-binary-editor__grid-row:hover .g-binary-editor__addr-text {
+  opacity: 0;
+}
+
+.g-binary-editor__copy-line {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: rgb(var(--c-slate-500, 100 116 139));
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+}
+
+.g-binary-editor__grid-row:hover .g-binary-editor__copy-line,
+.g-binary-editor__copy-line:focus-visible,
+.g-binary-editor__copy-line--done {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.g-binary-editor__copy-line:hover {
+  background: rgb(var(--c-slate-200, 226 232 240));
+  color: rgb(var(--c-slate-800, 30 41 59));
+}
+
+.g-binary-editor__copy-line--done {
+  color: rgb(var(--c-emerald-600, 5 150 105));
+}
+
+.g-binary-editor__hex-col {
+  display: inline-flex;
+  flex: 0 0 var(--binary-hex-width);
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 8px;
+  border-right: 1px solid rgb(var(--c-slate-200, 226 232 240));
+}
+
+.g-binary-editor__ascii-col {
+  display: inline-flex;
+  flex: 0 0 var(--binary-ascii-width);
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 8px;
+}
+
+.g-binary-editor__hex-cell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 100%;
+  cursor: pointer;
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+
+.g-binary-editor__hex-cell--group-mid {
+  margin-left: 6px;
+  padding-left: 6px;
+  width: 28px;
+  border-left: 1px solid rgb(var(--c-slate-300, 203 213 225));
+  border-radius: 0 2px 2px 0;
+}
+
+.g-binary-editor__hex-cell--group-sub {
+  margin-left: 3px;
+}
+
+.g-binary-editor__ascii-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 100%;
+  cursor: pointer;
+  border-radius: 1px;
+  box-sizing: border-box;
+}
+
+.g-binary-editor__ascii-cell--group-mid {
+  margin-left: 3px;
+}
+
+.g-binary-editor__byte--zero {
+  color: rgb(var(--c-slate-400, 148 163 184));
+}
+
+.g-binary-editor__byte--high {
+  color: rgb(var(--c-indigo-700, 67 56 202));
+}
+
+.g-binary-editor__byte--dirty {
+  color: rgb(var(--c-rose-600, 225 29 72));
+  background: rgb(var(--c-rose-50, 255 241 242));
+  font-weight: 600;
+}
+
+.g-binary-editor__byte--hl-match {
+  background: rgb(var(--c-amber-100, 254 243 199));
+  box-shadow: inset 0 0 0 1px rgb(var(--c-amber-400, 251 191 36));
+}
+
+.g-binary-editor__byte--hl-current {
+  background: rgb(var(--c-amber-300, 252 211 77));
+  box-shadow: inset 0 0 0 1px rgb(var(--c-amber-600, 217 119 6));
+}
+
+.g-binary-editor__byte--selected {
+  background: rgb(var(--c-blue-200, 191 219 254) / 75%);
+}
+
+.g-binary-editor__byte--cursor {
+  box-shadow: inset 0 0 0 1.5px rgb(var(--c-blue-600, 37 99 235));
+  background: rgb(var(--c-blue-100, 219 234 254));
+}
+
+.g-binary-editor__byte--cursor-passive {
+  box-shadow: inset 0 0 0 1px rgb(var(--c-blue-400, 96 165 250));
+}
+
+.g-binary-editor__byte--nibble {
+  background: rgb(var(--c-amber-200, 253 230 138));
+  color: rgb(var(--c-amber-900, 120 53 15));
+  box-shadow: inset 0 -2px 0 rgb(var(--c-amber-600, 217 119 6));
+}
+
+.g-binary-editor__byte--bookmarked {
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--c-amber-500, 245 158 11));
+  text-underline-offset: 2px;
+}
+
+/* 预留 Templates / 外部区间高亮调色板 */
+.g-binary-editor__hl--blue {
+  background: rgb(var(--c-blue-100, 219 234 254) / 75%);
+}
+
+.g-binary-editor__hl--green {
+  background: rgb(var(--c-emerald-100, 209 250 229) / 80%);
+}
+
+.g-binary-editor__hl--amber {
+  background: rgb(var(--c-amber-100, 254 243 199) / 85%);
+}
+
+.g-binary-editor__hl--red {
+  background: rgb(var(--c-rose-100, 255 228 230) / 80%);
+}
+
+.g-binary-editor__hl--violet {
+  background: rgb(var(--c-violet-100, 237 233 254) / 80%);
+}
+
+.g-binary-editor__hl--cyan {
+  background: rgb(var(--c-cyan-100, 207 250 254) / 80%);
+}
+
+.g-binary-editor__inline-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1.5px solid rgb(var(--c-blue-600, 37 99 235));
+  border-radius: 2px;
+  background: rgb(var(--c-white, 255 255 255));
+  color: rgb(var(--c-blue-700, 29 78 216));
+  font: inherit;
+  text-align: center;
+  text-transform: uppercase;
+  outline: none;
+  z-index: 4;
+}

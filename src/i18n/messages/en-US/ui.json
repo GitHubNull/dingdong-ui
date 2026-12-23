@@ -635,6 +635,134 @@
         "pink": "Pink",
         "red": "Red"
       }
+    },
+    "binaryEditor": {
+      "empty": "No binary data",
+      "toolbar": {
+        "undo": "Undo (Ctrl+Z)",
+        "redo": "Redo (Ctrl+Y)",
+        "copyHex": "Copy Hex (Ctrl+C)",
+        "copyBytes": "Copy raw bytes (Ctrl+Shift+C)",
+        "paste": "Paste overwrite (Ctrl+V)",
+        "fill": "Fill selection",
+        "fillPlaceholder": "FF",
+        "fillApply": "Fill",
+        "fillTitle": "Fill selected bytes with a hex value",
+        "search": "Find (Ctrl+F)",
+        "replace": "Find & Replace (Ctrl+H)",
+        "goto": "Go to offset (Ctrl+G)",
+        "bookmark": "Add / toggle bookmark (Ctrl+B)",
+        "checksum": "Checksum",
+        "bytesPerLine": "Bytes per line",
+        "colsAuto": "Auto",
+        "cols8": "8",
+        "cols16": "16",
+        "minimap": "Minimap",
+        "inspector": "Data Inspector",
+        "help": "Shortcuts & help",
+        "copied": "Copied"
+      },
+      "help": {
+        "title": "Shortcuts & usage",
+        "nav": "Arrows / PgUp / PgDn / Home / End to navigate; hold Shift to extend selection",
+        "edit": "Type 0-9 / A-F in Hex pane or printable chars in ASCII pane to overwrite in place (fixed length)",
+        "search": "Ctrl+F to find, Ctrl+H to replace, Ctrl+G to jump to offset",
+        "bookmark": "Ctrl+B to add or remove a bookmark at the cursor",
+        "clipboard": "Ctrl+C copy Hex, Ctrl+Shift+C copy raw bytes, Ctrl+V paste overwrite, Ctrl+Z/Y undo/redo"
+      },
+      "search": {
+        "modeHex": "Hex",
+        "modeText": "Text",
+        "hexPlaceholder": "Hex bytes, e.g. 4D 5A 90 00",
+        "textPlaceholder": "Search text...",
+        "caseSensitive": "Match case",
+        "prev": "Previous match",
+        "next": "Next match",
+        "matchCount": "{current} / {total}",
+        "noMatch": "No matches",
+        "searching": "Searching...",
+        "replacePlaceholder": "Overwrite with (Hex or text by mode)",
+        "replaceCurrent": "Replace",
+        "replaceAll": "Replace all",
+        "invalidHex": "Enter an even number of valid hex digits",
+        "close": "Close find bar"
+      },
+      "goto": {
+        "title": "Go to offset",
+        "placeholder": "e.g. 0x100 or 256",
+        "rangeHint": "Valid range: 0x0 – 0x{max} (0 – {maxDec})",
+        "invalid": "Offset out of range or invalid format",
+        "go": "Go"
+      },
+      "side": {
+        "inspector": "Inspector",
+        "bookmarks": "Bookmarks",
+        "checksum": "Checksum",
+        "collapse": "Collapse sidebar"
+      },
+      "inspector": {
+        "endianness": "Endianness",
+        "le": "LE",
+        "be": "BE",
+        "offset": "Offset",
+        "type": "Type",
+        "value": "Value",
+        "copyValue": "Click to copy value",
+        "copied": "Copied",
+        "binary": "Binary (8-bit)",
+        "char": "ASCII Char",
+        "int8": "Int8",
+        "uint8": "UInt8",
+        "int16": "Int16",
+        "uint16": "UInt16",
+        "int32": "Int32",
+        "uint32": "UInt32",
+        "int64": "Int64",
+        "uint64": "UInt64",
+        "float32": "Float32",
+        "float64": "Float64",
+        "unixTime": "Unix Time32",
+        "utf8": "UTF-8",
+        "utf16": "UTF-16"
+      },
+      "bookmarks": {
+        "add": "Bookmark cursor",
+        "labelPlaceholder": "Bookmark note (optional)",
+        "empty": "No bookmarks yet. Press Ctrl+B or add above",
+        "jump": "Jump to offset 0x{offset}",
+        "remove": "Delete bookmark"
+      },
+      "checksum": {
+        "algorithm": "Algorithm",
+        "scope": "Scope",
+        "scopeAll": "Full document",
+        "scopeSelection": "Selection",
+        "calculate": "Calculate",
+        "calculating": "Calculating...",
+        "copy": "Copy hash",
+        "copied": "Copied",
+        "empty": "Choose algorithm and scope, then calculate (executed by host)",
+        "error": "Calculation failed: {message}"
+      },
+      "grid": {
+        "offset": "Offset",
+        "hex": "Hex",
+        "ascii": "ASCII",
+        "copyLine": "Copy line",
+        "editHint": "Double-click or type hex digits to overwrite byte"
+      },
+      "minimap": {
+        "title": "Click or drag to jump to offset"
+      },
+      "status": {
+        "offset": "Offset",
+        "selection": "Sel",
+        "size": "Size",
+        "byte": "Byte",
+        "modeOverwrite": "OVR",
+        "modeReadonly": "RO",
+        "modified": "Modified ({count})"
+      }
     }
   },
   "request": {

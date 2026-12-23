@@ -635,6 +635,134 @@
         "pink": "粉色",
         "red": "红色"
       }
+    },
+    "binaryEditor": {
+      "empty": "暂无二进制数据",
+      "toolbar": {
+        "undo": "撤销 (Ctrl+Z)",
+        "redo": "重做 (Ctrl+Y)",
+        "copyHex": "复制 Hex (Ctrl+C)",
+        "copyBytes": "复制原始字节 (Ctrl+Shift+C)",
+        "paste": "粘贴覆写 (Ctrl+V)",
+        "fill": "填充选区",
+        "fillPlaceholder": "FF",
+        "fillApply": "填充",
+        "fillTitle": "用指定字节填充当前选区",
+        "search": "查找 (Ctrl+F)",
+        "replace": "查找与替换 (Ctrl+H)",
+        "goto": "跳转到偏移 (Ctrl+G)",
+        "bookmark": "添加/切换书签 (Ctrl+B)",
+        "checksum": "校验和",
+        "bytesPerLine": "每行字节数",
+        "colsAuto": "自动",
+        "cols8": "8",
+        "cols16": "16",
+        "minimap": "小地图",
+        "inspector": "数据检视器",
+        "help": "快捷键说明",
+        "copied": "已复制"
+      },
+      "help": {
+        "title": "快捷键与操作说明",
+        "nav": "方向键 / PgUp / PgDn / Home / End 移动光标，按住 Shift 扩选",
+        "edit": "Hex 区直接键入 0-9 / A-F 原地覆写，ASCII 区键入可见字符覆写（定长不增删）",
+        "search": "Ctrl+F 查找，Ctrl+H 替换，Ctrl+G 跳转到偏移",
+        "bookmark": "Ctrl+B 在当前偏移添加或移除书签",
+        "clipboard": "Ctrl+C 复制 Hex，Ctrl+Shift+C 复制原始字节，Ctrl+V 粘贴覆写，Ctrl+Z/Y 撤销重做"
+      },
+      "search": {
+        "modeHex": "Hex",
+        "modeText": "文本",
+        "hexPlaceholder": "输入十六进制字节，如 4D 5A 90 00",
+        "textPlaceholder": "输入文本内容...",
+        "caseSensitive": "区分大小写",
+        "prev": "上一个匹配",
+        "next": "下一个匹配",
+        "matchCount": "{current} / {total}",
+        "noMatch": "无匹配",
+        "searching": "搜索中...",
+        "replacePlaceholder": "覆写为（Hex 或文本，按当前模式）",
+        "replaceCurrent": "替换当前",
+        "replaceAll": "全部替换",
+        "invalidHex": "请输入偶数位有效十六进制字节",
+        "close": "关闭搜索栏"
+      },
+      "goto": {
+        "title": "跳转到偏移",
+        "placeholder": "如 0x100 或 256",
+        "rangeHint": "有效范围：0x0 ~ 0x{max}（0 ~ {maxDec}）",
+        "invalid": "偏移量超出范围或格式无效",
+        "go": "跳转"
+      },
+      "side": {
+        "inspector": "数据检视",
+        "bookmarks": "书签",
+        "checksum": "校验和",
+        "collapse": "收起侧栏"
+      },
+      "inspector": {
+        "endianness": "字节序",
+        "le": "小端 LE",
+        "be": "大端 BE",
+        "offset": "偏移",
+        "type": "类型",
+        "value": "解析值",
+        "copyValue": "点击复制解析值",
+        "copied": "已复制",
+        "binary": "Binary (8-bit)",
+        "char": "ASCII Char",
+        "int8": "Int8",
+        "uint8": "UInt8",
+        "int16": "Int16",
+        "uint16": "UInt16",
+        "int32": "Int32",
+        "uint32": "UInt32",
+        "int64": "Int64",
+        "uint64": "UInt64",
+        "float32": "Float32",
+        "float64": "Float64",
+        "unixTime": "Unix Time32",
+        "utf8": "UTF-8",
+        "utf16": "UTF-16"
+      },
+      "bookmarks": {
+        "add": "标记当前位置",
+        "labelPlaceholder": "书签备注（可选）",
+        "empty": "暂无书签，按 Ctrl+B 或点击上方添加",
+        "jump": "跳转到偏移 0x{offset}",
+        "remove": "删除书签"
+      },
+      "checksum": {
+        "algorithm": "算法",
+        "scope": "计算范围",
+        "scopeAll": "全文",
+        "scopeSelection": "当前选区",
+        "calculate": "计算校验和",
+        "calculating": "计算中...",
+        "copy": "复制哈希",
+        "copied": "已复制",
+        "empty": "选择算法与范围后点击计算（由宿主后端执行）",
+        "error": "计算失败：{message}"
+      },
+      "grid": {
+        "offset": "偏移",
+        "hex": "十六进制",
+        "ascii": "ASCII",
+        "copyLine": "复制本行",
+        "editHint": "双击或直接键入十六进制覆写字节"
+      },
+      "minimap": {
+        "title": "点击或拖动快速定位偏移"
+      },
+      "status": {
+        "offset": "偏移",
+        "selection": "选区",
+        "size": "大小",
+        "byte": "字节",
+        "modeOverwrite": "OVR 覆写",
+        "modeReadonly": "RO 只读",
+        "modified": "已修改 ({count})"
+      }
     }
   },
   "request": {

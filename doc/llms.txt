@@ -26,7 +26,10 @@
 - [反馈](参考/反馈.md): GSpeedDial 等
 - [表单](参考/表单.md): GInputTags 等
 - [基础](参考/基础.md): GSelect/GButton 等
-- [展示](参考/展示.md): GHttpMessageViewer/GScreenshotAnnotator 等
+- [展示](参考/展示.md): 卡片/表格/虚拟列表等
+- [展示-报文](参考/展示-报文.md): GHttpMessageViewer 及子组件
+- [展示-标注](参考/展示-标注.md): GScreenshotAnnotator
+- [展示-二进制](参考/展示-二进制.md): GBinaryEditor
 
 ## 使用教程
 

@@ -1,6 +1,9 @@
 import basicDocs from '../../../doc/参考/基础.md?raw'
 import formDocs from '../../../doc/参考/表单.md?raw'
 import displayDocs from '../../../doc/参考/展示.md?raw'
+import httpViewerDocs from '../../../doc/参考/展示-报文.md?raw'
+import screenshotAnnotatorDocs from '../../../doc/参考/展示-标注.md?raw'
+import binaryEditorDocs from '../../../doc/参考/展示-二进制.md?raw'
 import dataTableDocs from '../../../doc/参考/数据表格.md?raw'
 import treeListDocs from '../../../doc/参考/树与列表.md?raw'
 import navigationDocs from '../../../doc/参考/导航.md?raw'
@@ -12,6 +15,9 @@ const sources = [
   basicDocs,
   formDocs,
   displayDocs,
+  httpViewerDocs,
+  screenshotAnnotatorDocs,
+  binaryEditorDocs,
   dataTableDocs,
   treeListDocs,
   navigationDocs,

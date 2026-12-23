@@ -31,6 +31,7 @@ export const demoThumbs: Record<string, ThumbKind> = {
   GCodeEditor: 'input',
   GHttpMessageViewer: 'display',
   GScreenshotAnnotator: 'display',
+  GBinaryEditor: 'display',
   GColumnConfigEditor: 'form',
   // 展示
   GCard: 'dataview',
