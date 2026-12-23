@@ -2,6 +2,21 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.14.0] - 2026-12-24
+
+### Added
+
+- 新组件 `GBinaryEditor`（展示分包，简化版 010 Editor 风格二进制编辑查看器，零新增第三方依赖）：
+  - 文档抽象：`MemoryBinaryDocument` / `SourceBinaryDocument`（懒加载接口预留）与 `BinaryUndoStack` 撤销栈；覆写 + 块操作（禁插入删除、不改长度），统一文档类型 + `v-model` 便捷入口。
+  - 数据检查器面板：LE/BE 实时解析 Binary / Char / Int8–UInt64 / Float32 / Float64 / Unix Time32 / UTF-8 / UTF-16；字节搜索（hex / 文本）、跳转、哈希（全量 / 选区 / 错误区）。
+  - 显示与交互：每行字节数配置、十六进制 / 十进制地址、小地图、虚拟滚动、高亮与书签、状态栏、键盘导航、复制粘贴（`useBinaryClipboard`）；新增 `ui.binaryEditor.*` zh-CN / en-US 词条。
+  - 导出工具与类型：`BinaryDocument`、`BinaryDataSource`、`BinaryByteRange`、`BinaryEditRegion`、`BinaryChangePatch`、`BinaryChangeEvent`、`BinaryEditorProps`、`BinaryHighlightRange`、`BinaryBookmark`、`BinarySearchQuery` 等；展示分包 barrel 导出 `GBinaryEditor`。
+- showcase：GCodeEditor / GHttpMessageViewer / GScreenshotAnnotator 演示按特性拆细（24 / 19 / 21 节，全特性覆盖 + 由简入繁，每节 keywords）+ 新增 `GlobalSearch` 全站搜索与组件页页内特性过滤；ApiReference 渲染器升级（递归嵌套列表、有序列表、标题行内 code、表头 `scope=col`）；`doc/参考/展示.md` 拆为 报文 / 标注 / 二进制 三个专题页，参考页取值枚举统一二级无序列表，API 参考排版定稿（PrimeVue 基底 + 满宽对齐 + 间距分层 + 圆点分级）。
+
+### Fixed
+
+- `GCodeEditor` `useEditorSettings` 初始 `lineHeight` 补 8~120 钳制（与 `setLineHeight` 同一口径，非法值回退 20），消除初始值与运行时钳制不一致。
+
 ## [0.13.0] - 2026-12-23
 
 ### Added
