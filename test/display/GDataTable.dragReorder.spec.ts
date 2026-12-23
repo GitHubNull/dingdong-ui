@@ -71,7 +71,7 @@ describe('GDataTable 行拖拽手柄图标', () => {
     expect(defaultHandle.find('svg path').attributes('d')).toBe('M5 7h14M5 12h14M5 17h14')
     expect(defaultHandle.find('i').exists()).toBe(false)
     const css = readFileSync(resolve(process.cwd(), 'src/components/ui/display/GDataTable.styles.css'), 'utf8')
-    expect(css).toMatch(/\.g-datatable__reorder-handle\)\s*\{[^}]*cursor-move/)
+    expect(css).toMatch(/\.g-datatable__reorder-handle\)\s*\{[^}]*cursor:\s*var\(--g-datatable-drag-cursor/)
 
     const byClass = mountTable({}, () => [
       h(GColumn, { rowReorder: true, reorderableColumn: false, rowReorderIcon: 'fas fa-bars' }),
@@ -394,6 +394,24 @@ describe('GDataTable 选中整列块拖拽换序', () => {
     expect(colEvent.mode).toBe('selection')
     expect(wrapper.emitted('row-reorder')).toBeUndefined()
     expect(wrapper.findAll('.g-datatable__header-cell').map(th => th.text())).toEqual(['B', 'C', 'A', 'D'])
+  })
+})
+
+describe('GDataTable 拖拽光标配置 dragCursor', () => {
+  it('默认 move，可配 grab/grabbing 枚举与任意合法 CSS cursor 字符串；空值回退 move', async () => {
+    const wrapper = mountTable({ reorderableColumns: true })
+    const root = wrapper.element as HTMLElement
+    expect(root.style.getPropertyValue('--g-datatable-drag-cursor')).toBe('move')
+    await wrapper.setProps({ dragCursor: 'grab' })
+    expect(root.style.getPropertyValue('--g-datatable-drag-cursor')).toBe('grab')
+    await wrapper.setProps({ dragCursor: 'grabbing' })
+    expect(root.style.getPropertyValue('--g-datatable-drag-cursor')).toBe('grabbing')
+    await wrapper.setProps({ dragCursor: 'url(/custom.cur) 4 4, pointer' })
+    expect(root.style.getPropertyValue('--g-datatable-drag-cursor')).toBe('url(/custom.cur) 4 4, pointer')
+    await wrapper.setProps({ dragCursor: '' })
+    expect(root.style.getPropertyValue('--g-datatable-drag-cursor')).toBe('move')
+    const css = readFileSync(resolve(process.cwd(), 'src/components/ui/display/GDataTable.styles.css'), 'utf8')
+    expect(css.match(/var\(--g-datatable-drag-cursor/g)?.length ?? 0).toBeGreaterThanOrEqual(4)
   })
 })
 

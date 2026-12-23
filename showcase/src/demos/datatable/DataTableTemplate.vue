@@ -21,7 +21,7 @@
         </template>
         <template #body="{ data }">
           <div class="flex items-center gap-2">
-            <span class="h-7 w-7 shrink-0 rounded-md" :class="data.tone" aria-hidden="true" />
+            <img :src="data.image" alt="" class="h-7 w-7 shrink-0 rounded-md object-cover" />
             <div class="flex flex-col">
               <span class="font-medium">{{ data.name }}</span>
               <span class="text-xs text-gray-500">{{ data.code }}</span>

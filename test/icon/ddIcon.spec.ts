@@ -32,7 +32,7 @@ vi.mock('vue', async () => {
 })
 
 describe('DdIcon 注册表', () => {
-  it('联合类型由十类清单组装且全局唯一（365 个）', () => {
+  it('联合类型由十类清单组装且全局唯一（367 个）', () => {
     const all = [
       ...DD_ICON_NAMES_NAV,
       ...DD_ICON_NAMES_PLUGIN,
@@ -45,7 +45,7 @@ describe('DdIcon 注册表', () => {
       ...DD_ICON_NAMES_WIDGET,
       ...DD_ICON_NAMES_PLATFORM
     ]
-    expect(DD_ICON_NAMES).toHaveLength(365)
+    expect(DD_ICON_NAMES).toHaveLength(367)
     expect([...DD_ICON_NAMES]).toEqual(all)
     expect(new Set(all).size).toBe(all.length)
   })

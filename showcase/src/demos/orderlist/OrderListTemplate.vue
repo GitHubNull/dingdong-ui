@@ -19,7 +19,7 @@
         <template #option="{ option, index, selected }">
           <div class="flex flex-wrap p-1 items-center gap-4 w-full">
             <span class="w-4 shrink-0 text-right text-xs tabular-nums opacity-60">{{ index + 1 }}</span>
-            <span class="h-12 w-12 shrink-0 rounded" :class="option.thumb" aria-hidden="true" />
+            <img :src="option.image" alt="" class="h-12 w-12 shrink-0 rounded object-cover" />
             <div class="flex-1 flex flex-col min-w-0">
               <span class="font-medium text-sm">{{ option.name }}</span>
               <span class="text-sm" :class="selected ? 'text-inherit' : 'text-gray-500'">
@@ -56,18 +56,18 @@ interface Product {
   categoryZh: string
   categoryEn: string
   price: number
-  thumb: string
+  image: string
 }
 
 const products = ref<Product[]>([
-  { id: 1, name: 'Bamboo Watch', categoryZh: '配饰', categoryEn: 'Accessories', price: 65, thumb: 'bg-gradient-to-br from-amber-300 to-amber-500' },
-  { id: 2, name: 'Black Watch', categoryZh: '配饰', categoryEn: 'Accessories', price: 72, thumb: 'bg-gradient-to-br from-slate-500 to-slate-800' },
-  { id: 3, name: 'Blue Band', categoryZh: '健身', categoryEn: 'Fitness', price: 79, thumb: 'bg-gradient-to-br from-sky-300 to-blue-600' },
-  { id: 4, name: 'Blue T-Shirt', categoryZh: '服饰', categoryEn: 'Clothing', price: 29, thumb: 'bg-gradient-to-br from-cyan-300 to-sky-500' },
-  { id: 5, name: 'Bracelet', categoryZh: '配饰', categoryEn: 'Accessories', price: 15, thumb: 'bg-gradient-to-br from-rose-300 to-rose-500' },
-  { id: 6, name: 'Brown Purse', categoryZh: '配饰', categoryEn: 'Accessories', price: 80, thumb: 'bg-gradient-to-br from-orange-300 to-amber-700' },
-  { id: 7, name: 'Chakra Bracelet', categoryZh: '配饰', categoryEn: 'Accessories', price: 32, thumb: 'bg-gradient-to-br from-teal-300 to-emerald-600' },
-  { id: 8, name: 'Galaxy Earrings', categoryZh: '配饰', categoryEn: 'Accessories', price: 34, thumb: 'bg-gradient-to-br from-indigo-300 to-violet-600' }
+  { id: 1, name: 'Bamboo Watch', categoryZh: '配饰', categoryEn: 'Accessories', price: 65, image: '/images/products/bamboo-watch.webp' },
+  { id: 2, name: 'Black Watch', categoryZh: '配饰', categoryEn: 'Accessories', price: 72, image: '/images/products/black-watch.webp' },
+  { id: 3, name: 'Blue Band', categoryZh: '健身', categoryEn: 'Fitness', price: 79, image: '/images/products/blue-band.webp' },
+  { id: 4, name: 'Blue T-Shirt', categoryZh: '服饰', categoryEn: 'Clothing', price: 29, image: '/images/products/blue-tshirt.webp' },
+  { id: 5, name: 'Bracelet', categoryZh: '配饰', categoryEn: 'Accessories', price: 15, image: '/images/products/bracelet.webp' },
+  { id: 6, name: 'Brown Purse', categoryZh: '配饰', categoryEn: 'Accessories', price: 80, image: '/images/products/brown-purse.webp' },
+  { id: 7, name: 'Chakra Bracelet', categoryZh: '配饰', categoryEn: 'Accessories', price: 32, image: '/images/products/chakra-bracelet.webp' },
+  { id: 8, name: 'Galaxy Earrings', categoryZh: '配饰', categoryEn: 'Accessories', price: 34, image: '/images/products/galaxy-earrings.webp' }
 ])
 
 const selection = ref<Product[]>([])

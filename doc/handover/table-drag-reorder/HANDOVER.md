@@ -135,3 +135,10 @@
 - [x] 文档：`doc/参考/数据表格.md`、`doc/组件/GDataTable.md`、showcase 行拖拽/新增列选中演示（如需）
 - [x] 门禁：type-check / test / pack；浏览器验收（showcase 或 tmp demo）
 - [x] 结果记录：`RESULT-2026-12-23.md` + 索引状态更新（实现中 → 待验收/已完成）
+
+## 10. 补充需求（2026-12-23，已随 0.10.8 发布）：拖拽光标可配置 `dragCursor`
+
+- 表级统一 prop：`GDataTable` 与 `GTable` 新增 `dragCursor?: DragCursor`（默认 `'move'` 四向箭头，保持 0.10.7 行为）。
+- 取值：`DragCursor = 'move' | 'grab' | 'grabbing' | 'pointer' | 'all-scroll' | 'default' | (string & {})`（常用枚举 + 任意合法 CSS cursor 字符串）；空值回退 `move`。
+- 实现：根节点写入 CSS 变量 `--g-datatable-drag-cursor` / `--g-table-drag-cursor`，所有拖拽提示规则改为 `cursor: var(--…, move)`；覆盖 GDataTable 可拖列头、行拖拽手柄、选中整行可拖行、选中整列可拖单元格；GTable 可拖列头。原生拖拽进行中的系统光标仍由浏览器控制（CSS 不可配）。
+- 验证：单测断言默认/枚举/任意字符串/空值回退与 CSS 变量规则；浏览器核对计算光标。

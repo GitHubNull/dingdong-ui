@@ -18,11 +18,7 @@
       <template #content="{ item }">
         <div class="mb-4 rounded-xl border border-gray-200 bg-white p-5 text-left shadow-sm">
           <div class="mb-3 flex items-center gap-3">
-            <span
-              class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-blue-600"
-            >
-              {{ item.initials }}
-            </span>
+            <img :src="item.avatar" alt="" class="h-8 w-8 shrink-0 rounded-full object-cover" />
             <span class="font-bold text-gray-900">{{ item.title }}</span>
           </div>
           <p class="text-sm leading-relaxed text-gray-600">{{ item.description }}</p>
@@ -59,19 +55,19 @@ import { DdUndo, DdUser } from '../../../../src/components/ui/icon/ddCompatIcons
 import { RiBankCardLine, RiCheckboxBlankCircleLine, RiMapPin2Line, RiShoppingCart2Line, RiTruckLine } from '@remixicon/vue'
 import { i18n } from '../../../../src/i18n'
 import { GTimeline } from '../../../../src/components/ui/display/index.ts'
-import { createTimelineEvents } from '../shared/data'
+import { avatarImage, createTimelineEvents } from '../shared/data'
 
 const locale = computed(() => i18n.global.locale.value)
 function t(zh: string, en: string): string {
   return locale.value === 'zh-CN' ? zh : en
 }
 
-const decorations: Array<{ icon: Component; color: string; initials: string }> = [
-  { icon: RiShoppingCart2Line, color: 'bg-blue-500', initials: 'JD' },
-  { icon: RiBankCardLine, color: 'bg-green-500', initials: 'SY' },
-  { icon: RiTruckLine, color: 'bg-orange-500', initials: 'MK' },
-  { icon: DdUser, color: 'bg-violet-500', initials: 'LT' },
-  { icon: DdUndo, color: 'bg-rose-500', initials: 'KF' }
+const decorations: Array<{ icon: Component; color: string; avatar: string }> = [
+  { icon: RiShoppingCart2Line, color: 'bg-blue-500', avatar: avatarImage(0) },
+  { icon: RiBankCardLine, color: 'bg-green-500', avatar: avatarImage(1) },
+  { icon: RiTruckLine, color: 'bg-orange-500', avatar: avatarImage(2) },
+  { icon: DdUser, color: 'bg-violet-500', avatar: avatarImage(3) },
+  { icon: DdUndo, color: 'bg-rose-500', avatar: avatarImage(4) }
 ]
 
 const localizedDetails = computed<Record<string, string[]>>(() => ({

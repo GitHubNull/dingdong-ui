@@ -9,7 +9,7 @@
       </template>
       <template #option="{ option, selected }">
         <div class="flex w-full min-w-0 items-center gap-3 p-1">
-          <GAvatar :text="option.name" :size="36" :background-color="option.bg" color="#ffffff" />
+          <GAvatar :src="option.avatar" :size="36" />
           <div class="flex min-w-0 flex-1 flex-col">
             <span class="text-sm font-medium truncate">{{ option.name }}</span>
             <span class="text-sm" :class="selected ? 'text-inherit' : 'text-gray-500'">
@@ -37,6 +37,7 @@ import { computed, ref } from 'vue'
 import { RiBriefcaseLine } from '@remixicon/vue'
 import { i18n } from '../../../../src/i18n'
 import { GAvatar, GPickList } from '../../../../src/components/ui/display/index.ts'
+import { avatarImage } from '../shared/data'
 
 const locale = computed(() => i18n.global.locale.value)
 function t(zh: string, en: string): string {
@@ -49,19 +50,19 @@ interface Expert {
   roleEn: string
   deptZh: string
   deptEn: string
-  bg: string
+  avatar: string
 }
 
 const experts = ref<Expert[][]>([
   [
-    { name: 'Amy Elsner', roleZh: '交互设计专家', roleEn: 'Interaction Design Lead', deptZh: '设计', deptEn: 'Design', bg: '#6366f1' },
-    { name: 'Bernardo Dominic', roleZh: '前端性能专家', roleEn: 'Frontend Performance Lead', deptZh: '研发', deptEn: 'R&D', bg: '#8b5cf6' },
-    { name: 'Onyama Limba', roleZh: '用户研究专家', roleEn: 'User Research Lead', deptZh: '设计', deptEn: 'Design', bg: '#10b981' },
-    { name: 'Stephen Shaw', roleZh: '应用安全专家', roleEn: 'Application Security Lead', deptZh: '安全', deptEn: 'Security', bg: '#f97316' },
-    { name: 'Elwin Sharvill', roleZh: '数据平台专家', roleEn: 'Data Platform Lead', deptZh: '数据', deptEn: 'Data', bg: '#ef4444' },
-    { name: 'Ioni Bowcher', roleZh: '云原生专家', roleEn: 'Cloud Native Lead', deptZh: '基础架构', deptEn: 'Infra', bg: '#14b8a6' },
-    { name: 'Ivan Magalhaes', roleZh: '视觉设计专家', roleEn: 'Visual Design Lead', deptZh: '设计', deptEn: 'Design', bg: '#2563eb' },
-    { name: 'Xuxue Feng', roleZh: '系统架构专家', roleEn: 'System Architect', deptZh: '研发', deptEn: 'R&D', bg: '#db2777' }
+    { name: 'Amy Elsner', roleZh: '交互设计专家', roleEn: 'Interaction Design Lead', deptZh: '设计', deptEn: 'Design', avatar: avatarImage(0) },
+    { name: 'Bernardo Dominic', roleZh: '前端性能专家', roleEn: 'Frontend Performance Lead', deptZh: '研发', deptEn: 'R&D', avatar: avatarImage(1) },
+    { name: 'Onyama Limba', roleZh: '用户研究专家', roleEn: 'User Research Lead', deptZh: '设计', deptEn: 'Design', avatar: avatarImage(2) },
+    { name: 'Stephen Shaw', roleZh: '应用安全专家', roleEn: 'Application Security Lead', deptZh: '安全', deptEn: 'Security', avatar: avatarImage(3) },
+    { name: 'Elwin Sharvill', roleZh: '数据平台专家', roleEn: 'Data Platform Lead', deptZh: '数据', deptEn: 'Data', avatar: avatarImage(4) },
+    { name: 'Ioni Bowcher', roleZh: '云原生专家', roleEn: 'Cloud Native Lead', deptZh: '基础架构', deptEn: 'Infra', avatar: avatarImage(5) },
+    { name: 'Ivan Magalhaes', roleZh: '视觉设计专家', roleEn: 'Visual Design Lead', deptZh: '设计', deptEn: 'Design', avatar: avatarImage(6) },
+    { name: 'Xuxue Feng', roleZh: '系统架构专家', roleEn: 'System Architect', deptZh: '研发', deptEn: 'R&D', avatar: avatarImage(7) }
   ],
   []
 ])

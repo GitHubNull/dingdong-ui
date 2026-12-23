@@ -10,13 +10,7 @@
             :class="{ 'border-t border-slate-200': index !== 0 }"
           >
             <div class="relative sm:w-40 sm:shrink-0">
-              <div
-                class="flex h-28 items-center justify-center rounded-md"
-                :class="thumbClass(item.id)"
-                aria-hidden="true"
-              >
-                <DdImage size="36" class="text-white/80" />
-              </div>
+              <img :src="item.image" alt="" class="h-28 w-full rounded-md object-cover" loading="lazy" />
               <span
                 class="absolute left-1 top-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
                 :class="inventoryBadgeClass[item.inventoryStatus]"
@@ -64,8 +58,8 @@
     <p class="text-xs text-gray-500">
       {{
         t(
-          '对齐官方 Basic：list 插槽渲染产品行，含渐变缩略块、库存徽标、名称、评分与价格，缺货商品禁用购买按钮。',
-          'Official Basic: the list slot renders product rows with gradient thumb, stock badge, name, rating and price; out-of-stock disables Buy Now.'
+          '对齐官方 Basic：list 插槽渲染产品行，含商品图缩略、库存徽标、名称、评分与价格，缺货商品禁用购买按钮。',
+          'Official Basic: the list slot renders product rows with product photo thumb, stock badge, name, rating and price; out-of-stock disables Buy Now.'
         )
       }}
     </p>
@@ -74,7 +68,6 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { DdImage } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { RiHeartLine, RiShoppingCartLine, RiStarFill } from '@remixicon/vue'
 import { i18n } from '../../../../src/i18n'
 import { GDataView } from '../../../../src/components/ui/display/index.ts'
@@ -88,18 +81,6 @@ function t(zh: string, en: string): string {
 
 const products = createProducts(5)
 
-const thumbClasses = [
-  'bg-gradient-to-br from-amber-300 to-amber-500',
-  'bg-gradient-to-br from-sky-300 to-blue-500',
-  'bg-gradient-to-br from-emerald-300 to-emerald-600',
-  'bg-gradient-to-br from-rose-300 to-rose-500',
-  'bg-gradient-to-br from-violet-300 to-violet-600',
-  'bg-gradient-to-br from-slate-400 to-slate-700'
-]
-
-function thumbClass(id: number): string {
-  return thumbClasses[id % thumbClasses.length] ?? thumbClasses[0]
-}
 
 const categoryEn: Record<string, string> = {
   电子产品: 'Electronics',

@@ -41,9 +41,7 @@
       <GColumn field="name" :header="t('姓名', 'Name')" sortable :style="{ minWidth: '11rem' }">
         <template #body="{ data }">
           <div class="flex items-center gap-2">
-            <span class="flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium text-white" :class="data.tone">
-              {{ initials(data.name) }}
-            </span>
+            <img :src="data.avatar" alt="" class="h-8 w-8 shrink-0 rounded-full object-cover" />
             <span class="font-medium">{{ data.name }}</span>
           </div>
         </template>
@@ -58,9 +56,7 @@
       <GColumn field="representative" :header="t('代表', 'Representative')" sortable :style="{ minWidth: '10rem' }">
         <template #body="{ data }">
           <div class="flex items-center gap-2">
-            <span class="flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-medium text-white" :class="data.tone">
-              {{ initials(data.representative) }}
-            </span>
+            <img :src="data.representativeAvatar" alt="" class="h-7 w-7 shrink-0 rounded-full object-cover" />
             <span>{{ data.representative }}</span>
           </div>
         </template>
@@ -90,7 +86,6 @@ import {
   btnClass,
   createCustomers,
   customerBadgeClass,
-  initials,
   type CustomerItem
 } from '../shared/data'
 

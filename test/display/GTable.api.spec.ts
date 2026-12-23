@@ -159,6 +159,18 @@ describe('GTable remaining public API', () => {
     expect(headers[1].find('.g-table__reorder-indicator').exists()).toBe(false)
   })
 
+  it('dragCursor 默认 move，可配 grab 或任意合法 cursor 字符串，空值回退 move', async () => {
+    const w = make({ columnDraggable: true })
+    const root = w.element as HTMLElement
+    expect(root.style.getPropertyValue('--g-table-drag-cursor')).toBe('move')
+    await w.setProps({ dragCursor: 'grab' })
+    expect(root.style.getPropertyValue('--g-table-drag-cursor')).toBe('grab')
+    await w.setProps({ dragCursor: 'pointer' })
+    expect(root.style.getPropertyValue('--g-table-drag-cursor')).toBe('pointer')
+    await w.setProps({ dragCursor: '' })
+    expect(root.style.getPropertyValue('--g-table-drag-cursor')).toBe('move')
+  })
+
   it('列拖拽：悬停四向光标、左半区插到目标之前、相邻原地不通知、手柄起拖被忽略', async () => {
     const w = make({
       columnDraggable: true,
@@ -172,7 +184,7 @@ describe('GTable remaining public API', () => {
     const headers = w.findAll('th[data-column]')
     expect(headers[0].attributes('draggable')).toBe('true')
     const css = readFileSync(resolve(process.cwd(), 'src/components/ui/display/GTable.styles.css'), 'utf8')
-    expect(css).toMatch(/\.g-table__cell--header\[draggable="true"\]\s*\{[^}]*cursor:\s*move/)
+    expect(css).toMatch(/\.g-table__cell--header\[draggable="true"\]\s*\{[^}]*cursor:\s*var\(--g-table-drag-cursor/)
 
     // 从列宽手柄起拖不启动列拖
     await headers[0].find('.g-table__resize-handle').trigger('dragstart')

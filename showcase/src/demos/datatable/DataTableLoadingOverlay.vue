@@ -27,7 +27,7 @@
       <GColumn field="name" :header="t('名称', 'Name')" :style="{ minWidth: '12rem' }">
         <template #body="{ data }">
           <div class="flex items-center gap-3">
-            <span class="h-8 w-8 shrink-0 rounded-md shadow" :class="data.tone" aria-hidden="true" />
+            <img :src="data.image" alt="" class="h-8 w-8 shrink-0 rounded-md object-cover" />
             <span class="font-medium">{{ data.name }}</span>
           </div>
         </template>

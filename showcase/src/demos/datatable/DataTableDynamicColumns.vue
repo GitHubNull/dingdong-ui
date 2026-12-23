@@ -26,7 +26,7 @@
       >
         <template #body="{ data }">
           <span v-if="col.field === 'name'" class="flex items-center gap-2">
-            <span class="h-7 w-7 shrink-0 rounded-md" :class="data.tone" aria-hidden="true" />
+            <img :src="data.image" alt="" class="h-7 w-7 shrink-0 rounded-md object-cover" />
             <span class="font-medium">{{ data.name }}</span>
           </span>
           <span v-else-if="col.field === 'category'" class="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600">{{ data.category }}</span>

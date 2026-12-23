@@ -13,13 +13,7 @@
       <GColumn field="name" :header="t('产品', 'Product')">
         <template #body="{ data }">
           <div class="flex items-center gap-3">
-            <span
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-sm font-semibold text-white shadow"
-              :class="data.tone"
-              aria-hidden="true"
-            >
-              {{ initials(data.name) }}
-            </span>
+            <img :src="data.image" alt="" class="h-9 w-9 shrink-0 rounded-md object-cover" />
             <span class="font-medium truncate">{{ data.name }}</span>
           </div>
         </template>
@@ -61,7 +55,6 @@ import { GColumn, GDataTable } from '../../../../src/components/ui/display/index
 import {
   createProducts,
   INVENTORY_LABEL,
-  initials,
   inventoryBadgeClass,
   type InventoryStatus
 } from '../shared/data'

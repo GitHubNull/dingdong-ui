@@ -10,13 +10,7 @@
           <span class="whitespace-nowrap text-xs text-gray-400">{{ item.date }}</span>
         </template>
         <template #marker="{ item }">
-          <span
-            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
-            :class="item.tone"
-            aria-hidden="true"
-          >
-            {{ item.avatar }}
-          </span>
+          <img :src="item.avatarImage" alt="" class="h-8 w-8 shrink-0 rounded-full object-cover" />
         </template>
         <template #content="{ item }">
           <div class="pb-6">
@@ -59,7 +53,7 @@ import { computed } from 'vue'
 import { DdHistory, DdMinus } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../../src/i18n'
 import { GTimeline } from '../../../../src/components/ui/display/index.ts'
-import { createActivityFeed, initials } from '../shared/data'
+import { createActivityFeed } from '../shared/data'
 
 const locale = computed(() => i18n.global.locale.value)
 function t(zh: string, en: string): string {
@@ -111,7 +105,6 @@ const extras = computed<FeedExtra[]>(() => [
 const entries = computed(() =>
   createActivityFeed().map((item, index) => ({
     ...item,
-    avatar: initials(item.who),
     ...extras.value[index % extras.value.length]
   }))
 )

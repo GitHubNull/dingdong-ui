@@ -25,9 +25,7 @@
             class="flex flex-col gap-4 p-6 sm:flex-row sm:items-center"
             :class="{ 'border-t border-slate-200': index !== 0 }"
           >
-            <div class="flex h-24 w-full shrink-0 items-center justify-center rounded-md sm:w-32" :class="thumbClass(item.id)" aria-hidden="true">
-              <DdImage size="32" class="text-white/80" />
-            </div>
+            <img :src="item.image" alt="" class="h-24 shrink-0 w-full sm:w-32 rounded-md object-cover" loading="lazy" />
             <div class="flex min-w-0 flex-1 flex-col gap-1">
               <span class="text-sm font-medium text-slate-500">{{ categoryLabel(item.category) }}</span>
               <span class="text-lg font-medium text-slate-900">{{ item.name }}</span>
@@ -55,7 +53,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { DdImage } from '../../../../src/components/ui/icon/ddCompatIcons'
 import { RiStarFill } from '@remixicon/vue'
 import { i18n } from '../../../../src/i18n'
 import { GDataView } from '../../../../src/components/ui/display/index.ts'
@@ -86,18 +83,6 @@ const sortState = computed<{ field: string | null; order: 1 | -1 | null }>(() =>
   }
 })
 
-const thumbClasses = [
-  'bg-gradient-to-br from-amber-300 to-amber-500',
-  'bg-gradient-to-br from-sky-300 to-blue-500',
-  'bg-gradient-to-br from-emerald-300 to-emerald-600',
-  'bg-gradient-to-br from-rose-300 to-rose-500',
-  'bg-gradient-to-br from-violet-300 to-violet-600',
-  'bg-gradient-to-br from-slate-400 to-slate-700'
-]
-
-function thumbClass(id: number): string {
-  return thumbClasses[id % thumbClasses.length] ?? thumbClasses[0]
-}
 
 const categoryEn: Record<string, string> = {
   电子产品: 'Electronics',

@@ -18,7 +18,7 @@ export interface ProductItem {
   rating: number
   quantity: number
   inventoryStatus: InventoryStatus
-  tone: string
+  image: string
   description: string
 }
 
@@ -27,6 +27,17 @@ const NAME_POOL = [
   '办公椅', '移动电源', '咖啡杯', '实木书架', '折叠雨伞', '运动水壶', '蓝牙音箱', '高清摄像头',
   '智能手环', '快充充电器', '桌面垫', '静音台钟'
 ]
+// 与 NAME_POOL 一一对应的本地免费开源商品图（来源/许可见 showcase/public/images/README.md）
+const PRODUCT_IMAGE_SLUGS = [
+  'wireless-mouse', 'mechanical-keyboard', 'insulated-mug', 'desk-lamp', 'notebook',
+  'backpack', 'headphones', 'monitor', 'office-chair', 'power-bank',
+  'coffee-mug', 'wooden-bookshelf', 'umbrella', 'water-bottle', 'bluetooth-speaker',
+  'webcam', 'smart-band', 'fast-charger', 'desk-mat', 'desk-clock'
+]
+export const AVATAR_IMAGE_COUNT = 10
+export function avatarImage(index: number): string {
+  return `/images/avatars/avatar-${(index % AVATAR_IMAGE_COUNT) + 1}.webp`
+}
 const CATEGORY_POOL = ['电子产品', '家居生活', '办公用品', '服饰配件']
 const STATUS_POOL = ['在售', '缺货', '停产']
 const INVENTORY_POOL: InventoryStatus[] = ['INSTOCK', 'LOWSTOCK', 'OUTOFSTOCK']
@@ -43,25 +54,6 @@ export const inventoryBadgeClass: Record<InventoryStatus, string> = {
   OUTOFSTOCK: 'bg-red-100 text-red-800'
 }
 
-/** 头像/色块静态色表（禁止运行时拼接 Tailwind 类名） */
-export const avatarTone: string[] = [
-  'bg-sky-600',
-  'bg-emerald-600',
-  'bg-amber-600',
-  'bg-rose-600',
-  'bg-violet-600',
-  'bg-cyan-700',
-  'bg-indigo-600',
-  'bg-teal-600'
-]
-
-export function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean)
-  if (words.length === 0) return '?'
-  if (words.length === 1) return words[0].slice(0, 1).toUpperCase()
-  return (words[0].slice(0, 1) + words[words.length - 1].slice(0, 1)).toUpperCase()
-}
-
 export function createProducts(count: number): ProductItem[] {
   return Array.from({ length: count }, (_, i) => {
     const id = i + 1
@@ -76,7 +68,7 @@ export function createProducts(count: number): ProductItem[] {
       rating: (i % 5) + 1,
       quantity: (i * 7) % 120,
       inventoryStatus: INVENTORY_POOL[i % INVENTORY_POOL.length],
-      tone: avatarTone[i % avatarTone.length],
+      image: `/images/products/${PRODUCT_IMAGE_SLUGS[i % PRODUCT_IMAGE_SLUGS.length]}.webp`,
       description: `这是第 ${id} 号商品的详细描述：支持行展开插槽渲染，包含库存、物流与售后说明。`
     }
   })
@@ -115,7 +107,8 @@ export interface CustomerItem {
   activity: number
   representative: string
   balance: number
-  tone: string
+  avatar: string
+  representativeAvatar: string
 }
 
 const CUSTOMER_NAMES = ['张伟', '王芳', '李强', '刘敏', '陈杰', '杨帆', '赵蕾', '周涛', '吴磊', '徐静']
@@ -146,7 +139,8 @@ export function createCustomers(count: number): CustomerItem[] {
       activity: (i * 13) % 100,
       representative: CUSTOMER_NAMES[(i + 3) % CUSTOMER_NAMES.length],
       balance: ((i * 173) % 5000) + 120,
-      tone: avatarTone[i % avatarTone.length]
+      avatar: avatarImage(i),
+      representativeAvatar: avatarImage(i + 3)
     }
   })
 }
@@ -179,7 +173,7 @@ export interface ActivityFeedItem {
   who: string
   action: string
   date: string
-  tone: string
+  avatarImage: string
 }
 
 export function createActivityFeed(): ActivityFeedItem[] {
@@ -191,7 +185,7 @@ export function createActivityFeed(): ActivityFeedItem[] {
     who: CUSTOMER_NAMES[i % CUSTOMER_NAMES.length],
     action: actions[i % actions.length],
     date: `2026-11-${String(24 + (i % 6)).padStart(2, '0')} ${String(9 + (i % 10)).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')}`,
-    tone: avatarTone[i % avatarTone.length]
+    avatarImage: avatarImage(i)
   }))
 }
 

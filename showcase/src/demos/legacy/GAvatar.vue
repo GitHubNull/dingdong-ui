@@ -131,16 +131,7 @@ function t(zh: string, en: string): string {
   return locale.value === 'zh-CN' ? zh : en
 }
 
-const portrait = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">' +
-    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#a78bfa"/>' +
-    '</linearGradient></defs>' +
-    '<rect width="96" height="96" fill="url(#g)"/>' +
-    '<circle cx="48" cy="36" r="16" fill="#fff" fill-opacity="0.9"/>' +
-    '<path d="M16 92c3-20 15-30 32-30s29 10 32 30z" fill="#fff" fill-opacity="0.9"/>' +
-    '</svg>'
-)}`
+const portrait = '/images/avatars/avatar-1.webp'
 
 const name = ref('Ada Lovelace')
 const size = ref(48)

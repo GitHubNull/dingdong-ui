@@ -16,13 +16,7 @@
       <GColumn field="name" :header="t('姓名', 'Name')" frozen :style="{ width: '180px' }">
         <template #body="{ data }">
           <div class="flex items-center gap-2">
-            <span
-              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
-              :class="data.tone"
-              aria-hidden="true"
-            >
-              {{ initials(data.name) }}
-            </span>
+            <img :src="data.avatar" alt="" class="h-8 w-8 shrink-0 rounded-full object-cover" />
             <span class="font-semibold">{{ data.name }}</span>
           </div>
         </template>
@@ -70,7 +64,6 @@ import {
   createCustomers,
   CUSTOMER_STATUS_LABEL,
   customerBadgeClass,
-  initials,
   type CustomerStatus
 } from '../shared/data'
 

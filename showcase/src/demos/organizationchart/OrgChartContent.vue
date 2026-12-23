@@ -9,7 +9,7 @@
       >
         <template #default="{ node }">
           <span class="flex items-center gap-2 text-left">
-            <GAvatar :text="node.initials" :size="34" :background-color="node.color" color="#ffffff" />
+            <GAvatar :src="node.avatar" :size="34" />
             <span class="flex min-w-0 flex-col items-start gap-0.5">
               <span class="flex flex-wrap items-center gap-1.5">
                 <span class="whitespace-nowrap text-sm font-semibold leading-5 text-slate-800">
@@ -43,6 +43,7 @@
 import { computed, ref } from 'vue'
 import { i18n } from '../../../../src/i18n'
 import { GAvatar, GOrganizationChart } from '../../../../src/components/ui/display/index.ts'
+import { avatarImage } from '../shared/data'
 import type { OrganizationChartCollapsedKeys, TreeNode } from '../../../../src/components/ui/types/index.ts'
 
 const locale = computed(() => i18n.global.locale.value)
@@ -74,32 +75,28 @@ const data = computed<TreeNode>(() => ({
   dept: 'exec',
   personName: t('林晓', 'Lin Xiao'),
   role: t('首席执行官', 'Chief Executive Officer'),
-  initials: 'LX',
-  color: '#0f766e',
+  avatar: avatarImage(0),
   children: [
     {
       key: 'cto',
       dept: 'rd',
       personName: t('周明', 'Zhou Ming'),
       role: t('技术负责人', 'Head of Engineering'),
-      initials: 'ZM',
-      color: '#2563eb',
+      avatar: avatarImage(1),
       children: [
         {
           key: 'fe',
           dept: 'rd',
           personName: t('陈晨', 'Chen Chen'),
           role: t('前端负责人', 'Frontend Lead'),
-          initials: 'CC',
-          color: '#0ea5e9'
+          avatar: avatarImage(3)
         },
         {
           key: 'be',
           dept: 'rd',
           personName: t('吴凡', 'Wu Fan'),
           role: t('后端负责人', 'Backend Lead'),
-          initials: 'WF',
-          color: '#6366f1'
+          avatar: avatarImage(4)
         }
       ]
     },
@@ -108,24 +105,21 @@ const data = computed<TreeNode>(() => ({
       dept: 'market',
       personName: t('苏雅', 'Su Ya'),
       role: t('市场负责人', 'Head of Marketing'),
-      initials: 'SY',
-      color: '#d97706',
+      avatar: avatarImage(2),
       children: [
         {
           key: 'brand',
           dept: 'market',
           personName: t('高远', 'Gao Yuan'),
           role: t('品牌经理', 'Brand Manager'),
-          initials: 'GY',
-          color: '#f59e0b'
+          avatar: avatarImage(5)
         },
         {
           key: 'channel',
           dept: 'market',
           personName: t('何静', 'He Jing'),
           role: t('渠道经理', 'Channel Manager'),
-          initials: 'HJ',
-          color: '#f97316'
+          avatar: avatarImage(6)
         }
       ]
     }

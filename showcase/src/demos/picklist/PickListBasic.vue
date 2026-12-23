@@ -25,7 +25,7 @@
       </template>
       <template #option="{ option }">
         <div class="flex items-center gap-3 w-full min-w-0">
-          <GAvatar :text="option.name" :size="28" :background-color="option.bg" color="#ffffff" />
+          <GAvatar :src="option.avatar" :size="28" />
           <div class="flex flex-col min-w-0">
             <span class="text-sm font-medium truncate">{{ option.name }}</span>
             <span class="text-xs opacity-70 truncate">{{ t(option.roleZh, option.roleEn) }}</span>
@@ -58,6 +58,7 @@ import { computed, ref } from 'vue'
 import { i18n } from '../../../../src/i18n'
 import { GButton } from '../../../../src/components/ui/basic/index.ts'
 import { GAvatar, GPickList } from '../../../../src/components/ui/display/index.ts'
+import { avatarImage } from '../shared/data'
 
 const locale = computed(() => i18n.global.locale.value)
 function t(zh: string, en: string): string {
@@ -70,21 +71,21 @@ interface Employee {
   roleEn: string
   deptZh: string
   deptEn: string
-  bg: string
+  avatar: string
 }
 
 const members = ref<Employee[][]>([
   [
-    { name: 'Amy Elsner', roleZh: '前端工程师', roleEn: 'Frontend Engineer', deptZh: '研发', deptEn: 'R&D', bg: '#6366f1' },
-    { name: 'Asiya Javayant', roleZh: '产品经理', roleEn: 'Product Manager', deptZh: '产品', deptEn: 'Product', bg: '#0ea5e9' },
-    { name: 'Onyama Limba', roleZh: 'UX 设计师', roleEn: 'UX Designer', deptZh: '设计', deptEn: 'Design', bg: '#10b981' },
-    { name: 'Anna Fali', roleZh: '测试工程师', roleEn: 'QA Engineer', deptZh: '质量', deptEn: 'Quality', bg: '#f59e0b' },
-    { name: 'Bernardo Dominic', roleZh: '后端工程师', roleEn: 'Backend Engineer', deptZh: '研发', deptEn: 'R&D', bg: '#8b5cf6' },
-    { name: 'Elwin Sharvill', roleZh: '数据分析师', roleEn: 'Data Analyst', deptZh: '数据', deptEn: 'Data', bg: '#ef4444' },
-    { name: 'Ioni Bowcher', roleZh: '运维工程师', roleEn: 'DevOps Engineer', deptZh: '基础架构', deptEn: 'Infra', bg: '#14b8a6' },
-    { name: 'Stephen Shaw', roleZh: '安全工程师', roleEn: 'Security Engineer', deptZh: '安全', deptEn: 'Security', bg: '#f97316' },
-    { name: 'Ivan Magalhaes', roleZh: 'UI 设计师', roleEn: 'UI Designer', deptZh: '设计', deptEn: 'Design', bg: '#2563eb' },
-    { name: 'Xuxue Feng', roleZh: '架构师', roleEn: 'Architect', deptZh: '研发', deptEn: 'R&D', bg: '#db2777' }
+    { name: 'Amy Elsner', roleZh: '前端工程师', roleEn: 'Frontend Engineer', deptZh: '研发', deptEn: 'R&D', avatar: avatarImage(0) },
+    { name: 'Asiya Javayant', roleZh: '产品经理', roleEn: 'Product Manager', deptZh: '产品', deptEn: 'Product', avatar: avatarImage(1) },
+    { name: 'Onyama Limba', roleZh: 'UX 设计师', roleEn: 'UX Designer', deptZh: '设计', deptEn: 'Design', avatar: avatarImage(2) },
+    { name: 'Anna Fali', roleZh: '测试工程师', roleEn: 'QA Engineer', deptZh: '质量', deptEn: 'Quality', avatar: avatarImage(3) },
+    { name: 'Bernardo Dominic', roleZh: '后端工程师', roleEn: 'Backend Engineer', deptZh: '研发', deptEn: 'R&D', avatar: avatarImage(4) },
+    { name: 'Elwin Sharvill', roleZh: '数据分析师', roleEn: 'Data Analyst', deptZh: '数据', deptEn: 'Data', avatar: avatarImage(5) },
+    { name: 'Ioni Bowcher', roleZh: '运维工程师', roleEn: 'DevOps Engineer', deptZh: '基础架构', deptEn: 'Infra', avatar: avatarImage(6) },
+    { name: 'Stephen Shaw', roleZh: '安全工程师', roleEn: 'Security Engineer', deptZh: '安全', deptEn: 'Security', avatar: avatarImage(7) },
+    { name: 'Ivan Magalhaes', roleZh: 'UI 设计师', roleEn: 'UI Designer', deptZh: '设计', deptEn: 'Design', avatar: avatarImage(8) },
+    { name: 'Xuxue Feng', roleZh: '架构师', roleEn: 'Architect', deptZh: '研发', deptEn: 'R&D', avatar: avatarImage(9) }
   ],
   []
 ])

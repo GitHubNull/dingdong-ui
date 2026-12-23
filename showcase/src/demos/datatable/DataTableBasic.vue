@@ -4,7 +4,7 @@
       <GColumn field="name" :header="t('产品', 'Product')" :style="{ minWidth: '13rem' }">
         <template #body="{ data }">
           <div class="flex items-center gap-3">
-            <span class="h-12 w-12 shrink-0 rounded-md shadow" :class="data.thumb" aria-hidden="true" />
+            <img :src="data.image" alt="" class="h-12 w-12 shrink-0 rounded-md shadow object-cover" />
             <div class="flex flex-col">
               <span class="font-medium">{{ data.name }}</span>
               <span class="text-xs text-gray-500">{{ data.sku }}</span>
@@ -60,14 +60,14 @@ function t(zh: string, en: string): string {
 }
 
 const products = [
-  { id: 1, name: 'Bamboo Watch', sku: 'f230fh0g3', categoryZh: '配饰', categoryEn: 'Accessories', price: 65, rating: 5, inventoryStatus: 'INSTOCK', thumb: 'bg-gradient-to-br from-amber-300 to-amber-500' },
-  { id: 2, name: 'Black Watch', sku: 'nvklal433', categoryZh: '配饰', categoryEn: 'Accessories', price: 72, rating: 4, inventoryStatus: 'INSTOCK', thumb: 'bg-gradient-to-br from-slate-500 to-slate-800' },
-  { id: 3, name: 'Blue Band', sku: 'zz21cz3c1', categoryZh: '健身', categoryEn: 'Fitness', price: 79, rating: 3, inventoryStatus: 'LOWSTOCK', thumb: 'bg-gradient-to-br from-sky-300 to-blue-600' },
-  { id: 4, name: 'Blue T-Shirt', sku: '244wgerg2', categoryZh: '服饰', categoryEn: 'Clothing', price: 29, rating: 5, inventoryStatus: 'INSTOCK', thumb: 'bg-gradient-to-br from-cyan-300 to-sky-500' },
-  { id: 5, name: 'Bracelet', sku: 'h456wer53', categoryZh: '配饰', categoryEn: 'Accessories', price: 15, rating: 4, inventoryStatus: 'INSTOCK', thumb: 'bg-gradient-to-br from-rose-300 to-rose-500' },
-  { id: 6, name: 'Brown Purse', sku: 'av2231fwg', categoryZh: '配饰', categoryEn: 'Accessories', price: 120, rating: 4, inventoryStatus: 'OUTOFSTOCK', thumb: 'bg-gradient-to-br from-orange-300 to-amber-700' },
-  { id: 7, name: 'Chakra Bracelet', sku: 'bib36pfvm', categoryZh: '配饰', categoryEn: 'Accessories', price: 32, rating: 3, inventoryStatus: 'LOWSTOCK', thumb: 'bg-gradient-to-br from-teal-300 to-emerald-600' },
-  { id: 8, name: 'Galaxy Earrings', sku: 'mbvjkgip5', categoryZh: '配饰', categoryEn: 'Accessories', price: 34, rating: 5, inventoryStatus: 'INSTOCK', thumb: 'bg-gradient-to-br from-indigo-300 to-violet-600' }
+  { id: 1, name: 'Bamboo Watch', sku: 'f230fh0g3', categoryZh: '配饰', categoryEn: 'Accessories', price: 65, rating: 5, inventoryStatus: 'INSTOCK', image: '/images/products/bamboo-watch.webp' },
+  { id: 2, name: 'Black Watch', sku: 'nvklal433', categoryZh: '配饰', categoryEn: 'Accessories', price: 72, rating: 4, inventoryStatus: 'INSTOCK', image: '/images/products/black-watch.webp' },
+  { id: 3, name: 'Blue Band', sku: 'zz21cz3c1', categoryZh: '健身', categoryEn: 'Fitness', price: 79, rating: 3, inventoryStatus: 'LOWSTOCK', image: '/images/products/blue-band.webp' },
+  { id: 4, name: 'Blue T-Shirt', sku: '244wgerg2', categoryZh: '服饰', categoryEn: 'Clothing', price: 29, rating: 5, inventoryStatus: 'INSTOCK', image: '/images/products/blue-tshirt.webp' },
+  { id: 5, name: 'Bracelet', sku: 'h456wer53', categoryZh: '配饰', categoryEn: 'Accessories', price: 15, rating: 4, inventoryStatus: 'INSTOCK', image: '/images/products/bracelet.webp' },
+  { id: 6, name: 'Brown Purse', sku: 'av2231fwg', categoryZh: '配饰', categoryEn: 'Accessories', price: 120, rating: 4, inventoryStatus: 'OUTOFSTOCK', image: '/images/products/brown-purse.webp' },
+  { id: 7, name: 'Chakra Bracelet', sku: 'bib36pfvm', categoryZh: '配饰', categoryEn: 'Accessories', price: 32, rating: 3, inventoryStatus: 'LOWSTOCK', image: '/images/products/chakra-bracelet.webp' },
+  { id: 8, name: 'Galaxy Earrings', sku: 'mbvjkgip5', categoryZh: '配饰', categoryEn: 'Accessories', price: 34, rating: 5, inventoryStatus: 'INSTOCK', image: '/images/products/galaxy-earrings.webp' }
 ]
 
 function statusClass(status: string): string {

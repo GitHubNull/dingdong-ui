@@ -10,7 +10,7 @@
       <GColumn field="name" :header="t('商品', 'Product')" :style="{ minWidth: '12rem' }">
         <template #body="{ data }">
           <div class="flex items-center gap-2">
-            <span class="h-7 w-7 shrink-0 rounded-md" :class="data.tone" aria-hidden="true" />
+            <img :src="data.image" alt="" class="h-7 w-7 shrink-0 rounded-md object-cover" />
             <span class="font-medium">{{ data.name }}</span>
           </div>
         </template>

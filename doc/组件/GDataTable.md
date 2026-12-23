@@ -53,6 +53,6 @@
 
 ## 与 PrimeVue 的差异（既定）
 
-- 已对齐：`paginatorTemplate` 默认六段序列（无 CurrentPageReport）；`columnResizeMode` 默认 `fit`；多列排序优先级徽标；行编辑（`editMode="row"`）以浅拷贝 + `row-edit-save` 新数据替换；`scrollHeight="flex"`、`keyboardNavigation`、`frozenRow` slot prop；列拖拽（可拖表头 `cursor: move`、按目标列左/右半区的插入指示箭头与 before/after 落点）；行拖拽手柄默认 Bars 三横线且支持 `rowReorderIcon` / `#rowreordericon` 定制；Excel 式选中整行/整列块拖拽（`rowReorderSelection` / `columnSelectable` / `columnSelectOnContextMenu`，互斥模式先配置先生效）。
+- 已对齐：`paginatorTemplate` 默认六段序列（无 CurrentPageReport）；`columnResizeMode` 默认 `fit`；多列排序优先级徽标；行编辑（`editMode="row"`）以浅拷贝 + `row-edit-save` 新数据替换；`scrollHeight="flex"`、`keyboardNavigation`、`frozenRow` slot prop；列拖拽（可拖表头 `cursor: move`、按目标列左/右半区的插入指示箭头与 before/after 落点）；行拖拽手柄默认 Bars 三横线且支持 `rowReorderIcon` / `#rowreordericon` 定制；Excel 式选中整行/整列块拖拽（`rowReorderSelection` / `columnSelectable` / `columnSelectOnContextMenu`，互斥模式先配置先生效）；拖拽提示光标 `dragCursor` 表级可配（默认 `move`，可配 `grab`/`grabbing` 手形或任意合法 CSS cursor 值）。
 - 官方 Demo 图片以本地渐变缩略块等价替代。
 - 不做：pt 透传、Aura 主题 token、PrimeIcons。

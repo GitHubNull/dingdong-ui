@@ -53,9 +53,9 @@
   @apply cursor-pointer hover:bg-slate-50;
 }
 
-/* 列重排：可拖曳表头悬停呈四向移动光标（对齐 PrimeVue p-datatable-reorderable-column） */
+/* 列重排：可拖表头悬停呈拖拽光标（默认四向移动光标，可由 dragCursor 配置，对齐 PrimeVue p-datatable-reorderable-column） */
 :deep(.g-datatable__header-cell--reorderable) {
-  @apply cursor-move;
+  cursor: var(--g-datatable-drag-cursor, move);
 }
 
 :deep(.g-datatable__header-cell--sorted) {
@@ -235,7 +235,8 @@
 
 /* 行重排 */
 :deep(.g-datatable__reorder-handle) {
-  @apply inline-flex items-center cursor-move text-gray-400;
+  @apply inline-flex items-center text-gray-400;
+  cursor: var(--g-datatable-drag-cursor, move);
 }
 
 :deep(.g-datatable__reorder-handle-icon) {
@@ -252,11 +253,11 @@
 
 /* 选中整行/整列拖拽（Excel 式）：可拖光标与整列高亮 */
 .g-datatable--row-select-drag :deep(.g-datatable__row--reorderable) {
-  cursor: move;
+  cursor: var(--g-datatable-drag-cursor, move);
 }
 
 .g-datatable--column-drag :deep(.g-datatable__cell--column-selected) {
-  cursor: move;
+  cursor: var(--g-datatable-drag-cursor, move);
 }
 
 :deep(.g-datatable__header-cell--column-selected),

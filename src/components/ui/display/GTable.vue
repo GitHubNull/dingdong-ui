@@ -1,7 +1,7 @@
 <template>
   <div
     :class="['g-table-wrapper', { 'g-table-wrapper--fill': fillHeight, 'g-table-wrapper--borderless': !showBorder }]"
-    :style="densityStyle" :data-density="density" :aria-busy="loading"
+    :style="[densityStyle, dragCursorStyle]" :data-density="density" :aria-busy="loading"
   >
     <!-- Table Header Controls -->
     <div v-if="showHeader && (title || $slots.title || $slots.actions)" class="g-table__header">
@@ -179,6 +179,7 @@ import type { ContainerDensity } from '../types/density'
 import { resolveFasIcon } from '../../../utils/fasIconMap'
 import { DdArrowDown, DdArrowUp, DdEmptyBox, DdSort, DdSortAsc, DdSortDesc } from '../icon/ddCompatIcons'
 import type { TableColumn } from '../types'
+import type { DragCursor } from '../types'
 export type { TableColumn } from '../types'
 import { useGTableColumns } from './composables/useGTableColumns'
 import { useGTableSort } from './composables/useGTableSort'
@@ -216,6 +217,8 @@ interface Props {
   showRowNumber?: boolean
   rowNumberStart?: number
   columnDraggable?: boolean
+  /** 列拖拽提示光标（默认 move 四向箭头；可配 grab/grabbing 手形或任意合法 CSS cursor 值） */
+  dragCursor?: DragCursor
   columnWidths?: Record<string, number>
   showResizeHandle?: boolean
   resizeHandleIcon?: string
@@ -250,6 +253,7 @@ const props = withDefaults(defineProps<Props>(), {
   showRowNumber: false,
   paginationMode: 'local',
   columnDraggable: false,
+  dragCursor: 'move',
   showResizeHandle: false,
   resizeHandleIcon: '',
   showBorder: true,
@@ -259,6 +263,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const { density, densityStyle } = useDensity(() => props.density, 'container', 'g-table')
+const dragCursorStyle = computed(() => ({ '--g-table-drag-cursor': props.dragCursor || 'move' }))
 const resizeIcon = computed(() => props.resizeHandleIcon ? resolveFasIcon(props.resizeHandleIcon) ?? DdSort : undefined)
 const tableStyle = computed(() => {
   if (props.tableLayout === 'fixed') {

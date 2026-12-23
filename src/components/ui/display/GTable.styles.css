@@ -118,9 +118,9 @@
   border-right: 2px solid rgb(var(--c-blue-500, 59 130 246));
 }
 
-/* 列拖拽：悬停呈四向移动光标（对齐 PrimeVue p-datatable-reorderable-column） */
+/* 列拖拽：悬停呈拖拽光标（默认四向移动光标，可由 dragCursor 配置，对齐 PrimeVue p-datatable-reorderable-column） */
 .g-table__cell--header[draggable="true"] {
-  cursor: move;
+  cursor: var(--g-table-drag-cursor, move);
 }
 
 /* 列重排插入指示：上下箭头指向落点边界（对齐 PrimeVue reorderIndicatorUp/Down） */

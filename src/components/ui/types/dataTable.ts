@@ -4,6 +4,7 @@
  * 与既有 Ant 风格 TableColumn/TableProps（GTable）并存，互不影响。
  */
 import type { ContainerDensity } from './density'
+import type { DragCursor } from './display'
 import type { PageEvent } from './navigation'
 import type { VirtualScrollerProps } from './dataViews'
 
@@ -153,6 +154,8 @@ export interface DataTableProps {
   columnSelection?: string[]
   /** 右键直接选中当前列（Ctrl/Meta+右键加选/取消多选）；与 sortable 左键排序不冲突 */
   columnSelectOnContextMenu?: boolean
+  /** 拖拽提示光标（表级统一：列头/行手柄/选中整行/选中整列；默认 move 四向箭头，可配 grab/grabbing 手形或任意合法 CSS cursor 值） */
+  dragCursor?: DragCursor
   expandedRows?: DataTableExpandedRows
   expandedRowIcon?: string
   collapsedRowIcon?: string

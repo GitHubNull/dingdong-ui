@@ -2,6 +2,19 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.10.8] - 2026-12-23
+
+### Added
+
+- `GDataTable` / `GTable` 新增 `dragCursor` 表级拖拽提示光标配置（默认 `move` 四向箭头，可配 `grab` / `grabbing` 手形、`pointer` / `all-scroll` / `default` 或任意合法 CSS cursor 字符串；空值回退 `move`），统一作用于 GDataTable 可拖列头、行拖拽手柄、选中整行/选中整列可拖单元格与 GTable 可拖列头。
+- 依赖升级 `dingdong-icons ^0.6.0`：新增 `dd-expand-diagonal` / `dd-collapse-diagonal` 一对对角展开/收起图标（线性 + 实心，共 367 个图标）。
+- showcase 演示图片本地免费开源化：新增 `showcase/public/images/`（products 30 / avatars 10 / scenes 12，共 52 张压缩 webp）及 `README.md` 来源与许可清单（Wikimedia Commons CC0/PD/CC BY/CC BY-SA + Lorem Picsum/Unsplash License）；DataTable / DataView / OrderList / PickList / Timeline / OrganizationChart / GAvatar / PaginatorImages 演示的纯色/渐变占位图全部替换为真实商品图、真人头像与实景图。
+
+### Changed
+
+- showcase 示例卡片代码区高度缩放按钮改为单图标占位随状态切换（`DdExpandDiagonal` ↔ `DdCollapseDiagonal`，`title` / `aria-pressed` 同步）。
+- showcase 共享演示数据字段调整：`ProductItem.image`、`CustomerItem.avatar` / `representativeAvatar`、`ActivityFeedItem.avatarImage`、`GalleryItem.image`；移除占位用的 `tone` / `avatarTone` / `initials`。
+
 ## [0.10.7] - 2026-12-23
 
 ### Added

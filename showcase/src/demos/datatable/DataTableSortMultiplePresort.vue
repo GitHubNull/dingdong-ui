@@ -30,13 +30,7 @@
       <GColumn field="name" :header="t('产品', 'Product')" sortable :style="{ minWidth: '13rem' }">
         <template #body="{ data }">
           <div class="flex items-center gap-3">
-            <span
-              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-sm font-semibold text-white shadow"
-              :class="data.tone"
-              aria-hidden="true"
-            >
-              {{ initials(data.name) }}
-            </span>
+            <img :src="data.image" alt="" class="h-10 w-10 shrink-0 rounded-md object-cover" />
             <div class="flex flex-col">
               <span class="font-medium">{{ data.name }}</span>
               <span class="text-xs text-gray-500">{{ data.code }}</span>
@@ -79,7 +73,6 @@ import {
   btnClass,
   createProducts,
   INVENTORY_LABEL,
-  initials,
   inventoryBadgeClass,
   type InventoryStatus
 } from '../shared/data'

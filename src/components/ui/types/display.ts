@@ -3,6 +3,9 @@
  */
 import type { ContainerDensity, ControlDensity } from './density'
 
+/** 拖拽提示光标：常用枚举 + 任意合法 CSS cursor 值（默认 move 四向箭头，可配 grab/grabbing 手形等） */
+export type DragCursor = 'move' | 'grab' | 'grabbing' | 'pointer' | 'all-scroll' | 'default' | (string & {})
+
 export interface TableColumn {
   key: string
   title: string
@@ -39,6 +42,8 @@ export interface TableProps {
   showRowNumber?: boolean
   rowNumberStart?: number
   columnDraggable?: boolean
+  /** 列拖拽提示光标（默认 move 四向箭头；可配 grab/grabbing 手形或任意合法 CSS cursor 值） */
+  dragCursor?: DragCursor
   columnWidths?: Record<string, number>
   showResizeHandle?: boolean
   resizeHandleIcon?: string

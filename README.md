@@ -204,7 +204,7 @@ const i18n = createI18n({ legacy: false, locale: 'zh-CN', fallbackLocale: 'en-US
 
 ## 图标
 
-图标体系（`DdIcon` 365 个线性/实心图标、`resolveFasIcon`、`feedbackIconMap`、RemixIcon 转出口）已独立为 [`dingdong-icons`](https://github.com/GitHubNull/dingdong-icons) 包（`^0.5.0`），随 `dingdong-ui` 自动安装。组件内部图标已全量迁移为 `dd-*` 单色兼容组件（`src/components/ui/icon/ddCompatIcons.ts`，`ddMonoIconComponent` 生成，点缀色跟随 `currentColor`、默认 24px）；尚无等价 `dd-*` 的图标保留 RemixIcon 并在 [`dingdong-icons/docs/icon-gap-list.md`](https://github.com/GitHubNull/dingdong-icons/blob/main/docs/icon-gap-list.md) 登记。
+图标体系（`DdIcon` 367 个线性/实心图标、`resolveFasIcon`、`feedbackIconMap`、RemixIcon 转出口）已独立为 [`dingdong-icons`](https://github.com/GitHubNull/dingdong-icons) 包（`^0.6.0`），随 `dingdong-ui` 自动安装。组件内部图标已全量迁移为 `dd-*` 单色兼容组件（`src/components/ui/icon/ddCompatIcons.ts`，`ddMonoIconComponent` 生成，点缀色跟随 `currentColor`、默认 24px）；尚无等价 `dd-*` 的图标保留 RemixIcon 并在 [`dingdong-icons/docs/icon-gap-list.md`](https://github.com/GitHubNull/dingdong-icons/blob/main/docs/icon-gap-list.md) 登记。
 
 - 新代码推荐：`import { DdIcon, DD_ICON_NAMES, resolveFasIcon } from 'dingdong-icons'`。
 - 兼容路径：`dingdong-ui/components/icon/index.ts` 与 `DdIcon.vue` 等原路径保留等价转发（仍不在 `dingdong-ui` 根 barrel）。

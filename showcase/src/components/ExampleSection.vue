@@ -62,7 +62,8 @@
             :aria-pressed="fullCode"
             @click="toggleFullCode"
           >
-            <DdExpand size="18" />
+            <DdCollapseDiagonal v-if="fullCode" size="18" />
+            <DdExpandDiagonal v-else size="18" />
           </button>
           <button
             type="button"
@@ -90,7 +91,7 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
-import { DdCheck, DdClose, DdCode, DdCopy, DdExpand } from '../../../src/components/ui/icon/ddCompatIcons'
+import { DdCheck, DdClose, DdCode, DdCollapseDiagonal, DdCopy, DdExpandDiagonal } from '../../../src/components/ui/icon/ddCompatIcons'
 import { i18n } from '../../../src/i18n'
 import type { ShowcaseExample } from '../registry/types'
 import { exampleAnchorId } from '../utils/slug'

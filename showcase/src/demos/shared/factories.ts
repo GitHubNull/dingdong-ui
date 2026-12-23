@@ -88,25 +88,14 @@ export function createSpeedDialActions(): { label: string; icon: string }[] {
 export interface GalleryItem {
   id: number
   title: string
-  tone: string
+  image: string
 }
-
-const GALLERY_TONES = [
-  'from-sky-500 to-indigo-600',
-  'from-emerald-500 to-teal-600',
-  'from-amber-500 to-orange-600',
-  'from-rose-500 to-pink-600',
-  'from-violet-500 to-purple-600',
-  'from-cyan-500 to-blue-600',
-  'from-lime-500 to-green-600',
-  'from-fuchsia-500 to-rose-600'
-]
 
 export function createGalleryItems(count: number): GalleryItem[] {
   return Array.from({ length: count }, (_, i) => ({
     id: i + 1,
     title: `作品 ${i + 1}`,
-    tone: GALLERY_TONES[i % GALLERY_TONES.length]
+    image: `/images/scenes/scene-${String((i % 12) + 1).padStart(2, '0')}.webp`
   }))
 }
 

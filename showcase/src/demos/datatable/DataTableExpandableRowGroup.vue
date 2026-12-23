@@ -36,9 +36,7 @@
       </GColumn>
       <template #groupheader="{ data, value }">
         <span class="inline-flex items-center gap-2 align-middle">
-          <span class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-medium text-white" :class="data.tone">
-            {{ initials(data.representative) }}
-          </span>
+          <img :src="data.representativeAvatar" alt="" class="h-7 w-7 shrink-0 rounded-full object-cover" />
           <span class="font-medium text-gray-800">{{ value }}</span>
           <span class="text-xs text-gray-500">{{ countOf(value) }} {{ t('位客户', 'customers') }}</span>
         </span>
@@ -64,7 +62,6 @@ import {
   createCustomers,
   customerBadgeClass,
   CUSTOMER_STATUS_LABEL,
-  initials,
   type CustomerItem
 } from '../shared/data'
 

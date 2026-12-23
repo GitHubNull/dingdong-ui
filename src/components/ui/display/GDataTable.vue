@@ -1,5 +1,5 @@
 <template>
-  <div :class="rootClasses" :style="density.densityStyle.value">
+  <div :class="rootClasses" :style="[density.densityStyle.value, dragCursorStyle]">
     <!-- 列定义（renderless） -->
     <div class="g-datatable__column-defs" aria-hidden="true">
       <slot />
@@ -135,6 +135,7 @@ const props = withDefaults(defineProps<DataTableProps>(), {
   columnSelectable: false,
   columnSelection: undefined,
   columnSelectOnContextMenu: false,
+  dragCursor: 'move',
   selection: undefined,
   selectionMode: undefined,
   compareSelectionBy: 'deepEquals',
@@ -211,6 +212,7 @@ const emit = defineEmits<{
 
 const density = useDensity(() => props.density, 'container', 'g-data-table')
 const emitAny = (event: string, ...args: any[]) => (emit as any)(event, ...args)
+const dragCursorStyle = computed(() => ({ '--g-datatable-drag-cursor': props.dragCursor || 'move' }))
 
 // GColumn/GColumnGroup/GRow 通过该 key 注册；列定义在模板中位于表格之前，
 // 注册（子组件 setup）先于表头/表体的首次渲染完成，无需首帧门控。
