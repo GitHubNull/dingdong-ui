@@ -9,7 +9,7 @@
         </nav>
 
         <h1 class="mb-3 text-4xl font-bold tracking-tight text-gray-900">{{ component.name }}</h1>
-        <p class="mb-8 max-w-3xl text-lg leading-8 text-gray-600">{{ component.intro }}</p>
+        <p class="mb-8 text-base leading-8 tracking-widest text-slate-700">{{ component.intro }}</p>
 
         <section id="usage" class="scroll-mt-24">
           <h2 class="mb-3 text-2xl font-semibold tracking-tight text-gray-900">

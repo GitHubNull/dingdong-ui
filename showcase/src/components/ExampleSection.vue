@@ -2,7 +2,7 @@
   <section :id="slug" class="scroll-mt-24">
     <component
       :is="headingTag"
-      class="group mb-2 flex items-center gap-2 font-semibold tracking-tight text-gray-900"
+      class="group mb-7 flex items-center gap-2 font-semibold tracking-tight text-gray-900"
       :class="headingLevel === 4 ? 'mt-8 text-lg' : 'mt-10 text-xl'"
     >
       {{ example.title }}
@@ -14,16 +14,35 @@
         >#</a
       >
     </component>
-    <p v-if="example.description" class="mb-4 max-w-3xl break-words text-[15px] leading-7 text-gray-600">
-      <template v-for="(part, i) in descriptionParts" :key="i">
-        <code
-          v-if="part.code"
-          class="rounded bg-gray-100 px-1 py-0.5 font-mono text-[13px] text-gray-700"
-          >{{ part.text }}</code
+    <div v-if="descriptionBlocks.length" class="desc-body">
+      <template v-for="(block, blockIndex) in descriptionBlocks" :key="blockIndex">
+        <p v-if="block.type === 'p'" class="break-words text-base leading-8 tracking-widest text-slate-700">
+          <template v-for="(part, i) in inlineParts(block.items[0])" :key="i">
+            <code
+              v-if="part.code"
+              class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[13px] text-slate-800"
+              >{{ part.text }}</code
+            >
+            <template v-else>{{ part.text }}</template>
+          </template>
+        </p>
+        <ul
+          v-else
+          class="desc-list ml-5 list-disc space-y-3.5 break-words text-base leading-8 tracking-widest text-slate-700"
         >
-        <template v-else>{{ part.text }}</template>
+          <li v-for="(item, itemIndex) in block.items" :key="itemIndex">
+            <template v-for="(part, i) in inlineParts(item)" :key="i">
+              <code
+                v-if="part.code"
+                class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[13px] text-slate-800"
+                >{{ part.text }}</code
+              >
+              <template v-else>{{ part.text }}</template>
+            </template>
+          </li>
+        </ul>
       </template>
-    </p>
+    </div>
 
     <div class="relative overflow-x-auto rounded-2xl border border-gray-200 bg-white">
       <div class="p-6">
@@ -118,9 +137,45 @@ onMounted(() => {
 
 const slug = computed(() => exampleAnchorId(props.group, props.example.title))
 
-const descriptionParts = computed(() => {
+// 描述排版：空行分段、`- ` 开头连续行为项目符号列表
+interface DescBlock {
+  type: 'p' | 'ul'
+  items: string[]
+}
+
+const descriptionBlocks = computed<DescBlock[]>(() => {
+  const text = props.example.description ?? ''
+  if (!text.trim()) return []
+  const blocks: DescBlock[] = []
+  let list: string[] | null = null
+  const flushList = () => {
+    if (list) {
+      blocks.push({ type: 'ul', items: list })
+      list = null
+    }
+  }
+  for (const rawLine of text.split('\n')) {
+    const line = rawLine.trim()
+    if (!line) {
+      flushList()
+      continue
+    }
+    const bullet = line.match(/^[-•]\s+(.*)$/)
+    if (bullet) {
+      list ??= []
+      list.push(bullet[1])
+      continue
+    }
+    flushList()
+    blocks.push({ type: 'p', items: [line] })
+  }
+  flushList()
+  return blocks
+})
+
+function inlineParts(text: string): Array<{ text: string; code: boolean }> {
   const parts: Array<{ text: string; code: boolean }> = []
-  for (const [i, segment] of (props.example.description ?? '').split(/`([^`]+)`/g).entries()) {
+  for (const [i, segment] of text.split(/`([^`]+)`/g).entries()) {
     if (i % 2 === 1) {
       parts.push({ text: segment, code: true })
       continue
@@ -131,7 +186,7 @@ const descriptionParts = computed(() => {
     }
   }
   return parts
-})
+}
 
 const locale = computed(() => i18n.global.locale.value)
 function t(zh: string, en: string): string {
@@ -168,3 +223,17 @@ function scrollToSelf(): void {
   document.getElementById(slug.value)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 </script>
+
+<style scoped>
+.desc-body > :not(:last-child) {
+  margin-bottom: 21px;
+}
+
+.desc-body > :last-child {
+  margin-bottom: 42px;
+}
+
+.desc-list > li::marker {
+  font-size: 1.2em;
+}
+</style>

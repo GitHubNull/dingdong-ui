@@ -1,14 +1,20 @@
 <template>
   <div class="api-reference">
     <template v-for="(block, i) in blocks" :key="i">
-      <h4 v-if="block.kind === 'h' && block.level === 3" class="mb-2 mt-8 text-lg font-semibold text-gray-900">
+      <h4
+        v-if="block.kind === 'h' && block.level === 3"
+        class="mb-12 mt-16 text-[21px] font-semibold leading-[25px] text-slate-900"
+      >
         <InlineText :tokens="block.tokens" />
       </h4>
-      <h5 v-else-if="block.kind === 'h'" class="mb-2 mt-6 text-[15px] font-semibold text-gray-900">
+      <h5
+        v-else-if="block.kind === 'h'"
+        class="mb-12 mt-10 text-[17.5px] font-semibold leading-[21px] text-slate-900"
+      >
         <InlineText :tokens="block.tokens" />
       </h5>
 
-      <div v-else-if="block.kind === 'table'" class="my-3 overflow-x-auto rounded-xl border border-gray-200">
+      <div v-else-if="block.kind === 'table'" class="my-16 overflow-x-auto rounded-xl border border-gray-200">
         <table class="w-full border-collapse text-left">
           <thead class="bg-gray-50">
             <tr>
@@ -16,7 +22,7 @@
                 v-for="(cell, c) in block.head"
                 :key="c"
                 scope="col"
-                class="whitespace-nowrap px-3 py-2 text-xs font-medium uppercase tracking-wide text-gray-500"
+                class="whitespace-nowrap px-4 py-3 text-xs font-medium uppercase tracking-wide text-gray-500"
               >
                 <InlineText :tokens="cell" />
               </th>
@@ -24,7 +30,11 @@
           </thead>
           <tbody>
             <tr v-for="(row, r) in block.rows" :key="r" class="border-t border-gray-100">
-              <td v-for="(cell, c) in row" :key="c" class="break-words px-3 py-2 align-top text-[13px] leading-5 text-gray-600">
+              <td
+                v-for="(cell, c) in row"
+                :key="c"
+                class="break-words px-4 py-3 align-top text-[13px] leading-6 text-gray-600"
+              >
                 <InlineText :tokens="cell" />
               </td>
             </tr>
@@ -32,21 +42,23 @@
         </table>
       </div>
 
-      <ListBlock v-else-if="block.kind === 'list'" :list="block" />
+      <ListBlock v-else-if="block.kind === 'list'" :list="block" :depth="0" />
 
       <blockquote
         v-else-if="block.kind === 'quote'"
-        class="my-3 break-words border-l-2 border-gray-200 pl-3 text-sm leading-6 text-gray-500"
+        class="my-12 break-words border-l-2 border-slate-300 pl-4 text-base leading-8 tracking-widest text-slate-600 italic"
       >
         <InlineText :tokens="block.tokens" />
       </blockquote>
 
       <pre
         v-else-if="block.kind === 'code'"
-        class="my-3 overflow-x-auto rounded-xl border border-gray-200 bg-gray-50 p-3 font-mono text-[13px] leading-6 text-gray-800"
+        class="my-12 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-5 font-mono text-[13px] leading-7 text-slate-800"
       ><code>{{ block.text }}</code></pre>
 
-      <p v-else class="my-2.5 break-words text-sm leading-6 text-gray-600"><InlineText :tokens="block.tokens" /></p>
+      <p v-else class="mb-7 mt-[21px] break-words text-base leading-8 tracking-widest text-slate-700">
+        <InlineText :tokens="block.tokens" />
+      </p>
     </template>
   </div>
 </template>
@@ -260,9 +272,16 @@ const InlineText = defineComponent({
     return () =>
       tokenProps.tokens.map((token) =>
         token.code
-          ? h('code', { class: 'break-words rounded bg-gray-100 px-1 py-0.5 font-mono text-[12px] text-gray-800' }, token.text)
+          ? h(
+              'code',
+              {
+                class:
+                  'rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[13px] text-slate-800 [overflow-wrap:anywhere]'
+              },
+              token.text
+            )
           : token.strong
-            ? h('strong', { class: 'font-semibold text-gray-800' }, token.text)
+            ? h('strong', { class: 'font-semibold text-slate-900' }, token.text)
             : token.href
               ? h('a', { href: token.href, class: 'break-words text-blue-600 hover:text-blue-700' }, token.text)
               : h('span', token.text)
@@ -270,26 +289,50 @@ const InlineText = defineComponent({
   }
 })
 
+// 圆点分级由 api-list/api-sublist/api-subsublist 的 ::marker 字号承担，深度 ≥3 复用最小档
 const ListBlock: Component = defineComponent({
   name: 'ListBlock',
-  props: { list: { type: Object as PropType<ListBlock>, required: true } },
+  props: {
+    list: { type: Object as PropType<ListBlock>, required: true },
+    depth: { type: Number, default: 0 }
+  },
   setup(listProps) {
-    return () =>
-      h(
+    return () => {
+      const depth = listProps.depth
+      const cls =
+        depth === 0
+          ? `${listProps.list.ordered ? 'list-decimal' : 'api-list list-disc'} mb-7 mt-[21px] space-y-3.5 break-words pl-5 text-base leading-8 tracking-widest text-slate-700`
+          : depth === 1
+            ? `${listProps.list.ordered ? 'list-decimal' : 'api-sublist list-disc'} mt-2 space-y-1.5 pl-5 text-base leading-8 tracking-widest text-slate-700`
+            : `${listProps.list.ordered ? 'list-decimal' : 'api-subsublist list-disc'} mt-1.5 space-y-1 pl-5 text-base leading-8 tracking-widest text-slate-700`
+      return h(
         listProps.list.ordered ? 'ol' : 'ul',
         {
-          class: listProps.list.ordered
-            ? 'my-3 list-decimal space-y-1.5 break-words pl-5 text-sm leading-6 text-gray-600'
-            : 'my-3 list-disc space-y-1.5 break-words pl-5 text-sm leading-6 text-gray-600',
+          class: cls,
           ...(listProps.list.ordered && listProps.list.start !== 1 ? { start: listProps.list.start } : {})
         },
         listProps.list.items.map((item) =>
           h('li', [
             h(InlineText, { tokens: item.tokens }),
-            ...item.children.map((child) => h(ListBlock, { list: child }))
+            ...item.children.map((child) => h(ListBlock, { list: child, depth: depth + 1 }))
           ])
         )
       )
+    }
   }
 })
 </script>
+
+<style scoped>
+.api-list > li::marker {
+  font-size: 1.2em;
+}
+
+.api-sublist > li::marker {
+  font-size: 0.8em;
+}
+
+.api-subsublist > li::marker {
+  font-size: 0.6em;
+}
+</style>

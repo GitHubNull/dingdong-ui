@@ -19,7 +19,7 @@ export function useEditorSettings(
   emit: (event: 'update:fontSize' | 'update:lineHeight' | 'update:fontFamily' | 'update:tabSize' | 'update:softWrap' | 'update:showInvisible' | 'update:rulerColumn', value: number | string | boolean) => void
 ) {
   const fontSize = ref(sources.fontSize())
-  const lineHeight = ref(sources.lineHeight())
+  const lineHeight = ref(clampLineHeight(sources.lineHeight()))
   const fontFamily = ref(sources.fontFamily())
   const tabSize = ref(sources.tabSize())
   const softWrap = ref(sources.softWrap())
@@ -32,6 +32,11 @@ export function useEditorSettings(
     return Math.min(max, Math.max(min, Math.round(size)))
   }
 
+  // 与 setLineHeight 同一钳制口径：8~120，非法值回退 20
+  function clampLineHeight(value: number): number {
+    return Math.max(8, Math.min(120, Math.round(Number(value) || 20)))
+  }
+
   const emitSetting = (key: SettingEvent, value: number | string | boolean): void => {
     const event = `update:${key}` as Parameters<typeof emit>[0]
     emit(event, value)
@@ -41,7 +46,7 @@ export function useEditorSettings(
     if (value !== fontSize.value) fontSize.value = clampSize(Number(value) || 14)
   })
   watch(() => sources.lineHeight(), value => {
-    if (value !== lineHeight.value) lineHeight.value = Math.max(8, Number(value) || 20)
+    if (value !== lineHeight.value) lineHeight.value = clampLineHeight(value)
   })
   watch(() => sources.fontFamily(), value => {
     if (value !== fontFamily.value) fontFamily.value = value
@@ -69,7 +74,7 @@ export function useEditorSettings(
   }
 
   function setLineHeight(value: number, notify = true): void {
-    const next = Math.max(8, Math.min(120, Math.round(value)))
+    const next = clampLineHeight(value)
     if (next === lineHeight.value) return
     lineHeight.value = next
     if (notify) emitSetting('lineHeight', next)
