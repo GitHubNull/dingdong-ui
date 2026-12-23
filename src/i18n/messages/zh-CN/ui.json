@@ -2,7 +2,9 @@
   "ui": {
     "confirmTitle": "确认操作",
     "loading": "加载中...",
-    "empty": { "default": "暂无数据" },
+    "empty": {
+      "default": "暂无数据"
+    },
     "clear": "清除",
     "close": "关闭",
     "required": "必选",
@@ -26,8 +28,12 @@
       "pageUnit": "页",
       "prev": "上一页"
     },
-    "button": { "defaultLabel": "按钮" },
-    "input": { "clear": "清除输入" },
+    "button": {
+      "defaultLabel": "按钮"
+    },
+    "input": {
+      "clear": "清除输入"
+    },
     "panel": {
       "expand": "展开面板",
       "collapse": "折叠面板"
@@ -40,21 +46,29 @@
       "selected": "已选择 {count} 项",
       "total": "共 {count} 条记录"
     },
-    "alert": { "close": "关闭" },
+    "alert": {
+      "close": "关闭"
+    },
     "confirm": {
       "title": "确认",
       "content": "确定要执行此操作吗？",
       "confirm": "确定",
       "cancel": "取消"
     },
-    "message": { "close": "关闭消息" },
+    "message": {
+      "close": "关闭消息"
+    },
     "modal": {
       "close": "关闭",
       "maximize": "最大化",
       "restore": "还原"
     },
-    "spinner": { "loading": "加载中" },
-    "toast": { "close": "关闭通知" },
+    "spinner": {
+      "loading": "加载中"
+    },
+    "toast": {
+      "close": "关闭通知"
+    },
     "radialMenu": {
       "menu": "环形菜单",
       "back": "返回上一层",
@@ -87,9 +101,15 @@
       "minLength": "长度不能少于 {count} 个字符",
       "maxLength": "长度不能超过 {count} 个字符"
     },
-    "breadcrumb": { "label": "面包屑导航" },
-    "drawer": { "close": "关闭" },
-    "tabs": { "proxyCapture": "代理抓包" },
+    "breadcrumb": {
+      "label": "面包屑导航"
+    },
+    "drawer": {
+      "close": "关闭"
+    },
+    "tabs": {
+      "proxyCapture": "代理抓包"
+    },
     "diff": {
       "added": "增加",
       "removed": "删除",
@@ -218,13 +238,19 @@
       "expand": "展开",
       "collapse": "折叠"
     },
-    "virtualScroller": { "loading": "加载中..." },
-    "speedDial": { "label": "快捷操作" },
+    "virtualScroller": {
+      "loading": "加载中..."
+    },
+    "speedDial": {
+      "label": "快捷操作"
+    },
     "inputTags": {
       "removeTag": "移除 {tag}",
       "suggestionsEmpty": "无匹配项"
     },
-    "list": { "filterMessage": "{count} 条匹配结果" },
+    "list": {
+      "filterMessage": "{count} 条匹配结果"
+    },
     "httpViewer": {
       "request": "请求",
       "response": "响应",
@@ -323,7 +349,9 @@
         "readonly": "只读",
         "wrapDisabledHint": "编辑模式下软换行已关闭"
       },
-      "virtual": { "wrapDisabledLarge": "报文过大，软换行已停用以保持滚动性能" },
+      "virtual": {
+        "wrapDisabledLarge": "报文过大，软换行已停用以保持滚动性能"
+      },
       "render": {
         "notHtml": "当前内容不是 HTML，无法渲染"
       },
@@ -334,6 +362,157 @@
         "hiddenCount": "已隐藏 {count} 条低价值头",
         "localizeDate": "时间本地化",
         "dateFormat": "时间格式（YYYY-MM-DD HH:mm:ss.SSSS）"
+      },
+      "highlight": {
+        "paletteTitle": "选区高亮",
+        "clearAll": "清除全部",
+        "normal": "普通颜色",
+        "fluorescent": "荧光色",
+        "clear": "清除高亮",
+        "custom": "自定义颜色",
+        "colors": {
+          "gray": "灰",
+          "blue": "蓝",
+          "green": "绿",
+          "amber": "琥珀",
+          "red": "红",
+          "violet": "紫",
+          "yellow": "荧光黄",
+          "cyan": "荧光青",
+          "pink": "荧光粉",
+          "orange": "荧光橙"
+        }
+      },
+      "bookmark": {
+        "gutterHint": "点击标记行并添加注释"
+      },
+      "screenshot": {
+        "button": "截图标注",
+        "current": "当前可视区",
+        "request": "请求报文",
+        "response": "响应报文",
+        "horizontal": "左右拼接",
+        "vertical": "上下拼接",
+        "scroll": "完整长图",
+        "modalTitle": "截图标注",
+        "copied": "截图已复制到剪贴板",
+        "copyFailed": "截图复制失败"
+      }
+    },
+    "screenshotAnnotator": {
+      "tools": {
+        "select": "选择/平移",
+        "rect": "方形框",
+        "ellipse": "圆形框",
+        "arrow": "箭头/直线",
+        "brush": "自由画笔",
+        "mosaic": "打码",
+        "blackout": "涂黑",
+        "text": "文字标注",
+        "counter": "序号标记",
+        "eraser": "橡皮擦",
+        "magnifier": "局部放大镜",
+        "highlighter": "荧光笔"
+      },
+      "options": {
+        "color": "颜色",
+        "lineWidth": "粗细",
+        "counterColor": "序号配色",
+        "counterValue": "编号",
+        "counterPairs": {
+          "blue": "蓝底白字",
+          "red": "红底白字",
+          "green": "绿底白字",
+          "yellow": "黄底黑字",
+          "purple": "紫底白字",
+          "orange": "橙底白字",
+          "black": "黑底白字",
+          "white": "白底黑字"
+        },
+        "fontSize": "字号",
+        "bold": "加粗",
+        "alignLeft": "左对齐",
+        "alignCenter": "居中",
+        "alignRight": "右对齐",
+        "bgColor": "背景色",
+        "bgNone": "无填充",
+        "arrowDirection": "方向",
+        "dirNone": "无向",
+        "dirSingle": "单向",
+        "dirBoth": "双向",
+        "arrowHead": "箭头形状",
+        "startHead": "起点端头",
+        "headTriangle": "三角形",
+        "headCircle": "圆形",
+        "headSquare": "方形",
+        "lineStyle": "线型",
+        "styleStraight": "直线",
+        "styleCurve": "曲线",
+        "stylePolyline": "折线",
+        "blockSize": "马赛克块大小",
+        "zoom": "放大倍率",
+        "textPlaceholder": "输入标注文字（Ctrl+Enter 确认）",
+        "highlighterColor": "荧光色",
+        "highlighterWidth": "笔触粗细"
+      },
+      "actions": {
+        "undo": "撤销",
+        "redo": "重做",
+        "clear": "清空标注",
+        "watermark": "水印设置",
+        "openImage": "打开图片",
+        "saveAs": "另存为 PNG",
+        "copy": "复制到剪贴板",
+        "copied": "已复制",
+        "copyFailed": "复制失败",
+        "zoomFit": "适应窗口",
+        "zoomActual": "原始尺寸",
+        "emptyImage": "拖入或打开图片，或从 HTTP 报文查看器截图进入",
+        "zoomIn": "放大",
+        "zoomOut": "缩小",
+        "center": "回到中心",
+        "snap": "吸附对齐"
+      },
+      "watermark": {
+        "title": "水印设置",
+        "enabled": "启用水印",
+        "text": "水印文字",
+        "textPlaceholder": "输入水印文字",
+        "color": "水印颜色",
+        "fontSize": "字号",
+        "opacity": "不透明度",
+        "angle": "角度",
+        "density": "密度",
+        "densitySparse": "疏",
+        "densityDense": "密",
+        "gapX": "水平间距",
+        "gapY": "垂直间距"
+      },
+      "status": {
+        "shapeCount": "共 {count} 个标注"
+      },
+      "minimap": {
+        "collapse": "收起小地图",
+        "expand": "展开小地图"
+      },
+      "snap": {
+        "alignLeft": "左对齐",
+        "alignRight": "右对齐",
+        "alignCenterX": "水平居中",
+        "alignTop": "顶部对齐",
+        "alignBottom": "底部对齐",
+        "alignCenterY": "垂直居中",
+        "canvasLeft": "画布左边缘",
+        "canvasRight": "画布右边缘",
+        "canvasCenterX": "画布水平居中",
+        "canvasTop": "画布顶部",
+        "canvasBottom": "画布底部",
+        "canvasCenterY": "画布垂直居中",
+        "guide": "对齐参考线",
+        "edgeAlign": "边缘对齐"
+      },
+      "guide": {
+        "deleteHint": "松开删除"
       }
     },
     "codeEditor": {

@@ -115,3 +115,27 @@ describe('GModal lifecycle contract', () => {
     expect(box.classList.contains('g-modal--fullscreen')).toBe(true)
   })
 })
+
+describe('GModal persistMaximize', () => {
+  it('resets maximize on close by default and preserves it with persistMaximize', async () => {
+    const a = modal({ modelValue: true, maximizable: true })
+    ;(document.querySelector('[data-testid="modal-maximize"]') as HTMLButtonElement).click()
+    await nextTick()
+    expect(document.querySelector('.g-modal')?.classList.contains('g-modal--fullscreen')).toBe(true)
+    await a.setProps({ modelValue: false })
+    await nextTick()
+    await a.setProps({ modelValue: true })
+    await nextTick()
+    expect(document.querySelector('.g-modal')?.classList.contains('g-modal--fullscreen')).toBe(false)
+
+    await a.setProps({ persistMaximize: true })
+    ;(document.querySelector('[data-testid="modal-maximize"]') as HTMLButtonElement).click()
+    await nextTick()
+    expect(document.querySelector('.g-modal')?.classList.contains('g-modal--fullscreen')).toBe(true)
+    await a.setProps({ modelValue: false })
+    await nextTick()
+    await a.setProps({ modelValue: true })
+    await nextTick()
+    expect(document.querySelector('.g-modal')?.classList.contains('g-modal--fullscreen')).toBe(true)
+  })
+})

@@ -30,6 +30,7 @@ export const demoThumbs: Record<string, ThumbKind> = {
   GSearchInput: 'input',
   GCodeEditor: 'input',
   GHttpMessageViewer: 'display',
+  GScreenshotAnnotator: 'display',
   GColumnConfigEditor: 'form',
   // 展示
   GCard: 'dataview',

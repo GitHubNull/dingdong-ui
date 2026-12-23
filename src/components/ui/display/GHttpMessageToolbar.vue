@@ -17,7 +17,7 @@
           :data-target="target.id"
           @click="emit('send-to', target.id)"
         >
-          <component :is="iconOf(target)" v-if="iconOf(target)" size="14" class="g-http-toolbar__menu-icon" />
+          <component :is="iconOf(target)" size="14" class="g-http-toolbar__menu-icon" />
           <span>{{ target.label }}</span>
         </button>
       </div>
@@ -57,7 +57,7 @@
     </GDropdown>
 
     <!-- 导出 -->
-    <GDropdown trigger="click" placement="bottom-end" :arrow="false">
+    <GDropdown ref="exportDropdownRef" trigger="click" placement="bottom-end" :arrow="false">
       <template #trigger>
         <button type="button" class="g-http-toolbar__btn" :title="t('ui.httpViewer.toolbar.export')" :aria-label="t('ui.httpViewer.toolbar.export')" data-testid="export-btn">
           <DdDownload size="15" />
@@ -71,7 +71,7 @@
           type="button"
           class="g-http-toolbar__menu-item"
           :data-export="item.format"
-          @click="emit('export', item.format)"
+          @click="onExportClick(item.format)"
         >
           <component :is="item.icon" size="14" class="g-http-toolbar__menu-icon" />
           <span>{{ t(item.labelKey) }}</span>
@@ -150,6 +150,12 @@ const VIEW_ITEMS: Array<{ key: ViewOptionKey; labelKey: string; testid: string; 
   { key: 'showLineNumbers', labelKey: 'ui.httpViewer.toolbar.viewLineNumbers', testid: 'toggle-linenumbers', icon: DdListOrdered }
 ]
 
+const exportDropdownRef = ref<{ close: () => void } | null>(null)
+function onExportClick(format: ExportFormat): void {
+  exportDropdownRef.value?.close()
+  emit('export', format)
+}
+
 function toggleViewOption(key: ViewOptionKey): void {
   state.value[key] = !state.value[key]
 }
@@ -171,17 +177,22 @@ function onSaveFont(value: Required<HttpFontSettings>): void {
 }
 
 const DEFAULT_TARGETS = computed<SendTarget[]>(() => [
-  { id: 'decoder', label: t('ui.httpViewer.toolbar.sendToDecoder'), icon: ddIconComponent('dd-decoder') },
-  { id: 'comparer-left', label: t('ui.httpViewer.toolbar.sendToComparerLeft'), icon: ddIconComponent('dd-comparer') },
-  { id: 'comparer-right', label: t('ui.httpViewer.toolbar.sendToComparerRight'), icon: ddIconComponent('dd-comparer') }
+  { id: 'decoder', label: t('ui.httpViewer.toolbar.sendToDecoder') },
+  { id: 'comparer-left', label: t('ui.httpViewer.toolbar.sendToComparerLeft') },
+  { id: 'comparer-right', label: t('ui.httpViewer.toolbar.sendToComparerRight') }
 ])
 
 const sendTargets = computed(() => props.sendTargets ?? DEFAULT_TARGETS.value)
 
-const targetIcons = computed(() => new Map(sendTargets.value.map(tg => [tg.id, tg.icon])))
+const FALLBACK_ICONS: Record<string, Component> = {
+  decoder: ddIconComponent('dd-decoder'),
+  'comparer-left': ddIconComponent('dd-comparer'),
+  'comparer-right': ddIconComponent('dd-comparer'),
+  comparer: ddIconComponent('dd-comparer')
+}
 
-function iconOf(target: SendTarget): Component | undefined {
-  return targetIcons.value.get(target.id)
+function iconOf(target: SendTarget): Component {
+  return target.icon ?? FALLBACK_ICONS[target.id] ?? DdSend
 }
 
 const EXPORT_ITEMS: Array<{ format: ExportFormat; labelKey: string; icon: Component }> = [

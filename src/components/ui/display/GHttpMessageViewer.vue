@@ -46,10 +46,11 @@
               :data-layout="item"
               @click="setLayout(item)"
             >
-              {{ t(`ui.httpViewer.layout.${item}`) }}
+              <component :is="LAYOUT_ICONS[item]" size="14" class="g-http-toolbar__menu-icon" /><span>{{ t(`ui.httpViewer.layout.${item}`) }}</span>
             </button>
           </div>
         </GDropdown>
+        <GHttpScreenshotMenu v-if="!hideToolbar" :panels="panels" @select="scope => openScreenshot(scope, 'full')" />
       </template>
     </GHttpMessageTabHeader>
 
@@ -72,10 +73,11 @@
             :data-layout="item"
             @click="setLayout(item)"
           >
-            {{ t(`ui.httpViewer.layout.${item}`) }}
+            <component :is="LAYOUT_ICONS[item]" size="14" class="g-http-toolbar__menu-icon" /><span>{{ t(`ui.httpViewer.layout.${item}`) }}</span>
           </button>
         </div>
       </GDropdown>
+      <GHttpScreenshotMenu v-if="!hideToolbar" :panels="panels" @select="scope => openScreenshot(scope, 'full')" />
     </div>
 
     <!-- 内容区 -->
@@ -93,6 +95,7 @@
         @context-menu="emit('context-menu', $event)"
       >
         <template v-if="!hideToolbar" #toolbar>
+          <GHttpScreenshotMenu :panels="panels" @select="scope => openScreenshot(scope, 'full')" />
           <GHttpMessageToolbar
             :send-targets="targetsFor(panels)"
             :font-settings="fontSettings"
@@ -195,99 +198,39 @@
         </template>
       </GSplitter>
     </div>
+    <GHttpScreenshotHost
+      v-model="screenshotOpen"
+      :image="screenshotImage"
+      :filename="screenshotFilename"
+      :services="screenshotServices"
+      :watermark="screenshotWatermark"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { DdLayout } from '../icon/ddCompatIcons'
+import { DdLayout, DdLayoutColumn, DdLayoutRow, DdLayoutTabs } from '../icon/ddCompatIcons'
 import GDropdown from '../feedback/GDropdown.vue'
 import GSplitter from '../layout/GSplitter.vue'
 import GHttpMessagePanel from './GHttpMessagePanel.vue'
 import GHttpMessageTabHeader from './GHttpMessageTabHeader.vue'
 import GHttpMessageToolbar, { type ExportFormat, type SendTarget } from './GHttpMessageToolbar.vue'
+import GHttpScreenshotMenu from './GHttpScreenshotMenu.vue'
+import GHttpScreenshotHost from './GHttpScreenshotHost.vue'
+import { DEFAULT_BOOKMARK_COLOR, DEFAULT_BOOKMARK_ICON } from '../form/codeEditor/bookmarkPresets'
+import { useHttpViewerScreenshot } from './composables/useHttpViewerScreenshot'
+import type { HttpHighlightRange, HttpViewerHighlights, HttpViewerBookmarks } from './httpUtils/httpTypes'
+import type { CodeEditorBookmark } from '../types/form'
+import type { HttpMessageViewerProps, ViewerEmptyText, ViewerLayout } from './httpUtils/httpViewerProps'
 import { matchShortcut } from './httpUtils/httpShortcut'
 import { downloadTextFile } from './httpUtils/httpDownload'
 import type { HttpViewerState } from './composables/useHttpViewerState'
-import type {
-  HttpContextMenuMode,
-  HttpExtraView,
-  HttpFontSettings,
-  HttpHeaderViewOptions,
-  HttpMessageKind,
-  HttpMessageMeta,
-  HttpMessagePayload,
-  HttpRenderServices,
-  HttpViewMode,
-  SearchOptions
-} from './httpUtils/httpTypes'
+import type { HttpMessageKind, HttpMessageMeta, HttpMessagePayload, HttpViewMode, SearchOptions } from './httpUtils/httpTypes'
+import type { PanelCaptureSnapshotHandle } from './httpUtils/httpCaptureSnapshot'
 
-export type ViewerLayout = 'tabs' | 'horizontal' | 'vertical'
-export type ViewerPanels = 'both' | 'request' | 'response'
-
-export interface ViewerEmptyText {
-  title?: string
-  hint?: string
-}
-
-interface Props {
-  request?: HttpMessagePayload | null
-  response?: HttpMessagePayload | null
-  requestMeta?: HttpMessageMeta
-  responseMeta?: HttpMessageMeta
-  /** 单面板模式：只显示请求或响应，占满并隐藏布局切换 */
-  panels?: ViewerPanels
-  layout?: ViewerLayout
-  /** 分栏占比（0-100），v-model:split */
-  split?: number
-  /** 标签/分栏顺序，v-model:tabOrder */
-  tabOrder?: HttpMessageKind[]
-  /** 双面板共享默认视图；按侧可用 requestView/responseView 覆盖 */
-  view?: string
-  requestView?: string
-  responseView?: string
-  editable?: boolean
-  editableRequest?: boolean
-  editableResponse?: boolean
-  showLineNumbers?: boolean
-  wordWrap?: boolean
-  showWhitespace?: boolean
-  /** 搜索快捷键，如 'ctrl+f'；空串禁用 */
-  shortcut?: string
-  searchDefaults?: Partial<SearchOptions>
-  maxUndoSteps?: number
-  sendTargets?: SendTarget[]
-  /** 按侧覆盖发送到目标（缺省回退 sendTargets） */
-  sendTargetsByKind?: Partial<Record<HttpMessageKind, SendTarget[]>>
-  /** 当前激活标签（v-model:activeTab 受控，供手动流水线一次性激活切页） */
-  activeTab?: HttpMessageKind
-  /** 导出内置浏览器下载兜底 */
-  exportDownload?: boolean
-  /** Ctrl+滚轮缩放面板字号（按档位跳变） */
-  wheelZoom?: boolean
-  /** 追加动态视图页签（如 pipeline） */
-  extraViews?: HttpExtraView[]
-  /** 按侧覆盖额外视图页签 */
-  extraViewsByKind?: Partial<Record<HttpMessageKind, HttpExtraView[]>>
-  /** 右键菜单策略 */
-  contextMenu?: HttpContextMenuMode
-  /** 外部字体设置 */
-  fontSettings?: HttpFontSettings | null
-  /** 空态文案覆盖 */
-  emptyRequest?: ViewerEmptyText
-  emptyResponse?: ViewerEmptyText
-  /** 渲染视图外部动作 */
-  renderServices?: HttpRenderServices | null
-  /** 隐藏全部工具条 */
-  hideToolbar?: boolean
-  /** 标签页布局下两侧面板 v-show 保活（保留显示选项与滚动位置） */
-  keepAlive?: boolean
-  /** Header 展示层配置（低价值头追加/覆盖、时间本地化格式等，仅作用于 pretty 视图显示） */
-  headerViewOptions?: HttpHeaderViewOptions
-}
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<HttpMessageViewerProps>(), {
   request: null,
   response: null,
   requestMeta: undefined,
@@ -322,7 +265,17 @@ const props = withDefaults(defineProps<Props>(), {
   renderServices: null,
   hideToolbar: false,
   keepAlive: false,
-  headerViewOptions: undefined
+  headerViewOptions: undefined,
+  highlights: undefined,
+  bookmarks: undefined,
+  highlightable: true,
+  bookmarkable: true,
+  bookmarkIcon: DEFAULT_BOOKMARK_ICON,
+  bookmarkColor: DEFAULT_BOOKMARK_COLOR,
+  builtinScreenshot: true,
+  screenshotServices: undefined,
+  screenshotWatermark: undefined,
+  screenshotFilename: 'http-message'
 })
 
 const emit = defineEmits<{
@@ -340,11 +293,15 @@ const emit = defineEmits<{
   'search-state': [state: { query: string; options: SearchOptions; matchCount: number; activeIndex: number }, kind: HttpMessageKind]
   'context-menu': [payload: { x: number; y: number; kind: HttpMessageKind }]
   'open-font-settings': []
+  'update:highlights': [highlights: HttpViewerHighlights]
+  'update:bookmarks': [bookmarks: HttpViewerBookmarks]
+  'screenshot-copied': [success: boolean]
 }>()
 
 const { t } = useI18n()
 
 const LAYOUTS: ViewerLayout[] = ['tabs', 'horizontal', 'vertical']
+const LAYOUT_ICONS: Record<ViewerLayout, Component> = { tabs: DdLayoutTabs, horizontal: DdLayoutColumn, vertical: DdLayoutRow }
 
 const currentLayout = ref<ViewerLayout>(props.layout)
 watch(() => props.layout, v => { currentLayout.value = v })
@@ -388,9 +345,31 @@ function isEmptyPayload(payload: HttpMessagePayload | null | undefined): boolean
   return typeof c === 'string' ? c === '' : c.length === 0
 }
 
+const localHighlights = ref<HttpViewerHighlights>({ ...(props.highlights || {}) })
+watch(() => props.highlights, v => { if (v) localHighlights.value = { ...v } }, { deep: true })
+const localBookmarks = ref<HttpViewerBookmarks>({ ...(props.bookmarks || {}) })
+watch(() => props.bookmarks, v => { if (v) localBookmarks.value = { ...v } }, { deep: true })
+
+function updateHighlights(kind: HttpMessageKind, ranges: HttpHighlightRange[]): void {
+  localHighlights.value = { ...localHighlights.value, [kind]: ranges }
+  emit('update:highlights', localHighlights.value)
+}
+function updateBookmarks(kind: HttpMessageKind, list: CodeEditorBookmark[]): void {
+  localBookmarks.value = { ...localBookmarks.value, [kind]: list }
+  emit('update:bookmarks', localBookmarks.value)
+}
+
 function panelProps(kind: HttpMessageKind) {
   const empty = emptyOf(kind)
   return {
+    highlights: localHighlights.value[kind] ?? [],
+    bookmarks: localBookmarks.value[kind] ?? [],
+    highlightable: props.highlightable,
+    bookmarkable: props.bookmarkable,
+    bookmarkIcon: props.bookmarkIcon,
+    bookmarkColor: props.bookmarkColor,
+    'onUpdate:highlights': (ranges: HttpHighlightRange[]) => updateHighlights(kind, ranges),
+    'onUpdate:bookmarks': (list: CodeEditorBookmark[]) => updateBookmarks(kind, list),
     kind,
     message: messageOf(kind),
     meta: metaOf(kind),
@@ -436,8 +415,11 @@ function onSendTo(kind: HttpMessageKind, targetId: string): void {
 function onExport(kind: HttpMessageKind, format: ExportFormat): void {
   const content = contentOf(kind)
   emit('export', format, { kind, content })
+  if (format === 'visiblePng' || format === 'fullPng' || format === 'copyVisible' || format === 'copyFull') {
+    if (props.builtinScreenshot) void shot.handleToolbarPngExport(kind, format)
+    return
+  }
   if (!props.exportDownload) return
-  // 内置兜底：复制与下载可直接落地；PNG/截图类由主项目接事件实现
   if (format === 'copy') {
     void navigator.clipboard?.writeText(content)
   } else if (format === 'download') {
@@ -445,7 +427,7 @@ function onExport(kind: HttpMessageKind, format: ExportFormat): void {
   }
 }
 
-interface PanelHandle {
+interface PanelHandle extends PanelCaptureSnapshotHandle {
   kind?: HttpMessageKind
   openSearch?: () => void
   state?: HttpViewerState
@@ -490,10 +472,26 @@ function onKeydown(event: KeyboardEvent): void {
   panelRefs.get(shortcutTarget())?.openSearch?.()
 }
 
+const shot = useHttpViewerScreenshot({
+  builtinScreenshot: () => props.builtinScreenshot,
+  panels: () => props.panels,
+  order: () => order.value,
+  activeKind: () => shortcutTarget(),
+  getHandle: kind => panelRefs.get(kind),
+  contentOf,
+  highlightsOf: kind => localHighlights.value[kind] ?? [],
+  bookmarksOf: kind => localBookmarks.value[kind] ?? [],
+  labels: () => ({ request: t('ui.httpViewer.request'), response: t('ui.httpViewer.response') }),
+  filenamePrefix: () => props.screenshotFilename || 'http-message',
+  copyBlob: () => props.screenshotServices?.copyBlob,
+  onCopied: ok => emit('screenshot-copied', ok)
+})
+const { screenshotOpen, screenshotImage, screenshotFilename, openScreenshot, captureScreenshot } = shot
+
 function getPanelState(kind: HttpMessageKind): HttpViewerState | undefined {
   return panelRefs.get(kind)?.state
 }
-defineExpose({ getPanelState })
+defineExpose({ getPanelState, openScreenshot, captureScreenshot })
 </script>
 
 <style scoped src="./GHttpMessageViewer.styles.css"></style>

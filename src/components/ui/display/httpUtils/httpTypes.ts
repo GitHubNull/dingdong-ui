@@ -170,3 +170,26 @@ export interface HttpHeaderViewOptions {
   /** 时间本地化格式（默认 YYYY-MM-DD HH:mm:ss.SSSS） */
   dateFormat?: string
 }
+
+/** 选区背景高亮类型：普通底色 / 荧光笔色 */
+export type HttpHighlightKind = 'normal' | 'fluorescent'
+
+/** 报文文本高亮区间（start/end 为该视图规范行文本字符偏移，Hex/二进制视图不生效） */
+export interface HttpHighlightRange {
+  start: number
+  end: number
+  /** 背景色（CSS 颜色，支持 rgb(var(--c-*, ...))，缺省回退默认色） */
+  color?: string
+}
+
+export interface HttpHighlightPreset {
+  key: string
+  kind: HttpHighlightKind
+  value: string
+}
+
+/** GHttpMessageViewer 按请求/响应侧隔离的高亮映射（v-model:highlights） */
+export type HttpViewerHighlights = Partial<Record<HttpMessageKind, HttpHighlightRange[]>>
+
+/** GHttpMessageViewer 按请求/响应侧隔离的行号标记映射（v-model:bookmarks） */
+export type HttpViewerBookmarks = Partial<Record<HttpMessageKind, import('../../types/form').CodeEditorBookmark[]>>

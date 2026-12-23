@@ -26,6 +26,7 @@ import validation from './validation'
 import searchInput from './search-input'
 import codeEditor from './code-editor'
 import httpMessageViewer from './http-message-viewer'
+import screenshotAnnotator from './screenshot-annotator'
 import columnConfigEditor from './column-config-editor'
 import card from './card'
 import panel from './panel'
@@ -81,6 +82,7 @@ const entries: ShowcaseEntry[] = [
   searchInput,
   codeEditor,
   httpMessageViewer,
+  screenshotAnnotator,
   columnConfigEditor,
   paginator,
   speeddial,

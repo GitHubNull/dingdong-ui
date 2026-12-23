@@ -1,0 +1,10 @@
+.g-http-message-panel {
+  position: relative;
+  --gce-bg: rgb(var(--c-white, 255 255 255));
+  --gce-surface: rgb(var(--c-gray-50, 249 250 251));
+  --gce-border: rgb(var(--c-gray-300, 209 213 219));
+  --gce-text: rgb(var(--c-gray-900, 17 24 39));
+  --gce-muted: rgb(var(--c-gray-500, 107 114 128));
+  --gce-accent: rgb(var(--c-blue-500, 59 130 246));
+  --gce-menu-active-bg: rgb(var(--c-blue-50, 239 246 255));
+}

@@ -1,0 +1,66 @@
+.g-screenshot-annotator__text-editor {
+  position: absolute;
+  z-index: 20;
+  min-width: 180px;
+  padding: 6px;
+  background: rgb(var(--c-white, 255 255 255));
+  border: 1px solid rgb(var(--c-blue-500, 59 130 246));
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgb(var(--c-black, 0 0 0) / 0.16);
+}
+
+.g-screenshot-annotator__textarea {
+  display: block;
+  width: 200px;
+  max-width: 60vw;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border: 1px solid rgb(var(--c-gray-300, 209 213 219));
+  border-radius: 4px;
+  background: rgb(var(--c-white, 255 255 255));
+  color: rgb(var(--c-gray-900, 17 24 39));
+  line-height: 1.35;
+  resize: both;
+  outline: none;
+}
+
+.g-screenshot-annotator__text-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.g-screenshot-annotator__counter-editor {
+  min-width: 0;
+}
+
+.g-screenshot-annotator__counter-input {
+  display: block;
+  width: 96px;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border: 1px solid rgb(var(--c-gray-300, 209 213 219));
+  border-radius: 4px;
+  background: rgb(var(--c-white, 255 255 255));
+  color: rgb(var(--c-gray-900, 17 24 39));
+  line-height: 1.35;
+  outline: none;
+}
+
+.g-screenshot-annotator__mini-btn {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid rgb(var(--c-gray-300, 209 213 219));
+  border-radius: 4px;
+  background: rgb(var(--c-white, 255 255 255));
+  color: rgb(var(--c-gray-700, 55 65 81));
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.g-screenshot-annotator__mini-btn--primary {
+  border-color: rgb(var(--c-blue-500, 59 130 246));
+  background: rgb(var(--c-blue-500, 59 130 246));
+  color: rgb(var(--c-white, 255 255 255));
+}

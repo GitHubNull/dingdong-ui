@@ -30,6 +30,7 @@
                 <button
                   v-if="maximizable"
                   class="g-modal__close g-modal__maximize"
+                  data-testid="modal-maximize"
                   :title="isMaximized ? t('ui.modal.restore') : t('ui.modal.maximize')"
                   :aria-label="isMaximized ? t('ui.modal.restore') : t('ui.modal.maximize')"
                   @click="toggleMaximize"
@@ -105,6 +106,8 @@ interface Props {
   resizable?: boolean
   /** 页头提供最大化/还原按钮；最大化时禁用拖动与 resize */
   maximizable?: boolean
+  /** 关闭再打开后保留最大化状态（默认 false 每次关闭还原窗口尺寸） */
+  persistMaximize?: boolean
   /** 遮罩层 z-index；缺省沿用弹层栈分配，嵌套在其它弹窗之上时显式提高 */
   zIndex?: number
 }
@@ -122,6 +125,7 @@ const props = withDefaults(defineProps<Props>(), {
   draggable: false,
   resizable: false,
   maximizable: false,
+  persistMaximize: false,
   zIndex: undefined
 })
 
@@ -221,7 +225,7 @@ watch(() => props.modelValue, value => {
   } else {
     resetDrag()
     resetResize()
-    isMaximized.value = false
+    if (!props.persistMaximize) isMaximized.value = false
   }
 })
 onBeforeUnmount(() => {

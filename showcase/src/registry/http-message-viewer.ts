@@ -17,7 +17,7 @@ const entry: ShowcaseEntry = {
     {
       title: '布局切换与拖拽占比',
       description:
-        '`layout` 支持 tabs / horizontal / vertical；分栏布局用分隔条拖拽调整占比（默认 50%），标签页布局下可拖拽标签换位或键盘 ←/→ 移动。',
+        '`layout` 支持 tabs / horizontal / vertical；工具条布局切换下拉菜单项为图标 + 文案（标签页 / 左右布局 / 上下布局）；分栏布局用分隔条拖拽调整占比（默认 50%），标签页布局下可拖拽标签换位或键盘 ←/→ 移动。',
       component: () => import('../demos/http-message-viewer/LayoutDemo.vue'),
       code: () => import('../demos/http-message-viewer/LayoutDemo.vue?raw')
     },
@@ -48,6 +48,20 @@ const entry: ShowcaseEntry = {
         '`wheelZoom` 默认开启：按住 Ctrl 在报文区滚轮即可在 12/13/14/16/18px 档位间缩放，与工具条字号菜单同步；双面板各自独立缩放。设为 `false` 可关闭，保留浏览器默认行为。',
       component: () => import('../demos/http-message-viewer/WheelZoomDemo.vue'),
       code: () => import('../demos/http-message-viewer/WheelZoomDemo.vue?raw')
+    },
+    {
+      title: '选区高亮与行号书签注释',
+      description:
+        '`highlights`（`v-model:highlights`）与 `bookmarks`（`v-model:bookmarks`）按请求/响应隔离管理文本高亮与行号注释。Raw/Pretty 视图选中文本弹出 6 常规色 + 6 荧光色及自定义取色色板；点击行号槽添加书签、编辑备注与图标颜色，悬停查看备注气泡；Hex 视图自动禁用两者。',
+      component: () => import('../demos/http-message-viewer/AnnotationDemo.vue'),
+      code: () => import('../demos/http-message-viewer/AnnotationDemo.vue?raw')
+    },
+    {
+      title: '报文截图与标注（含完整长图拼接）',
+      description:
+        '工具条提供统一截图入口相机按钮（`data-testid="screenshot-menu-btn"`），点击展开与其他工具条菜单一致的竖向下拉菜单（`data-testid="screenshot-menu"` 内 6 个 `screenshot-scope-<scope>` 项，左侧范围图标 + 文案）：当前可视区、请求、响应、左右拼接、上下拼接与完整长图拼接，选中后在全屏 GModal 中打开 `GScreenshotAnnotator` 继续标注、加/去水印与导出。亦可通过模板 ref 调用 `openScreenshot` / `captureScreenshot` 编程控制。',
+      component: () => import('../demos/http-message-viewer/ScreenshotDemo.vue'),
+      code: () => import('../demos/http-message-viewer/ScreenshotDemo.vue?raw')
     },
     {
       title: '空态',

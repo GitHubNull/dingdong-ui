@@ -11,6 +11,7 @@
 | 2026-12-12 | HTTP 报文查看器：`GHttpMessageViewer` 复合组件（高亮/折叠/搜索/编解码/路径筛选/布局切换/编辑撤销）+ Ctrl+滚轮缩放、搜索栏热区优化、行号槽紧凑化与单行复制 | 已完成（`0.7.0` / `0.7.1` 发布） | [HANDOVER.md](http-message-viewer/HANDOVER.md) |
 | 2026-12-23 | GDataTable 行列拖拽换序：列头拖拽光标/指示箭头、行手柄图标 Bars 化可定制、Excel 式选中整行/整列拖拽（含显式互斥模式与右键选列） | 已完成（随 `0.10.7` 发布） | [HANDOVER.md](table-drag-reorder/HANDOVER.md) |
 | 2026-12-23 | GTooltip 富内容/配色/时长、GCodeEditor 折叠/分屏/Hex/大小写/多标签/编码存取、GHttpMessageViewer 报文替换与 Header/Body 显示增强 | 已完成（随 `0.12.0` 发布） | [HANDOVER.md](tooltip-codeeditor-httpviewer-enhance/HANDOVER.md) / [实现结果](tooltip-codeeditor-httpviewer-enhance/RESULT-2026-12-23.md) |
+| 2026-12-23 | GHttpMessageViewer 选区高亮/行号注释/自绘截图、GScreenshotAnnotator 全量标注能力（选择编辑/荧光笔/标尺/参考线/吸附/小地图/缩放） | 已完成（随 `0.13.0` 发布） | [HANDOVER.md](http-viewer-annotations-screenshot/HANDOVER.md) / [实现结果](http-viewer-annotations-screenshot/RESULT-2026-12-23.md) |
 
 ## 命名约定
 

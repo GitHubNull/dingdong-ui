@@ -89,6 +89,7 @@
 }
 
 .g-http-message-viewer__layoutbar {
+  @apply gap-1;
   @apply flex items-center justify-end px-2 py-0.5 border-b border-gray-200 bg-gray-50 flex-shrink-0;
 }
 
@@ -156,15 +157,26 @@
 }
 
 .g-http-toolbar__menu {
-  @apply py-1 min-w-[180px];
+  @apply py-0.5 min-w-[88px];
+  width: max-content;
+}
+
+/* 工具条下拉菜单外框随内容收紧（覆盖 GDropdown 默认 min-w-[160px]） */
+:deep(.g-dropdown__menu:has(> .g-http-toolbar__menu)) {
+  min-width: 0;
+  width: max-content;
 }
 
 .g-http-toolbar__menu-title {
-  @apply px-3 py-1 text-xs text-gray-400;
+  @apply px-2 py-0.5 text-gray-400;
+  font-size: 11px;
+  line-height: 16px;
 }
 
 .g-http-toolbar__menu-item {
-  @apply flex items-center gap-2 w-full px-3 py-1.5 text-sm text-gray-700 text-left hover:bg-gray-100 transition-colors cursor-pointer;
+  @apply flex items-center gap-1.5 w-full px-2 py-1 text-gray-700 text-left hover:bg-gray-100 transition-colors cursor-pointer whitespace-nowrap;
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .g-http-toolbar__menu-item--active {

@@ -2,7 +2,9 @@
   "ui": {
     "confirmTitle": "Confirm action",
     "loading": "Loading...",
-    "empty": { "default": "No data" },
+    "empty": {
+      "default": "No data"
+    },
     "clear": "Clear",
     "close": "Close",
     "required": "Required",
@@ -26,8 +28,12 @@
       "pageUnit": "page",
       "prev": "Previous page"
     },
-    "button": { "defaultLabel": "Button" },
-    "input": { "clear": "Clear input" },
+    "button": {
+      "defaultLabel": "Button"
+    },
+    "input": {
+      "clear": "Clear input"
+    },
     "panel": {
       "expand": "Expand panel",
       "collapse": "Collapse panel"
@@ -40,21 +46,29 @@
       "selected": "{count} selected",
       "total": "{count} records"
     },
-    "alert": { "close": "Close" },
+    "alert": {
+      "close": "Close"
+    },
     "confirm": {
       "title": "Confirm",
       "content": "Are you sure you want to perform this action?",
       "confirm": "OK",
       "cancel": "Cancel"
     },
-    "message": { "close": "Close message" },
+    "message": {
+      "close": "Close message"
+    },
     "modal": {
       "close": "Close",
       "maximize": "Maximize",
       "restore": "Restore"
     },
-    "spinner": { "loading": "Loading" },
-    "toast": { "close": "Close notification" },
+    "spinner": {
+      "loading": "Loading"
+    },
+    "toast": {
+      "close": "Close notification"
+    },
     "radialMenu": {
       "menu": "Radial menu",
       "back": "Back one level",
@@ -87,9 +101,15 @@
       "minLength": "Length must be at least {count} characters",
       "maxLength": "Length must not exceed {count} characters"
     },
-    "breadcrumb": { "label": "Breadcrumb navigation" },
-    "drawer": { "close": "Close" },
-    "tabs": { "proxyCapture": "Proxy capture" },
+    "breadcrumb": {
+      "label": "Breadcrumb navigation"
+    },
+    "drawer": {
+      "close": "Close"
+    },
+    "tabs": {
+      "proxyCapture": "Proxy capture"
+    },
     "diff": {
       "added": "Added",
       "removed": "Removed",
@@ -218,13 +238,19 @@
       "expand": "Expand",
       "collapse": "Collapse"
     },
-    "virtualScroller": { "loading": "Loading..." },
-    "speedDial": { "label": "Quick actions" },
+    "virtualScroller": {
+      "loading": "Loading..."
+    },
+    "speedDial": {
+      "label": "Quick actions"
+    },
     "inputTags": {
       "removeTag": "Remove {tag}",
       "suggestionsEmpty": "No matches"
     },
-    "list": { "filterMessage": "{count} matching results" },
+    "list": {
+      "filterMessage": "{count} matching results"
+    },
     "httpViewer": {
       "request": "Request",
       "response": "Response",
@@ -323,7 +349,9 @@
         "readonly": "Read only",
         "wrapDisabledHint": "Soft wrap is disabled while editing"
       },
-      "virtual": { "wrapDisabledLarge": "Message too large; soft wrap disabled to keep scrolling smooth" },
+      "virtual": {
+        "wrapDisabledLarge": "Message too large; soft wrap disabled to keep scrolling smooth"
+      },
       "render": {
         "notHtml": "Content is not HTML and cannot be rendered"
       },
@@ -334,6 +362,157 @@
         "hiddenCount": "{count} low-value header(s) hidden",
         "localizeDate": "Local time",
         "dateFormat": "Date format (YYYY-MM-DD HH:mm:ss.SSSS)"
+      },
+      "highlight": {
+        "paletteTitle": "Selection highlight",
+        "clearAll": "Clear all",
+        "normal": "Normal",
+        "fluorescent": "Fluorescent",
+        "clear": "Clear highlight",
+        "custom": "Custom color",
+        "colors": {
+          "gray": "Gray",
+          "blue": "Blue",
+          "green": "Green",
+          "amber": "Amber",
+          "red": "Red",
+          "violet": "Violet",
+          "yellow": "Yellow",
+          "cyan": "Cyan",
+          "pink": "Pink",
+          "orange": "Orange"
+        }
+      },
+      "bookmark": {
+        "gutterHint": "Click to bookmark line and add a note"
+      },
+      "screenshot": {
+        "button": "Screenshot & annotate",
+        "current": "Visible pane",
+        "request": "Request",
+        "response": "Response",
+        "horizontal": "Side by side",
+        "vertical": "Stacked",
+        "scroll": "Full image",
+        "modalTitle": "Screenshot annotation",
+        "copied": "Screenshot copied to clipboard",
+        "copyFailed": "Failed to copy screenshot"
+      }
+    },
+    "screenshotAnnotator": {
+      "tools": {
+        "select": "Select / pan",
+        "rect": "Rectangle",
+        "ellipse": "Ellipse",
+        "arrow": "Arrow / line",
+        "brush": "Freehand brush",
+        "mosaic": "Pixelate",
+        "blackout": "Blackout",
+        "text": "Text",
+        "counter": "Number badge",
+        "eraser": "Eraser",
+        "magnifier": "Magnifier",
+        "highlighter": "Highlighter"
+      },
+      "options": {
+        "color": "Color",
+        "lineWidth": "Stroke",
+        "counterColor": "Badge colors",
+        "counterValue": "Number",
+        "counterPairs": {
+          "blue": "Blue background, white text",
+          "red": "Red background, white text",
+          "green": "Green background, white text",
+          "yellow": "Yellow background, black text",
+          "purple": "Purple background, white text",
+          "orange": "Orange background, white text",
+          "black": "Black background, white text",
+          "white": "White background, black text"
+        },
+        "fontSize": "Font size",
+        "bold": "Bold",
+        "alignLeft": "Align left",
+        "alignCenter": "Align center",
+        "alignRight": "Align right",
+        "bgColor": "Background",
+        "bgNone": "No fill",
+        "arrowDirection": "Direction",
+        "dirNone": "Plain line",
+        "dirSingle": "One-way",
+        "dirBoth": "Two-way",
+        "arrowHead": "Head shape",
+        "startHead": "Start head",
+        "headTriangle": "Triangle",
+        "headCircle": "Circle",
+        "headSquare": "Square",
+        "lineStyle": "Line style",
+        "styleStraight": "Straight",
+        "styleCurve": "Curve",
+        "stylePolyline": "Polyline",
+        "blockSize": "Block size",
+        "zoom": "Magnify zoom",
+        "textPlaceholder": "Type annotation text (Ctrl+Enter to confirm)",
+        "highlighterColor": "Highlighter color",
+        "highlighterWidth": "Highlighter width"
+      },
+      "actions": {
+        "undo": "Undo",
+        "redo": "Redo",
+        "clear": "Clear all",
+        "watermark": "Watermark",
+        "openImage": "Open image",
+        "saveAs": "Save as PNG",
+        "copy": "Copy to clipboard",
+        "copied": "Copied",
+        "copyFailed": "Copy failed",
+        "zoomFit": "Fit window",
+        "zoomActual": "Actual size",
+        "emptyImage": "Drop or open an image, or capture from HTTP message viewer",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "center": "Center view",
+        "snap": "Snap to alignment"
+      },
+      "watermark": {
+        "title": "Watermark",
+        "enabled": "Enable watermark",
+        "text": "Text",
+        "textPlaceholder": "Watermark text",
+        "color": "Color",
+        "fontSize": "Font size",
+        "opacity": "Opacity",
+        "angle": "Angle",
+        "density": "Density",
+        "densitySparse": "Sparse",
+        "densityDense": "Dense",
+        "gapX": "Horizontal gap",
+        "gapY": "Vertical gap"
+      },
+      "status": {
+        "shapeCount": "{count} annotations"
+      },
+      "minimap": {
+        "collapse": "Collapse minimap",
+        "expand": "Expand minimap"
+      },
+      "snap": {
+        "alignLeft": "Left aligned",
+        "alignRight": "Right aligned",
+        "alignCenterX": "Centered horizontally",
+        "alignTop": "Top aligned",
+        "alignBottom": "Bottom aligned",
+        "alignCenterY": "Centered vertically",
+        "canvasLeft": "Canvas left edge",
+        "canvasRight": "Canvas right edge",
+        "canvasCenterX": "Canvas horizontal center",
+        "canvasTop": "Canvas top edge",
+        "canvasBottom": "Canvas bottom edge",
+        "canvasCenterY": "Canvas vertical center",
+        "guide": "Aligned to guide",
+        "edgeAlign": "Edges aligned"
+      },
+      "guide": {
+        "deleteHint": "Release to delete"
       }
     },
     "codeEditor": {

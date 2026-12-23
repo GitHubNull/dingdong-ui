@@ -165,3 +165,33 @@ export { default as GHttpMessageSearchBar } from './GHttpMessageSearchBar.vue'
 export { default as GHttpCodecResultModal } from './GHttpCodecResultModal.vue'
 export { default as GHttpPathFilterModal } from './GHttpPathFilterModal.vue'
 export type { HttpHeaderViewOptions } from './httpUtils/httpTypes'
+export { default as GScreenshotAnnotator } from './GScreenshotAnnotator.vue'
+export type {
+  ScreenshotTool,
+  ScreenshotArrowDirection,
+  ScreenshotArrowHead,
+  ScreenshotLineStyle,
+  ScreenshotTextAlign,
+  ScreenshotPoint,
+  ScreenshotShape,
+  ScreenshotWatermark,
+  ScreenshotStyleOptions,
+  ScreenshotServices,
+  ScreenshotSavePayload,
+  ScreenshotAnnotatorProps
+} from './screenshot/annotationTypes'
+export type {
+  HttpHighlightRange,
+  HttpHighlightKind,
+  HttpHighlightPreset,
+  HttpViewerHighlights,
+  HttpViewerBookmarks
+} from './httpUtils/httpTypes'
+export type {
+  HttpMessagePanelProps,
+  HttpMessageViewerProps,
+  ViewerLayout,
+  ViewerPanels,
+  ViewerEmptyText
+} from './httpUtils/httpViewerProps'
+export type { HttpScreenshotScope, HttpScreenshotCaptureMode } from './httpUtils/httpCaptureSnapshot'

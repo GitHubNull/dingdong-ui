@@ -188,6 +188,12 @@ optimizeDeps: { exclude: ['dingdong-ui'] }
 - 字号支持工具条 5 档选择与 Ctrl+滚轮缩放（`wheelZoom` 默认开启，可关闭）；传入 `fontSettings`（family/size/lineHeight）时视图字号/行高跟随外部设置并在视图菜单追加「字体设置」入口（`open-font-settings`）。
 - 0.10.0 扩展：按侧 `requestView / responseView` 与 `editableRequest / editableResponse`、`activeTab` v-model、`keepAlive` 保活、`extraViews / extraViewsByKind` 动态页签、`contextMenu` 策略（`library / none / custom`）、`sendTargetsByKind`、`Meta.badges`、`#banner-*` 插槽与 `getPanelState`。
 - 子视图：`GHttpHexView`（列头/选区/单字节编辑/字节搜索/小地图/虚拟行）与 `GHttpRenderView`（HTML 清理预览、图片/音视频/PDF、源码高亮、缩放、gzip 解压、`services.saveFile/copyText`）在 0.10.0 升级为能力完整的独立视图。
+- 0.13.0 扩展：选区可打印文本多色背景高亮（6 普通色 + 6 荧光色 + 自定义色，`v-model:highlights` 按请求/响应侧隔离，仅 `raw`/`pretty` 生效）、行号槽点击标记注释（`v-model:bookmarks`、图标/颜色可配、悬停注释提示，保留行号悬停复制）、统一截图入口相机按钮（竖向下拉菜单：图标 + 短文案，6 种范围）与 4 个 PNG 导出入口接通自绘 Canvas 渲染（请求/响应单图、左右拼接等宽等高、上下拼接严格等宽、完整长图分块拼接，零屏幕授权弹窗），内置 `GScreenshotAnnotator` 标注弹窗（默认 `xlarge` 可最大化/还原/拖动/缩放并保持最大化）；新增 `openScreenshot` / `captureScreenshot` 实例方法与 `builtinScreenshot` / `screenshotServices` / `screenshotWatermark` 等 props；发送到 / 布局切换菜单项图标 + 文案，工具条下拉菜单紧凑化。
+
+### 截图标注 GScreenshotAnnotator
+
+- 独立标注面板（展示分包，可内嵌也可放进弹窗），底图接受 `string | Blob | HTMLCanvasElement`，也可在组件内打开/拖入本地图片。
+- 12 种工具：选择编辑（全量对象选中/移动/控制点缩放/箭头端点/选项栏按对象改属性/删除/双击文字与序号/撤销重做后仍可再编辑）、方/圆框、箭头（无向/单向/双向、独立起点端头、直线/曲线/正交两折圆角折线拖动松开即完成）、马赛克与涂黑、自由画笔、荧光笔（6 色荧光色板 + 自定义色、4–48px、半透明正片叠底透出底图文字、重叠加深）、文字（字号/颜色/加粗/左中右对齐/背景色含无填充、二次编辑）、自增序号、橡皮擦、局部放大镜；撤销/重做、平铺水印（`v-model:watermark` + 密度滑块联动横纵间距）、缩放 25%–400%（± / 下拉 / Ctrl·Cmd+滚轮）/ 整图适应窗口 / 1:1 / 回到中心、顶部与左侧像素标尺、参考线（左侧竖标尺拖竖向、顶部横标尺拖横向，拖回标尺或双击删除）、全源吸附对齐线与标签（工具条开关 + Alt 临时禁用）、右下角可折叠悬浮小地图、另存 PNG 与复制系统剪贴板（支持 `services.saveBlob` / `copyBlob` 宿主接管），以及接收查看器拼接长图。API 详见 [展示参考](doc/参考/展示.md#gscreenshotannotator)。
 
 ## 代码编辑器 GCodeEditor
 

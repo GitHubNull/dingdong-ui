@@ -2,6 +2,37 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.13.0] - 2026-12-23
+
+### Added
+
+- 新组件 `GScreenshotAnnotator`（展示分包，可内嵌 / 放入 `GModal` / 宿主服务接管；零新增第三方依赖）：
+  - 12 种标注工具：选择编辑、方框 / 圆框、箭头 / 直线、自由画笔、荧光笔、马赛克、涂黑、文字、序号、橡皮擦、局部放大镜；撤销 / 重做（`Ctrl/Cmd+Z`、`Ctrl/Cmd+Shift+Z`、`Ctrl+Y`）、平铺水印面板、另存 PNG 与复制剪贴板（`services.saveBlob` / `copyBlob` 宿主接管）。
+  - 全量对象选择与编辑：选择工具点选任意对象显示选中框与控制点，拖动移动、控制点缩放、箭头/折线拖起终点改路径、选项栏按对象类型实时改属性（不污染新绘制默认样式，连续调整合并单步撤销）、`Delete`/`Backspace` 删除、双击文字/序号改内容、撤销重做后仍可再选中编辑；选中框仅绘制在显示画布，不进入导出。
+  - 箭头/折线：双向箭头新增独立起点端头（`startHead?` / `arrowStartHead?`，缺省跟随 `head`）；折线改为按住拖到终点松开即完成的正交两折圆角折线（横拖横-竖-横、竖拖竖-横-竖，拐点取主导轴中点，`arcTo` 圆角并按相邻半段长钳制半径）。
+  - 荧光笔：6 色荧光色板（黄/绿/粉/蓝/橙/紫）+ 自定义颜色，粗细 4–48px（默认 18px）；半透明 `globalAlpha=0.45` + `multiply` 正片叠底让底图文字透出、重叠笔画自然加深，圆头宽笔触、单击圆点；独立 `highlighter` 对象可选中编辑。
+  - 水印密度滑块（联动 `gapX/gapY`，保留中文水平/垂直间距数值微调）。
+  - 缩放与视图：25%–400% 档位（± 步进 / 百分比下拉 / `Ctrl·Cmd+滚轮` 围绕光标缩放并保持锚点）、整图 contain「适应窗口」、1:1 原始尺寸、一键回到中心；顶部/左侧像素标尺（随缩放与滚动同步、指针与活动参考线标记）；参考线从对应标尺拖出（左侧竖标尺→竖向参考线 `axis='x'`，顶部横标尺→横向参考线 `axis='y'`），可拖动移动、拖回标尺/拖出画布删除、双击删除、Esc 取消；绘制/拖拽/缩放/端点吸附画布边缘与中线、其他对象边缘与中线、参考线（阈值 6 屏幕像素），显示粉色对齐线与中文标签（工具条开关 + 按住 Alt 临时禁用）；右下角可折叠悬浮小地图（缩略底图 + 标注 + 视口框，点击/拖动跳转）。
+  - 新增类型导出 `ScreenshotTool`、`ScreenshotShape`、`ScreenshotStyleOptions`、`ScreenshotWatermark`、`ScreenshotServices`、`ScreenshotSavePayload`、`ScreenshotAnnotatorProps`、`HIGHLIGHTER_SWATCHES` 等，及 `ui.screenshotAnnotator.*` zh-CN / en-US 词条。
+- `GHttpMessageViewer` 选区高亮与行号注释：
+  - 在 `raw` / `pretty` 视图选中可打印文本弹出高亮色板（6 普通色 + 6 荧光色 + 自定义颜色 + 清除当前/全部），`hex` 视图自动禁用；新增 `highlights`（`v-model:highlights`，按 `request`/`response` 侧隔离的 `HttpViewerHighlights`）与 `highlightable`（默认 `true`），支持受控与非受控。
+  - 点击行号槽打开与 `GCodeEditor` 同款书签注释编辑与悬停提示（复用 `CodeEditorBookmarkNote` / `CodeEditorBookmarkTooltip`），新增 `bookmarks`（`v-model:bookmarks`，`HttpViewerBookmarks`）、`bookmarkable`（默认 `true`）、`bookmarkIcon` / `bookmarkColor`；保留行号悬停复制按钮（`copy-line`）。
+- `GHttpMessageViewer` 自绘 Canvas 截图与导出：
+  - 工具条统一截图入口相机按钮（`data-testid="screenshot-menu-btn"`）展开紧凑竖向下拉菜单（`data-testid="screenshot-menu"`，图标 + 短文案：当前可视区 / 请求报文 / 响应报文 / 左右拼接 / 上下拼接 / 完整长图；单面板仅显示 2 项）；支持 6 种范围自绘（左右拼接等宽等高、上下拼接严格等宽、完整长图分块拼接，画布边长超 16384 自动等比缩放，零屏幕授权弹窗）。
+  - 内置标注弹窗（`GHttpScreenshotHost` + `GScreenshotAnnotator`，默认 `GModal size="xlarge"` 可最大化/还原、拖动、右下角缩放，跨关闭重开保持最大化）；导出菜单 `visiblePng` / `fullPng` 打开标注弹窗、`copyVisible` / `copyFull` 直接复制 PNG（`builtinScreenshot` 默认 `true`，设 `false` 退回仅 emit `export`）；新增 `screenshotServices` / `screenshotWatermark` / `screenshotFilename` props、`update:highlights` / `update:bookmarks` / `screenshot-copied` emits 与 `openScreenshot(scope?, mode?)` / `captureScreenshot(scope?, mode?)` 实例方法。
+- 工具条菜单统一增强：发送到 / 布局切换菜单项改为「图标 + 文案」（布局切换复用 `dd-layout-tabs` / `dd-layout-column` / `dd-layout-row`，新增 `DdLayoutTabs` 导出；发送目标未传 `icon` 时按 id 回退 `dd-decoder` / `dd-comparer`，其余回退 `DdSend`）；截图范围图标 `HttpScope*Icon` 纯内联 SVG。
+- `GDropdown` 新增 `Expose: close()` 编程式关闭方法；`GModal` 新增 `persistMaximize` prop 与 `data-testid="modal-maximize"`。
+
+### Changed
+
+- 工具条下拉菜单整体紧凑化：`.g-http-toolbar__menu` 自适应内容宽度并覆盖 `GDropdown` 默认 `min-w-[160px]`，菜单项 13px 字号、18px 行高、26px 行高、单行不换行；截图范围短文案与布局/发送到菜单项统一图标 + 文案。
+- showcase 新增 `GScreenshotAnnotator` 页面（基础 / 编程式 / 水印服务 / 弹窗模式）与 `GHttpMessageViewer` 标注、截图演示；注册表、`doc/参考/展示.md`、`doc/参考/反馈.md`、`doc/llms.txt` 同步。
+
+### Fixed
+
+- 截图范围菜单与导出菜单在点击菜单项后主动收起 `GDropdown`，避免其 `z-[2500]` 浮层残留在新打开的 `GModal` 之上；`GHttpMessagePanel` 独立承载 `position: relative` 与 `--gce-*` 变量（`GHttpMessagePanel.vars.css`），保证书签悬停提示相对报文面板精确对齐。
+- 选中对象拖拽手势改为基于按下时图像坐标 + 指针 client 位移换算，避免选中时选项栏高度变化引起画布位移导致的误拖。
+
 ## [0.12.0] - 2026-12-23
 
 ### Added

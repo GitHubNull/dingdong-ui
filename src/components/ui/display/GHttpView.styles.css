@@ -304,3 +304,41 @@
   @apply w-full h-full border-0 flex-1;
   background: rgb(var(--c-white, 255 255 255));
 }
+
+/* 行号标记（bookmarkable）：行号、左侧书签图标与右侧悬停复制按钮互不遮挡 */
+.g-http-view__gutter--bookmarkable {
+  cursor: pointer;
+  padding-right: 1.5rem;
+}
+
+.g-http-view__gutter--bookmarkable:hover {
+  background-color: rgb(var(--c-blue-50, 239 246 255));
+}
+
+.g-http-view__gutter-flag {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.g-http-view__row:hover .g-http-view__gutter--bookmarkable .g-http-view__gutter-num {
+  opacity: 1;
+}
+
+.g-http-view__gutter--bookmarkable .g-http-view__copy {
+  left: auto;
+  right: 1px;
+  width: 16px;
+  height: 18px;
+  transform: translateY(-50%);
+}
+
+/* 选区高亮段背景：inline background-color 生效，搜索匹配保留描边可见 */
+.g-http-view__line span[style*="background-color"] {
+  border-radius: 2px;
+}

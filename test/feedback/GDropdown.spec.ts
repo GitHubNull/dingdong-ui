@@ -30,3 +30,12 @@ it('renders the declared arrow and resolves numeric offsets without Tailwind int
   expect(w.find('.g-dropdown__arrow').exists()).toBe(false)
   expect((w.find('.g-dropdown__menu').element as HTMLElement).style.marginBottom).toBe('0px')
 })
+it('exposes close() to programmatically dismiss an open menu', async () => {
+  const w = dropdown({ trigger: 'click' })
+  await w.find('.g-dropdown__trigger').trigger('click')
+  expect(w.find('.g-dropdown__menu').exists()).toBe(true)
+  ;(w.vm as unknown as { close: () => void }).close()
+  await w.vm.$nextTick()
+  expect(w.find('.g-dropdown__menu').exists()).toBe(false)
+  expect(w.emitted('visible-change')).toEqual([[true], [false]])
+})

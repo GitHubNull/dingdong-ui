@@ -69,9 +69,14 @@ describe('GHttpMessageViewer 布局', () => {
     expect(w.find('.g-splitter--vertical').exists()).toBe(true)
   })
 
-  it('布局切换下拉 emit update:layout', async () => {
+  it('布局切换下拉 emit update:layout，菜单项为图标 + 文案', async () => {
     const w = mountViewer()
     await w.get('[data-testid="layout-switch-btn"]').trigger('click')
+    for (const item of ['tabs', 'horizontal', 'vertical']) {
+      const btn = w.get(`[data-layout="${item}"]`)
+      expect(btn.find('svg').exists()).toBe(true)
+      expect(btn.text().trim().length).toBeGreaterThan(0)
+    }
     await w.get('[data-layout="horizontal"]').trigger('click')
     expect(w.emitted('update:layout')).toEqual([['horizontal']])
     expect(w.find('.g-splitter--horizontal').exists()).toBe(true)
@@ -168,19 +173,26 @@ describe('GHttpMessageViewer 单面板模式', () => {
 })
 
 describe('GHttpMessageViewer 工具条事件', () => {
-  it('发送到默认三项（编解码器/比较左/比较右）', async () => {
+  it('发送到默认三项（编解码器/比较左/比较右）为图标 + 文案', async () => {
     const w = mountViewer()
     await w.vm.$nextTick()
     await w.get('[data-testid="send-to-btn"]').trigger('click')
+    for (const target of ['decoder', 'comparer-left', 'comparer-right']) {
+      const item = w.get(`[data-target="${target}"]`)
+      expect(item.find('svg').exists()).toBe(true)
+      expect(item.find('svg').element.childElementCount).toBeGreaterThan(0)
+    }
     expect(w.get('[data-target="decoder"]').text()).toContain('编解码器')
     expect(w.get('[data-target="comparer-left"]').text()).toContain('左侧')
     expect(w.get('[data-target="comparer-right"]').text()).toContain('右侧')
   })
 
-  it('发送到 emit send-to 带 kind 与 content', async () => {
-    const w = mountViewer({ sendTargets: [{ id: 'decoder', label: '发送到编解码器' }] })
+  it('发送到 emit send-to 带 kind 与 content，自定义目标缺省 icon 时按 id 回退图标', async () => {
+    const w = mountViewer({ sendTargets: [{ id: 'decoder', label: '发送到编解码器' }, { id: 'custom', label: '发送到自定义' }] })
     await w.vm.$nextTick()
     await w.get('[data-testid="send-to-btn"]').trigger('click')
+    expect(w.get('[data-target="decoder"]').find('svg').exists()).toBe(true)
+    expect(w.get('[data-target="custom"]').find('svg').exists()).toBe(true)
     await w.get('[data-target="decoder"]').trigger('click')
     expect(w.emitted('send-to')).toEqual([['decoder', { kind: 'request', content: REQ }]])
   })

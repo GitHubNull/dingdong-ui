@@ -14,13 +14,21 @@
     :virtual-threshold="virtualThreshold"
     :editable="true"
     :max-undo-steps="maxUndoSteps"
+    :highlights="highlights"
+    :bookmarks="bookmarks"
+    :bookmarkable="bookmarkable"
+    :bookmark-icon="bookmarkIcon"
+    :bookmark-color="bookmarkColor"
+    @bookmark-click="(n, e) => emit('bookmark-click', n, e)"
+    @bookmark-hover="(n, e) => emit('bookmark-hover', n, e)"
+    @bookmark-leave="emit('bookmark-leave')"
     @update:content="emit('update:content', $event)"
   />
   <div
     v-else
     ref="containerRef"
     class="g-http-view g-http-pretty-view"
-    :class="{ 'g-http-view--wrap': wordWrap, 'g-http-view--gutter': showLineNumbers }"
+    :class="{ 'g-http-view--wrap': wordWrap, 'g-http-view--gutter': showLineNumbers, 'g-http-view--bookmarkable': bookmarkable }"
     :style="gutterStyle"
     data-testid="g-http-pretty-view"
   >
@@ -101,7 +109,18 @@
     >
       <template #item="{ item }">
         <div class="g-http-view__row" :data-line="item.lineNumber">
-          <GHttpLineGutter v-if="showLineNumbers" :line-number="item.lineNumber" :text="item.text" />
+          <GHttpLineGutter
+            v-if="showLineNumbers"
+            :line-number="item.lineNumber"
+            :text="item.text"
+            :bookmarkable="bookmarkable"
+            :bookmark="bookmarkMap.get(item.lineNumber) ?? null"
+            :bookmark-icon="bookmarkIcon"
+            :bookmark-color="bookmarkColor"
+            @bookmark-click="(n, e) => emit('bookmark-click', n, e)"
+            @bookmark-hover="(n, e) => emit('bookmark-hover', n, e)"
+            @bookmark-leave="emit('bookmark-leave')"
+          />
           <span class="g-http-view__line">
             <span
               v-if="foldNodeOf(item)"
@@ -113,7 +132,7 @@
               @click.stop="toggleNode(foldNodeOf(item)!)"
               @keydown.enter.prevent="toggleNode(foldNodeOf(item)!)"
             >{{ isCollapsed(foldNodeOf(item)!) ? '▸' : '▾' }}</span>
-            <template v-for="seg in segmentsOf(item)" :key="seg.key"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template>
+            <template v-for="seg in segmentsOf(item)" :key="seg.key"><span :class="segmentClasses(seg)" :style="seg.highlightColor ? { backgroundColor: seg.highlightColor } : undefined" :data-hl="seg.highlightColor || undefined">{{ seg.text }}</span></template>
             <span v-if="foldNodeOf(item) && isCollapsed(foldNodeOf(item)!)" class="g-http-view__fold-ellipsis">…</span>
             <span v-if="showWhitespace" class="g-http-view__eol">↵</span>
           </span>
@@ -123,7 +142,18 @@
     <div v-else ref="plainRef" class="g-http-view__plain">
       <div class="g-http-view__rows">
         <div v-for="line in displayLines" :key="line.lineNumber" class="g-http-view__row" :data-line="line.lineNumber">
-          <GHttpLineGutter v-if="showLineNumbers" :line-number="line.lineNumber" :text="line.text" />
+          <GHttpLineGutter
+          v-if="showLineNumbers"
+          :line-number="line.lineNumber"
+          :text="line.text"
+          :bookmarkable="bookmarkable"
+          :bookmark="bookmarkMap.get(line.lineNumber) ?? null"
+          :bookmark-icon="bookmarkIcon"
+          :bookmark-color="bookmarkColor"
+          @bookmark-click="(n, e) => emit('bookmark-click', n, e)"
+          @bookmark-hover="(n, e) => emit('bookmark-hover', n, e)"
+          @bookmark-leave="emit('bookmark-leave')"
+        />
           <span class="g-http-view__line">
             <span
               v-if="foldNodeOf(line)"
@@ -135,7 +165,7 @@
               @click.stop="toggleNode(foldNodeOf(line)!)"
               @keydown.enter.prevent="toggleNode(foldNodeOf(line)!)"
             >{{ isCollapsed(foldNodeOf(line)!) ? '▸' : '▾' }}</span>
-            <template v-for="seg in segmentsOf(line)" :key="seg.key"><span :class="segmentClasses(seg)">{{ seg.text }}</span></template>
+            <template v-for="seg in segmentsOf(line)" :key="seg.key"><span :class="segmentClasses(seg)" :style="seg.highlightColor ? { backgroundColor: seg.highlightColor } : undefined" :data-hl="seg.highlightColor || undefined">{{ seg.text }}</span></template>
             <span v-if="foldNodeOf(line) && isCollapsed(foldNodeOf(line)!)" class="g-http-view__fold-ellipsis">…</span>
             <span v-if="showWhitespace" class="g-http-view__eol">↵</span>
           </span>
@@ -152,6 +182,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import type { CodeEditorBookmark, CodeEditorBookmarkIcon } from '../types/form'
 import { useI18n } from 'vue-i18n'
 import GVirtualScroller from './GVirtualScroller.vue'
 import GHttpLineGutter from './GHttpLineGutter.vue'
@@ -169,7 +200,9 @@ import { sniffContentType } from './httpUtils/httpSniff'
 import { DEFAULT_HTTP_DATE_FORMAT, buildPrettyDisplayLines, resolveNoiseHeaderSet } from './httpUtils/httpHeaderView'
 import { segmentsForLine, type LineMatchRange, type RenderSegment } from './httpUtils/httpSegments'
 import { HTTP_LINE_HEIGHT, HTTP_VIRTUAL_THRESHOLD, gutterWidthStyle, tokenClass } from './httpUtils/httpViewStyle'
-import type { FoldNode, HighlightLine, HttpHeaderViewOptions, HttpMessageKind, SearchMatch } from './httpUtils/httpTypes'
+import { DEFAULT_BOOKMARK_COLOR, DEFAULT_BOOKMARK_ICON } from '../form/codeEditor/bookmarkPresets'
+import { computeLineStarts, lineHighlightSegments, resolveDomSelectionRange } from './httpUtils/httpTextHighlight'
+import type { FoldNode, HighlightLine, HttpHeaderViewOptions, HttpHighlightRange, HttpMessageKind, SearchMatch } from './httpUtils/httpTypes'
 
 interface Props {
   content: string
@@ -185,6 +218,11 @@ interface Props {
   editable?: boolean
   maxUndoSteps?: number
   headerViewOptions?: HttpHeaderViewOptions
+  highlights?: HttpHighlightRange[]
+  bookmarks?: CodeEditorBookmark[]
+  bookmarkable?: boolean
+  bookmarkIcon?: CodeEditorBookmarkIcon
+  bookmarkColor?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -198,12 +236,20 @@ const props = withDefaults(defineProps<Props>(), {
   virtualThreshold: HTTP_VIRTUAL_THRESHOLD,
   editable: false,
   maxUndoSteps: 5,
-  headerViewOptions: undefined
+  headerViewOptions: undefined,
+  highlights: () => [],
+  bookmarks: () => [],
+  bookmarkable: false,
+  bookmarkIcon: DEFAULT_BOOKMARK_ICON,
+  bookmarkColor: DEFAULT_BOOKMARK_COLOR
 })
 
 const emit = defineEmits<{
   'node-select': [node: FoldNode | null]
   'update:content': [content: string]
+  'bookmark-click': [line: number, event: MouseEvent]
+  'bookmark-hover': [line: number, event: Event]
+  'bookmark-leave': []
 }>()
 
 const { t } = useI18n()
@@ -235,7 +281,8 @@ const bodyType = computed(() => sniffContentType(props.content).type)
 
 /** head 行（不参与折叠，行号在前）；有 body 时补一个空行保持头/体间隔（与原报文一致） */
 const headLines = computed<HighlightLine[]>(() => {
-  if (headBody.value.head === '' || headBody.value.body === '') {
+  if (headBody.value.head === '') return []
+  if (headBody.value.body === '') {
     return splitTokensToLines(headBody.value.head, [])
   }
   const base = splitTokensToLines(headBody.value.head, [])
@@ -296,7 +343,7 @@ const prettySection = computed(() => buildPrettyDisplayLines({
 
 const displayLines = computed(() => prettySection.value.lines)
 
-const gutterStyle = computed(() => gutterWidthStyle(displayLines.value.length))
+const gutterStyle = computed(() => gutterWidthStyle(displayLines.value.length, props.bookmarkable))
 
 const virtualized = computed(() => !props.wordWrap && displayLines.value.length > props.virtualThreshold)
 
@@ -357,8 +404,64 @@ function isActive(m: SearchMatch): boolean {
   return a !== null && a.start === m.start && a.end === m.end
 }
 
+const allLineStarts = computed(() => computeLineStarts(allLines.value.map(l => l.text)))
+
+const bookmarkMap = computed(() => {
+  const map = new Map<number, CodeEditorBookmark>()
+  for (const b of props.bookmarks) map.set(b.line, b)
+  return map
+})
+
 function segmentsOf(line: HighlightLine): Array<RenderSegment & { key: number }> {
-  return segmentsForLine(line, matchMap.value.get(line.lineNumber) ?? []).map((seg, key) => ({ ...seg, key }))
+  const lineStart = allLineStarts.value[line.lineNumber - 1] ?? 0
+  const hl = lineHighlightSegments(props.highlights, lineStart, line.text.length)
+  return segmentsForLine(line, matchMap.value.get(line.lineNumber) ?? [], hl).map((seg, key) => ({ ...seg, key }))
+}
+
+function resolveSelectionOffsets(selection: Selection | null): { start: number; end: number } | null {
+  if (props.editable) {
+    return (editingRef.value as unknown as { resolveSelectionOffsets?: (s: Selection | null) => { start: number; end: number } | null } | undefined)
+      ?.resolveSelectionOffsets?.(selection) ?? null
+  }
+  if (!containerRef.value) return null
+  return resolveDomSelectionRange(containerRef.value, selection, n => allLineStarts.value[n - 1])
+}
+
+function getCaptureSlice(full: boolean): { lines: HighlightLine[]; lineStarts: number[] } {
+  if (props.editable) {
+    const raw = (editingRef.value as unknown as { getCaptureSlice?: (f: boolean) => { lines: HighlightLine[]; lineStarts: number[] } } | undefined)?.getCaptureSlice
+    if (raw) return raw.call(editingRef.value, full)
+  }
+  if (full) return { lines: allLines.value, lineStarts: allLineStarts.value }
+  const visible = displayLines.value
+  const container = virtualized.value
+    ? ((scrollerRef.value as unknown as { $el?: HTMLElement } | undefined)?.$el ?? null)
+    : plainRef.value ?? containerRef.value
+  const lineHeight = props.lineHeight || HTTP_LINE_HEIGHT
+  const top = container?.scrollTop ?? 0
+  const viewH = container?.clientHeight || lineHeight * 30
+  const visibleTop = (container?.getBoundingClientRect().top ?? 0) + top
+  const visibleBottom = visibleTop + viewH
+  const picked: HighlightLine[] = []
+  const pickedStarts: number[] = []
+  if (props.wordWrap && container) {
+    const rows = container.querySelectorAll<HTMLElement>('.g-http-view__row')
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i].getBoundingClientRect()
+      if (r.bottom < visibleTop - lineHeight) continue
+      if (r.top > visibleBottom + lineHeight) break
+      const ln = Number(rows[i].dataset.line)
+      if (visible.some(l => l.lineNumber === ln)) {
+        picked.push(visible.find(l => l.lineNumber === ln)!)
+        pickedStarts.push(allLineStarts.value[ln - 1] ?? 0)
+      }
+    }
+    if (picked.length) return { lines: picked, lineStarts: pickedStarts }
+  }
+  const approxStart = Math.max(0, Math.floor(top / lineHeight) - 2)
+  const approxEnd = Math.min(visible.length, approxStart + Math.ceil(viewH / lineHeight) + 4)
+  const slice = visible.slice(approxStart, approxEnd)
+  return { lines: slice, lineStarts: slice.map(l => allLineStarts.value[l.lineNumber - 1] ?? 0) }
 }
 
 function segmentClasses(seg: RenderSegment): string[] {
@@ -387,7 +490,7 @@ function scrollToLine(lineNumber: number): void {
   }
 }
 
-defineExpose({ scrollToLine, expandAll, collapseAllNodes })
+defineExpose({ scrollToLine, expandAll, collapseAllNodes, resolveSelectionOffsets, getCaptureSlice })
 </script>
 
 <style scoped src="./GHttpView.styles.css"></style>

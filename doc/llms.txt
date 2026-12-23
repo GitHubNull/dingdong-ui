@@ -26,6 +26,7 @@
 - [反馈](参考/反馈.md): GSpeedDial 等
 - [表单](参考/表单.md): GInputTags 等
 - [基础](参考/基础.md): GSelect/GButton 等
+- [展示](参考/展示.md): GHttpMessageViewer/GScreenshotAnnotator 等
 
 ## 使用教程
 

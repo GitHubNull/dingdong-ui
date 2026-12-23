@@ -42,6 +42,7 @@ export function gutterDigits(lineCount: number): number {
 }
 
 /** 按最大行号位数计算紧凑行号槽宽（等宽数字 Nch + 内边距），避免固定宽度过宽或多位数挤压 */
-export function gutterWidthStyle(lineCount: number): Record<string, string> {
-  return { '--g-http-gutter-width': `calc(${gutterDigits(lineCount)}ch + 1rem)` }
+export function gutterWidthStyle(lineCount: number, bookmarkable = false): Record<string, string> {
+  const extra = bookmarkable ? '2.6rem' : '1rem'
+  return { '--g-http-gutter-width': `calc(${gutterDigits(lineCount)}ch + ${extra})` }
 }

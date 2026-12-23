@@ -37,7 +37,9 @@
           class="g-http-message-panel__content"
           @contextmenu.capture="snapshotSelection"
           @contextmenu="onContentContextMenu"
-          @wheel="onWheel"
+          @mouseup="ann.onContentMouseup"
+          @keyup="ann.onContentKeyup"
+          @wheel="onPanelWheel"
         >
           <GEmpty
             v-if="isEmpty"
@@ -69,6 +71,7 @@
               :line-height="viewLineHeight"
               :editable="editable"
               :max-undo-steps="maxUndoSteps"
+              v-bind="viewBindings"
               @update:content="onContentEdit"
             />
             <GHttpPrettyView
@@ -86,6 +89,7 @@
               :editable="editable"
               :max-undo-steps="maxUndoSteps"
               :header-view-options="headerViewOptions"
+              v-bind="viewBindings"
               @node-select="onNodeSelect"
               @update:content="onContentEdit"
             />
@@ -147,6 +151,9 @@
       :body="pathModal.body"
       :initial-expression="pathModal.expression"
     />
+    <GHttpAnnotationOverlays
+      v-bind="overlayBindings"
+    />
   </div>
 </template>
 
@@ -164,6 +171,7 @@ import GHttpMessageViewTabs from './GHttpMessageViewTabs.vue'
 import GHttpMessageSearchBar from './GHttpMessageSearchBar.vue'
 import GHttpCodecResultModal from './GHttpCodecResultModal.vue'
 import GHttpPathFilterModal from './GHttpPathFilterModal.vue'
+import GHttpAnnotationOverlays from './GHttpAnnotationOverlays.vue'
 import { sniffContentType } from './httpUtils/httpSniff'
 import { splitHeadBody } from './httpUtils/httpTokenizer'
 import { buildJsonPretty, buildMarkupPretty } from './httpUtils/httpFoldTree'
@@ -174,44 +182,17 @@ import { createHttpViewerState, provideHttpViewerState } from './composables/use
 import { useHttpPanelSearch } from './composables/useHttpPanelSearch'
 import { useHttpPanelExtras } from './composables/useHttpPanelExtras'
 import { useHttpMessageReplace } from './composables/useHttpMessageReplace'
+import { useHttpPanelAnnotations } from './composables/useHttpPanelAnnotations'
+import { DEFAULT_BOOKMARK_COLOR, DEFAULT_BOOKMARK_ICON } from '../form/codeEditor/bookmarkPresets'
+import type { CodeEditorBookmark } from '../types/form'
+import type { HttpMessagePanelProps } from './httpUtils/httpViewerProps'
 import type {
-  FoldNode,
-  HttpContextMenuMode,
-  HttpExtraView,
-  HttpFontSettings,
-  HttpHeaderViewOptions,
-  HttpMessageMeta,
-  HttpMessagePayload,
-  HttpRenderServices,
-  HttpViewMode,
-  HttpMessageKind,
-  SearchOptions
+  FoldNode, HttpContextMenuMode, HttpExtraView, HttpFontSettings, HttpMessageMeta, HttpMessagePayload,
+  HttpRenderServices, HttpViewMode, HttpMessageKind, HttpHighlightRange, SearchOptions
 } from './httpUtils/httpTypes'
 import type { HttpReplaceRequest, TextRange } from './httpUtils/httpReplace'
 
-interface Props {
-  kind: HttpMessageKind
-  message?: HttpMessagePayload | null
-  view?: string
-  showLineNumbers?: boolean
-  wordWrap?: boolean
-  showWhitespace?: boolean
-  searchDefaults?: Partial<SearchOptions>
-  active?: boolean
-  editable?: boolean
-  maxUndoSteps?: number
-  chrome?: 'tabs' | 'split' | 'single'
-  meta?: HttpMessageMeta
-  wheelZoom?: boolean
-  extraViews?: HttpExtraView[]
-  contextMenu?: HttpContextMenuMode
-  fontSettings?: HttpFontSettings | null
-  emptyTitle?: string
-  emptyHint?: string
-  renderServices?: HttpRenderServices | null
-  headerViewOptions?: HttpHeaderViewOptions
-}
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<HttpMessagePanelProps>(), {
   message: null,
   view: 'auto',
   showLineNumbers: true,
@@ -230,7 +211,13 @@ const props = withDefaults(defineProps<Props>(), {
   emptyTitle: undefined,
   emptyHint: undefined,
   renderServices: null,
-  headerViewOptions: undefined
+  headerViewOptions: undefined,
+  highlights: () => [],
+  bookmarks: () => [],
+  highlightable: true,
+  bookmarkable: true,
+  bookmarkIcon: DEFAULT_BOOKMARK_ICON,
+  bookmarkColor: DEFAULT_BOOKMARK_COLOR
 })
 
 const emit = defineEmits<{
@@ -239,6 +226,8 @@ const emit = defineEmits<{
   focusin: [kind: HttpMessageKind]
   'search-state': [state: { query: string; options: SearchOptions; matchCount: number; activeIndex: number }, kind: HttpMessageKind]
   'update:message': [payload: HttpMessagePayload, kind: HttpMessageKind]
+  'update:highlights': [ranges: HttpHighlightRange[]]
+  'update:bookmarks': [list: CodeEditorBookmark[]]
   'context-menu': [payload: { x: number; y: number; kind: HttpMessageKind }]
 }>()
 
@@ -320,6 +309,11 @@ const viewStyle = computed(() => {
   if (family) style.fontFamily = family
   return style
 })
+
+function onPanelWheel(event: WheelEvent): void {
+  ann.closePalette()
+  onWheel(event)
+}
 
 function onWheel(event: WheelEvent): void {
   if (!props.wheelZoom || !event.ctrlKey) return
@@ -480,7 +474,27 @@ function openSearch(): void {
   searchBarRef.value?.openAndFocus()
 }
 
-defineExpose({ scrollToLine, openSearch, state, resolvedView, lastReplaceCount: replacer.lastReplaceCount })
+const { ann, viewBindings, overlayBindings } = useHttpPanelAnnotations({
+  rootRef: panelRootRef, viewRef, resolvedView, isEmpty,
+  highlights: () => props.highlights ?? [], bookmarks: () => props.bookmarks ?? [],
+  bookmarkable: () => props.bookmarkable ?? true, highlightable: () => props.highlightable ?? true,
+  bookmarkIcon: () => props.bookmarkIcon, bookmarkColor: () => props.bookmarkColor,
+  emitHighlights: next => emit('update:highlights', next), emitBookmarks: next => emit('update:bookmarks', next)
+})
+
+function getCaptureSlice(full: boolean) {
+  return viewRef.value?.getCaptureSlice?.(full) ?? { lines: [], lineStarts: [] }
+}
+
+function getCaptureMeta() {
+  return { fontSize: state.fontSize, lineHeight: viewLineHeight.value, showLineNumbers: state.showLineNumbers,
+    fontFamily: viewStyle.value.fontFamily || 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' }
+}
+
+defineExpose({ kind: props.kind, scrollToLine, openSearch, setView, state, resolvedView,
+  lastReplaceCount: replacer.lastReplaceCount, getCaptureSlice, getCaptureMeta,
+  openBookmark: ann.openBookmarkAt, clearHighlights: ann.clearAllHighlights })
 </script>
 
+<style scoped src="./GHttpMessagePanel.vars.css"></style>
 <style scoped src="./GHttpMessageViewer.styles.css"></style>

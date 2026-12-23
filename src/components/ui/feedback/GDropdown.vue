@@ -72,6 +72,7 @@ const handleClickOutside = (event: Event) => {
 }
 watch(() => props.disabled, disabled => { if (disabled) closeDropdown() })
 watch(() => props.trigger, clearCloseTimer)
+defineExpose({ close: closeDropdown })
 onMounted(() => document.addEventListener('click', handleClickOutside))
 onUnmounted(() => { document.removeEventListener('click', handleClickOutside); clearCloseTimer() })
 </script>
