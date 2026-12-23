@@ -51,7 +51,7 @@
 | --- | --- | --- |
 | 基础 | `components/basic/index.ts` | `GButton`、`GInput`、`GNumberInput`、`GTextarea`、`GSelect`、`GCheckbox`、`GRadio`、`GSwitch` |
 | 表单 | `components/form/index.ts` | `GForm`、`GFormItem`、`GFieldset`、`GValidation`、`GNumberInput`（再导出）、`GSearchInput`、`GCodeEditor`、`GColumnConfigEditor`、`GInputTags` |
-| 展示 | `components/display/index.ts` | `GCard`、`GPanel`、`GAccordion`、`GToolbar`、`GStatusBar`、`GTable`、`GBadge`、`GProgress`、`GAvatar`、`GEmpty`、`GSkeleton`、`GPanelHeader`、`GVirtualList`、`GVirtualScroller`、`GTimeline`、`GOrderList`、`GDataView`、`GColumn`、`GColumnGroup`、`GRow`、`GDataTable`、`GTree`、`GTreeTable`、`GPickList`、`GOrganizationChart`、`GHttpMessageViewer`（含面板/四视图/搜索栏等子组件）、`GScreenshotAnnotator` |
+| 展示 | `components/display/index.ts` | `GCard`、`GPanel`、`GAccordion`、`GToolbar`、`GStatusBar`、`GTable`、`GBadge`、`GProgress`、`GAvatar`、`GEmpty`、`GSkeleton`、`GPanelHeader`、`GVirtualList`、`GVirtualScroller`、`GTimeline`、`GOrderList`、`GDataView`、`GColumn`、`GColumnGroup`、`GRow`、`GDataTable`、`GTree`、`GTreeTable`、`GPickList`、`GOrganizationChart`、`GHttpMessageViewer`（见 [展示-报文](展示-报文.md)）、`GScreenshotAnnotator`（见 [展示-标注](展示-标注.md)）、`GBinaryEditor`（见 [展示-二进制](展示-二进制.md)） |
 | 反馈 | `components/feedback/index.ts` | `GModal`、`GTooltip`、`GDropdown`、`GDropdownItem`、`GRadialMenu`、`GAlert`、`GMessage`、`GLoading`、`GSpinner`、`GConfirm`、`GSpeedDial` |
 | 导航 | `components/navigation/index.ts` | `GTabs`、`GTabPanel`、`GBreadcrumb`、`GPagination`、`GPaginator`、`GDrawer` |
 | 布局 | `components/layout/index.ts` | `GSplitter`、`GStack`、`GGrid`、`GPageLayout`、`GViewStack`、`GViewStackItem`、`GSpacer` |
@@ -76,7 +76,10 @@
 - [布局](布局.md)：`GSplitter` 与 5 个新布局组件、断点、回退规则、未实现项
 - [基础](基础.md)：按钮、输入、数字输入、文本域、下拉、复选框、单选框、开关
 - [表单](表单.md)：表单容器、表单项、字段组、校验、搜索、代码编辑器、列配置、标签输入（GInputTags）
-- [展示](展示.md)：卡片、面板、手风琴、工具条、状态栏、表格、徽章、进度、头像、空态、骨架、虚拟列表、`GHttpMessageViewer`、`GScreenshotAnnotator`
+- [展示](展示.md)：卡片、面板、手风琴、工具条、状态栏、表格、徽章、进度、头像、空态、骨架、虚拟列表
+- [展示-报文](展示-报文.md)：`GHttpMessageViewer` 及子组件（搜索替换、Header/Body 显示增强、截图导出）
+- [展示-标注](展示-标注.md)：`GScreenshotAnnotator` 全量标注能力
+- [展示-二进制](展示-二进制.md)：`GBinaryEditor`（010 风格二进制编辑查看器）
 - [数据表格](数据表格.md)：`GDataTable`、`GColumn`/`GColumnGroup`/`GRow`、`GTreeTable`（PrimeVue 全量复刻）
 - [树与列表](树与列表.md)：`GTree`、`GOrganizationChart`、`GPickList`、`GOrderList`、`GVirtualScroller`、`GTimeline`、`GDataView`
 - [反馈](反馈.md)：弹窗、提示、下拉菜单、环形菜单、快捷操作（GSpeedDial）、警告、消息、加载、Spinner、确认框、Toast

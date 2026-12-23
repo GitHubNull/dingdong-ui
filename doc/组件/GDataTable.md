@@ -36,9 +36,9 @@
 
 ## API 速览（详表见参考页）
 
-- 高频 props：`value`、`dataKey`、`selectionMode`、`filters/filterDisplay/globalFilterFields`、`sortField/sortOrder/multiSortMeta/sortMode/removableSort`、`paginator/rows/first/totalRecords/paginatorTemplate`、`scrollable/scrollHeight`（含 `'flex'`）、`frozenValue`、`rowGroupMode/groupRowsBy/expandableRowGroups`、`editMode/editingRows`、`lazy/loading`、`virtualScrollerOptions`、`keyboardNavigation`、`stateStorage/stateKey`、`rowClass`。
-- 事件：`update:selection`、`update:filters`、`update:sortField/sortOrder`、`page`、`sort`、`filter`、`row-expand`、`cell-edit-complete`、`row-edit-save`、`row-contextmenu`、`rowgroup-expand`、`state-save/state-restore` 等。
-- 插槽：`header`/`footer`、`groupheader`/`groupfooter`、`empty`、`loading`、`expansion`、`body`（GColumn 内，scope 含 `frozenRow`）、`editor`（编辑态）。
+- **高频 props**：`value`、`dataKey`、`selectionMode`、`filters/filterDisplay/globalFilterFields`、`sortField/sortOrder/multiSortMeta/sortMode/removableSort`、`paginator/rows/first/totalRecords/paginatorTemplate`、`scrollable/scrollHeight`（含 `'flex'`）、`frozenValue`、`rowGroupMode/groupRowsBy/expandableRowGroups`、`editMode/editingRows`、`lazy/loading`、`virtualScrollerOptions`、`keyboardNavigation`、`stateStorage/stateKey`、`rowClass`。
+- **事件**：`update:selection`、`update:filters`、`update:sortField/sortOrder`、`page`、`sort`、`filter`、`row-expand`、`cell-edit-complete`、`row-edit-save`、`row-contextmenu`、`rowgroup-expand`、`state-save/state-restore` 等。
+- **插槽**：`header`/`footer`、`groupheader`/`groupfooter`、`empty`、`loading`、`expansion`、`body`（GColumn 内，scope 含 `frozenRow`）、`editor`（编辑态）。
 
 ## 键盘导航
 
@@ -53,6 +53,7 @@
 
 ## 与 PrimeVue 的差异（既定）
 
-- 已对齐：`paginatorTemplate` 默认六段序列（无 CurrentPageReport）；`columnResizeMode` 默认 `fit`；多列排序优先级徽标；行编辑（`editMode="row"`）以浅拷贝 + `row-edit-save` 新数据替换；`scrollHeight="flex"`、`keyboardNavigation`、`frozenRow` slot prop；列拖拽（可拖表头 `cursor: move`、按目标列左/右半区的插入指示箭头与 before/after 落点）；行拖拽手柄默认 Bars 三横线且支持 `rowReorderIcon` / `#rowreordericon` 定制；Excel 式选中整行/整列块拖拽（`rowReorderSelection` / `columnSelectable` / `columnSelectOnContextMenu`，互斥模式先配置先生效）；拖拽提示光标 `dragCursor` 表级可配（默认 `move`，可配 `grab`/`grabbing` 手形或任意合法 CSS cursor 值）。
+- 已对齐：`paginatorTemplate` 默认六段序列（无 CurrentPageReport）；`columnResizeMode` 默认 `fit`；多列排序优先级徽标；行编辑（`editMode="row"`）以浅拷贝 + `row-edit-save` 新数据替换；`scrollHeight="flex"`、`keyboardNavigation`、`frozenRow` slot prop。
+- 拖拽：列拖拽可拖表头（`cursor: move`、按目标列左/右半区显示插入指示箭头、before/after 落点）；行拖拽手柄默认 Bars 三横线，支持 `rowReorderIcon` / `#rowreordericon` 定制；Excel 式选中整行/整列块拖拽（`rowReorderSelection` / `columnSelectable` / `columnSelectOnContextMenu`，互斥模式先配置先生效）；提示光标 `dragCursor` 表级可配（默认 `move`，可配 `grab`/`grabbing` 或任意合法 CSS cursor 值）。
 - 官方 Demo 图片以本地渐变缩略块等价替代。
 - 不做：pt 透传、Aura 主题 token、PrimeIcons。

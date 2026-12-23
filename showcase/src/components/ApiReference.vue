@@ -2,10 +2,10 @@
   <div class="api-reference">
     <template v-for="(block, i) in blocks" :key="i">
       <h4 v-if="block.kind === 'h' && block.level === 3" class="mb-2 mt-8 text-lg font-semibold text-gray-900">
-        {{ block.text }}
+        <InlineText :tokens="block.tokens" />
       </h4>
       <h5 v-else-if="block.kind === 'h'" class="mb-2 mt-6 text-[15px] font-semibold text-gray-900">
-        {{ block.text }}
+        <InlineText :tokens="block.tokens" />
       </h5>
 
       <div v-else-if="block.kind === 'table'" class="my-3 overflow-x-auto rounded-xl border border-gray-200">
@@ -15,6 +15,7 @@
               <th
                 v-for="(cell, c) in block.head"
                 :key="c"
+                scope="col"
                 class="whitespace-nowrap px-3 py-2 text-xs font-medium uppercase tracking-wide text-gray-500"
               >
                 <InlineText :tokens="cell" />
@@ -31,9 +32,7 @@
         </table>
       </div>
 
-      <ul v-else-if="block.kind === 'list'" class="my-3 list-disc space-y-1.5 break-words pl-5 text-sm leading-6 text-gray-600">
-        <li v-for="(item, j) in block.items" :key="j"><InlineText :tokens="item" /></li>
-      </ul>
+      <ListBlock v-else-if="block.kind === 'list'" :list="block" />
 
       <blockquote
         v-else-if="block.kind === 'quote'"
@@ -53,8 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineComponent, h } from 'vue'
-import type { PropType } from 'vue'
+import { computed, defineComponent, h, type Component, type PropType } from 'vue'
 
 interface InlineToken {
   text: string
@@ -63,10 +61,21 @@ interface InlineToken {
   href?: string
 }
 
+interface ListItem {
+  tokens: InlineToken[]
+  children: ListBlock[]
+}
+
+interface ListBlock {
+  ordered: boolean
+  start: number
+  items: ListItem[]
+}
+
 type Block =
-  | { kind: 'h'; level: 3 | 4; text: string }
+  | { kind: 'h'; level: 3 | 4; tokens: InlineToken[] }
   | { kind: 'p'; tokens: InlineToken[] }
-  | { kind: 'list'; items: InlineToken[][] }
+  | ({ kind: 'list' } & ListBlock)
   | { kind: 'table'; head: InlineToken[][]; rows: InlineToken[][][] }
   | { kind: 'code'; text: string }
   | { kind: 'quote'; tokens: InlineToken[] }
@@ -98,6 +107,65 @@ function splitRow(line: string): string[] {
 }
 
 const SEPARATOR = /^:?-{2,}:?$/
+const ORDERED_RE = /^(\d+)[.)]\s+(.*)$/
+const UNORDERED_RE = /^[-*]\s+(.*)$/
+
+function listMarker(line: string): { ordered: boolean; number: number; content: string; indent: number } | null {
+  const indent = line.length - line.trimStart().length
+  const ordered = ORDERED_RE.exec(line.trim())
+  if (ordered) return { ordered: true, number: Number(ordered[1]), content: ordered[2].trim(), indent }
+  const unordered = UNORDERED_RE.exec(line.trim())
+  if (unordered) return { ordered: false, number: 0, content: unordered[1].trim(), indent }
+  return null
+}
+
+function parseList(lines: string[], startIndex: number, baseIndent: number): { list: ListBlock; nextIndex: number } {
+  const first = listMarker(lines[startIndex])!
+  const list: ListBlock = { ordered: first.ordered, start: first.number, items: [] }
+  let i = startIndex
+  let current: ListItem | null = null
+
+  while (i < lines.length) {
+    const line = lines[i]
+    const trimmed = line.trim()
+    const marker = listMarker(line)
+
+    if (!trimmed) {
+      // 列表内允许空行，仅当后续仍是缩进内容时继续
+      let j = i + 1
+      while (j < lines.length && !lines[j].trim()) j += 1
+      if (j < lines.length && (lines[j].length - lines[j].trimStart().length) > baseIndent) {
+        i = j
+        continue
+      }
+      break
+    }
+
+    if (marker && marker.indent === baseIndent) {
+      current = { tokens: parseInline(marker.content), children: [] }
+      list.items.push(current)
+      i += 1
+      continue
+    }
+
+    if (marker && marker.indent > baseIndent && current) {
+      const child = parseList(lines, i, marker.indent)
+      current.children.push(child.list)
+      i = child.nextIndex
+      continue
+    }
+
+    if (!marker && current && (line.length - line.trimStart().length) > baseIndent) {
+      current.tokens.push({ text: ' ' }, ...parseInline(trimmed))
+      i += 1
+      continue
+    }
+
+    break
+  }
+
+  return { list, nextIndex: i }
+}
 
 function parse(markdown: string): Block[] {
   const lines = markdown.split('\n')
@@ -113,12 +181,12 @@ function parse(markdown: string): Block[] {
     }
 
     if (trimmed.startsWith('### ')) {
-      blocks.push({ kind: 'h', level: 3, text: trimmed.slice(4) })
+      blocks.push({ kind: 'h', level: 3, tokens: parseInline(trimmed.slice(4)) })
       i += 1
       continue
     }
     if (trimmed.startsWith('#### ')) {
-      blocks.push({ kind: 'h', level: 4, text: trimmed.slice(5) })
+      blocks.push({ kind: 'h', level: 4, tokens: parseInline(trimmed.slice(5)) })
       i += 1
       continue
     }
@@ -152,21 +220,10 @@ function parse(markdown: string): Block[] {
       continue
     }
 
-    if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-      const items: string[] = []
-      while (i < lines.length) {
-        const current = lines[i]
-        const currentTrimmed = current.trim()
-        if (currentTrimmed.startsWith('- ') || currentTrimmed.startsWith('* ')) {
-          items.push(currentTrimmed.slice(2))
-        } else if (currentTrimmed && /^\s+/.test(current) && items.length) {
-          items[items.length - 1] += ` ${currentTrimmed}`
-        } else {
-          break
-        }
-        i += 1
-      }
-      blocks.push({ kind: 'list', items: items.map(parseInline) })
+    if (listMarker(trimmed)) {
+      const parsed = parseList(lines, i, lines[i].length - lines[i].trimStart().length)
+      blocks.push({ kind: 'list', ...parsed.list })
+      i = parsed.nextIndex
       continue
     }
 
@@ -184,7 +241,8 @@ function parse(markdown: string): Block[] {
     while (i < lines.length) {
       const currentTrimmed = lines[i].trim()
       if (!currentTrimmed || currentTrimmed === '---') break
-      if (/^(#{3,4} |\||```|> |- |\* )/.test(currentTrimmed)) break
+      if (/^(#{3,4} |\||```|> )/.test(currentTrimmed)) break
+      if (listMarker(currentTrimmed)) break
       paragraph.push(currentTrimmed)
       i += 1
     }
@@ -202,12 +260,35 @@ const InlineText = defineComponent({
     return () =>
       tokenProps.tokens.map((token) =>
         token.code
-          ? h('code', { class: 'rounded bg-gray-100 px-1 py-0.5 font-mono text-[12px] text-gray-800' }, token.text)
+          ? h('code', { class: 'break-words rounded bg-gray-100 px-1 py-0.5 font-mono text-[12px] text-gray-800' }, token.text)
           : token.strong
             ? h('strong', { class: 'font-semibold text-gray-800' }, token.text)
             : token.href
-              ? h('a', { href: token.href, class: 'text-blue-600 hover:text-blue-700' }, token.text)
+              ? h('a', { href: token.href, class: 'break-words text-blue-600 hover:text-blue-700' }, token.text)
               : h('span', token.text)
+      )
+  }
+})
+
+const ListBlock: Component = defineComponent({
+  name: 'ListBlock',
+  props: { list: { type: Object as PropType<ListBlock>, required: true } },
+  setup(listProps) {
+    return () =>
+      h(
+        listProps.list.ordered ? 'ol' : 'ul',
+        {
+          class: listProps.list.ordered
+            ? 'my-3 list-decimal space-y-1.5 break-words pl-5 text-sm leading-6 text-gray-600'
+            : 'my-3 list-disc space-y-1.5 break-words pl-5 text-sm leading-6 text-gray-600',
+          ...(listProps.list.ordered && listProps.list.start !== 1 ? { start: listProps.list.start } : {})
+        },
+        listProps.list.items.map((item) =>
+          h('li', [
+            h(InlineText, { tokens: item.tokens }),
+            ...item.children.map((child) => h(ListBlock, { list: child }))
+          ])
+        )
       )
   }
 })

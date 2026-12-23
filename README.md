@@ -4,7 +4,8 @@
 
 > 本仓库是 [GitHubNull/dingdong](https://github.com/GitHubNull/dingdong) 的共享 UI 依赖，只提供通用界面能力，不包含抓包、拦截或攻击功能，也不得反向依赖主项目代码。边界与防漂移规则见 [愿景与边界](doc/项目定位/愿景与边界.md) 与 [与主项目的关系](doc/项目定位/与主项目的关系.md)。
 
-- 组件源：`basic/`（按钮、输入、下拉、开关等）、`form/`（表单、搜索、验证、列配置、标签输入）、`display/`（表格、面板、卡片、空态、虚拟列表、HTTP 报文查看器 GHttpMessageViewer，以及 PrimeVue 复刻批次：GDataTable、GTreeTable、GTree、GPickList、GOrderList、GOrganizationChart、GDataView、GVirtualScroller、GTimeline 等）、`feedback/`（弹窗、Toast、加载、提示、环形右键菜单、快捷操作 GSpeedDial）、`navigation/`（标签页、分页 GPagination/GPaginator、面包屑、抽屉）、`layout/`（Stack、Grid、PageLayout、ViewStack、Spacer 与 Splitter）、`icon/`（兼容转发独立图标包 `dingdong-icons`）。
+- 组件源：`basic/`（按钮、输入、下拉、开关等）、`form/`（表单、搜索、验证、列配置、标签输入）、`display/`（表格、面板、卡片、空态、虚拟列表，以及 PrimeVue 复刻批次 GDataTable、GTreeTable、GTree、GPickList、GOrderList、GOrganizationChart、GDataView、GVirtualScroller、GTimeline）。
+- 特色组件：`display/` 下还有 HTTP 报文查看器 `GHttpMessageViewer`、通用截图与标注器 `GScreenshotAnnotator`、简化版 010 风格二进制编辑查看器 `GBinaryEditor`；`feedback/`（弹窗、Toast、加载、提示、环形右键菜单、快捷操作 GSpeedDial）、`navigation/`（标签页、分页 GPagination/GPaginator、面包屑、抽屉）、`layout/`（Stack、Grid、PageLayout、ViewStack、Spacer 与 Splitter）、`icon/`（兼容转发独立图标包 `dingdong-icons`）。
 - 依赖：`dingdong-icons`（dependencies，自动安装）；`vue`、`vue-i18n`、`@remixicon/vue`（peerDependencies）。
 - 本包以**源码**形式发布，由消费方 Vite/`@vitejs/plugin-vue` 编译 `.vue`，因此使用方需要 Vue 3 + Vite 环境，并需自备 TypeScript（源文件包含 TS 类型）。
 
@@ -182,24 +183,35 @@ optimizeDeps: { exclude: ['dingdong-ui'] }
 
 ## HTTP 报文查看器
 
-> 随 `0.7.0` 发布到 npm。API 与限制见 [展示参考](doc/参考/展示.md#ghttpmessageviewer)。
+> 随 `0.7.0` 发布到 npm。API 与限制见 [展示-报文参考](doc/参考/展示-报文.md#ghttpmessageviewer)。
 
 - `GHttpMessageViewer`：请求/响应报文成对或单面板查看，自动嗅探匹配原始/美化/十六进制/渲染视图；支持语法高亮、JSON/XML 折叠、布局切换与分栏拖拽、原始/美化编辑与撤销（Ctrl+Z/Y）、伸缩搜索栏（Ctrl+F）、右键环形编解码与 JSONPath/XPath 筛选。
 - 字号支持工具条 5 档选择与 Ctrl+滚轮缩放（`wheelZoom` 默认开启，可关闭）；传入 `fontSettings`（family/size/lineHeight）时视图字号/行高跟随外部设置并在视图菜单追加「字体设置」入口（`open-font-settings`）。
 - 0.10.0 扩展：按侧 `requestView / responseView` 与 `editableRequest / editableResponse`、`activeTab` v-model、`keepAlive` 保活、`extraViews / extraViewsByKind` 动态页签、`contextMenu` 策略（`library / none / custom`）、`sendTargetsByKind`、`Meta.badges`、`#banner-*` 插槽与 `getPanelState`。
 - 子视图：`GHttpHexView`（列头/选区/单字节编辑/字节搜索/小地图/虚拟行）与 `GHttpRenderView`（HTML 清理预览、图片/音视频/PDF、源码高亮、缩放、gzip 解压、`services.saveFile/copyText`）在 0.10.0 升级为能力完整的独立视图。
-- 0.13.0 扩展：选区可打印文本多色背景高亮（6 普通色 + 6 荧光色 + 自定义色，`v-model:highlights` 按请求/响应侧隔离，仅 `raw`/`pretty` 生效）、行号槽点击标记注释（`v-model:bookmarks`、图标/颜色可配、悬停注释提示，保留行号悬停复制）、统一截图入口相机按钮（竖向下拉菜单：图标 + 短文案，6 种范围）与 4 个 PNG 导出入口接通自绘 Canvas 渲染（请求/响应单图、左右拼接等宽等高、上下拼接严格等宽、完整长图分块拼接，零屏幕授权弹窗），内置 `GScreenshotAnnotator` 标注弹窗（默认 `xlarge` 可最大化/还原/拖动/缩放并保持最大化）；新增 `openScreenshot` / `captureScreenshot` 实例方法与 `builtinScreenshot` / `screenshotServices` / `screenshotWatermark` 等 props；发送到 / 布局切换菜单项图标 + 文案，工具条下拉菜单紧凑化。
+
+**0.13.0 扩展**
+
+- 选区可打印文本多色背景高亮：6 普通色 + 6 荧光色 + 自定义色，`v-model:highlights` 按请求/响应侧隔离，仅 `raw`/`pretty` 生效。
+- 行号槽点击标记注释：`v-model:bookmarks`，图标/颜色可配，悬停注释提示，保留行号悬停复制。
+- 统一截图入口相机按钮：竖向下拉菜单（图标 + 短文案，6 种范围）；4 个 PNG 导出入口接通自绘 Canvas 渲染（请求/响应单图、左右拼接等宽等高、上下拼接严格等宽、完整长图分块拼接，零屏幕授权弹窗）。
+- 内置 `GScreenshotAnnotator` 标注弹窗：默认 `xlarge`，可最大化/还原/拖动/缩放并保持最大化；新增 `openScreenshot` / `captureScreenshot` 实例方法与 `builtinScreenshot` / `screenshotServices` / `screenshotWatermark` 等 props。
+- 发送到 / 布局切换菜单项图标 + 文案，工具条下拉菜单紧凑化。
 
 ### 截图标注 GScreenshotAnnotator
 
 - 独立标注面板（展示分包，可内嵌也可放进弹窗），底图接受 `string | Blob | HTMLCanvasElement`，也可在组件内打开/拖入本地图片。
-- 12 种工具：选择编辑（全量对象选中/移动/控制点缩放/箭头端点/选项栏按对象改属性/删除/双击文字与序号/撤销重做后仍可再编辑）、方/圆框、箭头（无向/单向/双向、独立起点端头、直线/曲线/正交两折圆角折线拖动松开即完成）、马赛克与涂黑、自由画笔、荧光笔（6 色荧光色板 + 自定义色、4–48px、半透明正片叠底透出底图文字、重叠加深）、文字（字号/颜色/加粗/左中右对齐/背景色含无填充、二次编辑）、自增序号、橡皮擦、局部放大镜；撤销/重做、平铺水印（`v-model:watermark` + 密度滑块联动横纵间距）、缩放 25%–400%（± / 下拉 / Ctrl·Cmd+滚轮）/ 整图适应窗口 / 1:1 / 回到中心、顶部与左侧像素标尺、参考线（左侧竖标尺拖竖向、顶部横标尺拖横向，拖回标尺或双击删除）、全源吸附对齐线与标签（工具条开关 + Alt 临时禁用）、右下角可折叠悬浮小地图、另存 PNG 与复制系统剪贴板（支持 `services.saveBlob` / `copyBlob` 宿主接管），以及接收查看器拼接长图。API 详见 [展示参考](doc/参考/展示.md#gscreenshotannotator)。
+- 12 种工具：选择编辑（全量对象选中/移动/控制点缩放/箭头端点/选项栏按对象改属性/删除/双击文字与序号/撤销重做后仍可再编辑）、方/圆框、箭头（无向/单向/双向、独立起点端头、直线/曲线/正交两折圆角折线一次拖动完成）、马赛克与涂黑、自由画笔、荧光笔（6 色色板 + 自定义色、4–48px、正片叠底透出底图文字）、文字、自增序号、橡皮擦、局部放大镜。
+- 编辑辅助：撤销/重做、平铺水印（`v-model:watermark` + 密度滑块联动横纵间距）、缩放 25%–400%（按钮 / 下拉 / Ctrl·Cmd+滚轮）/ 适应窗口 / 1:1 / 回到中心。
+- 对齐与导航：顶部与左侧像素标尺、参考线（拖出/拖回删除/双击删除）、全源吸附对齐线与标签（工具条开关 + Alt 临时禁用）、右下角可折叠悬浮小地图。
+- 导出：另存 PNG 与复制系统剪贴板（支持 `services.saveBlob` / `copyBlob` 宿主接管），并可接收查看器拼接长图。API 详见 [展示-标注参考](doc/参考/展示-标注.md#gscreenshotannotator)。
 
 ## 代码编辑器 GCodeEditor
 
 > 随 `0.11.0` 发布到 npm。API 与限制见 [表单参考](doc/参考/表单.md#gcodeeditor)。
 
-- `GCodeEditor`：内建 css/js/html/vue3/go/python/json/xml 与 HTTP 报文语法高亮、软换行/横向滚动、不可打印字符、标尺列、右侧 Minimap（可点击/拖动定位，无溢出自动隐藏滑块）、查找替换（大小写/全词/正则/选区内/自动隐藏）、可配置快捷键（撤销重做/查找替换/移动行/删除行/字号缩放）、复制粘贴与导入导出、行号悬停复制、带图标/颜色/注释标记（悬停显示注释与编辑提示）、选中文本多色背景高亮（`v-model:highlights`）、编码转换/背景高亮/二维码 5 级自定义右键菜单、字体缩放与显示设置；新增 `CodeEditorProps` 等类型导出。
+- `GCodeEditor`：内建 css/js/html/vue3/go/python/json/xml 与 HTTP 报文语法高亮、软换行/横向滚动、不可打印字符、标尺列、右侧 Minimap（可点击/拖动定位，无溢出自动隐藏滑块）。
+- 编辑能力：查找替换（大小写/全词/正则/选区内/自动隐藏）、可配置快捷键（撤销重做/查找替换/移动行/删除行/字号缩放）、复制粘贴与导入导出、行号悬停复制、带图标/颜色/注释标记（悬停显示注释与编辑提示）、选中文本多色背景高亮（`v-model:highlights`）、编码转换/背景高亮/二维码 5 级自定义右键菜单、字体缩放与显示设置；新增 `CodeEditorProps` 等类型导出。
 
 ## 词条（i18n）
 
@@ -216,7 +228,9 @@ const i18n = createI18n({ legacy: false, locale: 'zh-CN', fallbackLocale: 'en-US
 
 ## 图标
 
-图标体系（`DdIcon` 367 个线性/实心图标、`resolveFasIcon`、`feedbackIconMap`、RemixIcon 转出口）已独立为 [`dingdong-icons`](https://github.com/GitHubNull/dingdong-icons) 包（`^0.6.0`），随 `dingdong-ui` 自动安装。组件内部图标已全量迁移为 `dd-*` 单色兼容组件（`src/components/ui/icon/ddCompatIcons.ts`，`ddMonoIconComponent` 生成，点缀色跟随 `currentColor`、默认 24px）；尚无等价 `dd-*` 的图标保留 RemixIcon 并在 [`dingdong-icons/docs/icon-gap-list.md`](https://github.com/GitHubNull/dingdong-icons/blob/main/docs/icon-gap-list.md) 登记。
+图标体系（`DdIcon` 367 个线性/实心图标、`resolveFasIcon`、`feedbackIconMap`、RemixIcon 转出口）已独立为 [`dingdong-icons`](https://github.com/GitHubNull/dingdong-icons) 包（`^0.6.0`），随 `dingdong-ui` 自动安装。组件内部图标已全量迁移为 `dd-*` 单色兼容组件（`src/components/ui/icon/ddCompatIcons.ts` 的 `ddMonoIconComponent` 生成，点缀色跟随 `currentColor`、默认 24px）。
+
+尚无等价 `dd-*` 的图标保留 RemixIcon，并在 [`dingdong-icons/docs/icon-gap-list.md`](https://github.com/GitHubNull/dingdong-icons/blob/main/docs/icon-gap-list.md) 登记。
 
 - 新代码推荐：`import { DdIcon, DD_ICON_NAMES, resolveFasIcon } from 'dingdong-icons'`。
 - 兼容路径：`dingdong-ui/components/icon/index.ts` 与 `DdIcon.vue` 等原路径保留等价转发（仍不在 `dingdong-ui` 根 barrel）。
