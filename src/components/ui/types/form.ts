@@ -139,3 +139,105 @@ export interface InputTagsCompleteEvent {
   query: string
   originalEvent?: Event
 }
+
+/** GCodeEditor 支持的语法高亮语言（未知值回退为纯文本） */
+export type CodeEditorLanguage = 'text' | 'css' | 'js' | 'html' | 'vue' | 'go' | 'python' | 'json' | 'xml' | 'http'
+
+export type CodeEditorBookmarkIcon = 'flag' | 'pin' | 'hash' | 'dot' | 'check' | 'warning' | 'note'
+
+export interface CodeEditorBookmark {
+  /** 1 起行号 */
+  line: number
+  note?: string
+  icon?: CodeEditorBookmarkIcon
+  color?: string
+}
+
+export interface CodeEditorHighlightRange {
+  start: number
+  end: number
+  /** 背景高亮颜色（CSS 颜色，可省略回退默认高亮色） */
+  color?: string
+}
+
+export interface CodeEditorShortcuts {
+  undo?: string
+  redo?: string
+  search?: string
+  replace?: string
+  moveLineUp?: string
+  moveLineDown?: string
+  deleteLine?: string
+  zoomIn?: string
+  zoomOut?: string
+}
+
+export interface CodeEditorMenuContext {
+  value: string
+  selection: string
+  selectionStart: number
+  selectionEnd: number
+  line: number
+  hasSelection: boolean
+}
+
+export interface CodeEditorMenuApi {
+  getValue: () => string
+  setValue: (value: string, selectionStart?: number, selectionEnd?: number) => void
+  insertText: (text: string) => void
+  replaceSelection: (text: string) => void
+  copy: (text?: string) => Promise<void>
+  openQr: (text: string) => void
+  focus: () => void
+}
+
+export interface CodeEditorMenuItem {
+  id?: string
+  label?: string
+  /** ContextMenu 内置图标键：undo/redo/cut/copy/paste/selectAll/code/qr/bookmark */
+  icon?: string
+  shortcut?: string
+  divider?: boolean
+  disabled?: boolean
+  /** 子菜单（最多 5 级，超出层级不再渲染） */
+  children?: CodeEditorMenuItem[]
+  action?: (context: CodeEditorMenuContext, api: CodeEditorMenuApi) => void
+}
+
+/** GCodeEditor 组件 Props */
+export interface CodeEditorProps {
+  density?: import('./density').ControlDensity
+  modelValue: string
+  language?: string
+  theme?: 'light' | 'dark'
+  showLineNumbers?: boolean
+  lineHeight?: number
+  fontSize?: number
+  tabSize?: number
+  placeholder?: string
+  disabled?: boolean
+  readonly?: boolean
+  autoResize?: boolean
+  fill?: boolean
+  minHeight?: string
+  maxHeight?: string
+  showToolbar?: boolean
+  softWrap?: boolean
+  showInvisible?: boolean
+  rulerColumn?: number
+  fontFamily?: string
+  minFontSize?: number
+  maxFontSize?: number
+  showUndoRedo?: boolean
+  shortcuts?: CodeEditorShortcuts
+  searchAutoHide?: boolean
+  searchNavigation?: 'vertical' | 'horizontal'
+  contextMenu?: CodeEditorMenuItem[]
+  contextMenuExtra?: CodeEditorMenuItem[]
+  bookmarks?: CodeEditorBookmark[]
+  highlights?: CodeEditorHighlightRange[]
+  bookmarkIcon?: CodeEditorBookmarkIcon
+  bookmarkColor?: string
+  showMinimap?: boolean
+  exportFileName?: string
+}

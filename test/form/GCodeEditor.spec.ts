@@ -3,13 +3,16 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import GCodeEditor from '@/components/ui/form/GCodeEditor.vue'
+import { i18n } from '@/i18n'
+
+const global = { plugins: [i18n] }
 vi.mock('vue', async () => {
   const { createRequire } = await import('node:module')
   return createRequire(import.meta.url)('vue') as typeof import('vue')
 })
 describe('GCodeEditor', () => {
   it('initializes and updates autoResize and attaches dark theme to the gutter root', async () => {
-    const w = mount(GCodeEditor, { props: { modelValue: 'a\nb', minHeight: '140px', theme: 'dark' } })
+    const w = mount(GCodeEditor, { global, props: { modelValue: 'a\nb', minHeight: '140px', theme: 'dark' } })
     await nextTick()
     const el = w.get('textarea').element
     expect(el.style.height).toBe('140px')
@@ -27,18 +30,18 @@ describe('GCodeEditor', () => {
     expect(el.style.height).toBe('200px')
   })
   it.each(['readonly', 'disabled'] as const)('never edits on Tab while %s', async flag => {
-    const w = mount(GCodeEditor, { props: { modelValue: 'abc', [flag]: true } })
+    const w = mount(GCodeEditor, { global, props: { modelValue: 'abc', [flag]: true } })
     await w.get('textarea').trigger('keydown', { key: 'Tab' })
     expect(w.emitted('update:modelValue')).toBeUndefined()
   })
   it('applies the fill layout class without pinning an inline textarea height', async () => {
-    const w = mount(GCodeEditor, { props: { modelValue: 'a', fill: true, autoResize: false } })
+    const w = mount(GCodeEditor, { global, props: { modelValue: 'a', fill: true, autoResize: false } })
     await nextTick()
     expect(w.classes()).toContain('g-code-editor--fill')
     expect(w.get('textarea').element.style.height).toBe('')
   })
   it('emits one-based active caret lines on keyboard, mouse/select and input paths', async () => {
-    const w = mount(GCodeEditor, { props: { modelValue: 'a\nb\nc' } })
+    const w = mount(GCodeEditor, { global, props: { modelValue: 'a\nb\nc' } })
     const input = w.get('textarea')
     input.element.setSelectionRange(2, 2)
     await input.trigger('keyup', { key: 'ArrowDown' })

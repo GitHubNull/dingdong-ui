@@ -34,7 +34,16 @@ export type {
   InputTagsProps,
   InputTagsAddEvent,
   InputTagsRemoveEvent,
-  InputTagsCompleteEvent
+  InputTagsCompleteEvent,
+  CodeEditorProps,
+  CodeEditorLanguage,
+  CodeEditorBookmark,
+  CodeEditorBookmarkIcon,
+  CodeEditorHighlightRange,
+  CodeEditorShortcuts,
+  CodeEditorMenuItem,
+  CodeEditorMenuContext,
+  CodeEditorMenuApi
 } from '../types'
 
 // 这个包专注于：

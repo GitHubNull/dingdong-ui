@@ -189,6 +189,12 @@ optimizeDeps: { exclude: ['dingdong-ui'] }
 - 0.10.0 扩展：按侧 `requestView / responseView` 与 `editableRequest / editableResponse`、`activeTab` v-model、`keepAlive` 保活、`extraViews / extraViewsByKind` 动态页签、`contextMenu` 策略（`library / none / custom`）、`sendTargetsByKind`、`Meta.badges`、`#banner-*` 插槽与 `getPanelState`。
 - 子视图：`GHttpHexView`（列头/选区/单字节编辑/字节搜索/小地图/虚拟行）与 `GHttpRenderView`（HTML 清理预览、图片/音视频/PDF、源码高亮、缩放、gzip 解压、`services.saveFile/copyText`）在 0.10.0 升级为能力完整的独立视图。
 
+## 代码编辑器 GCodeEditor
+
+> 随 `0.11.0` 发布到 npm。API 与限制见 [表单参考](doc/参考/表单.md#gcodeeditor)。
+
+- `GCodeEditor`：内建 css/js/html/vue3/go/python/json/xml 与 HTTP 报文语法高亮、软换行/横向滚动、不可打印字符、标尺列、右侧 Minimap（可点击/拖动定位，无溢出自动隐藏滑块）、查找替换（大小写/全词/正则/选区内/自动隐藏）、可配置快捷键（撤销重做/查找替换/移动行/删除行/字号缩放）、复制粘贴与导入导出、行号悬停复制、带图标/颜色/注释标记（悬停显示注释与编辑提示）、选中文本多色背景高亮（`v-model:highlights`）、编码转换/背景高亮/二维码 5 级自定义右键菜单、字体缩放与显示设置；新增 `CodeEditorProps` 等类型导出。
+
 ## 词条（i18n）
 
 组件使用 `ui.*` / `common.*` 词条。默认词条随包提供：
@@ -234,7 +240,7 @@ pnpm pack
 推送 `v*` tag 触发 CI，通过 npm Trusted Publishing（OIDC）直接发布，无需 `NPM_TOKEN`：
 
 ```bash
-git tag v0.9.1
+git tag v0.11.0
 git push origin main --tags
 ```
 

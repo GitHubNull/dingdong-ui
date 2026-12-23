@@ -2,6 +2,28 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.11.0] - 2026-12-23
+
+### Added
+
+- `GCodeEditor` 全功能编辑器升级（无新增第三方依赖，textarea 透明叠层 + 自研高亮渲染层）：
+  - 语法高亮支持 `css/js/html/vue/vue3/go/golang/python/py/json/xml` 与 HTTP 报文（请求行/状态行、请求/响应头、续行、空行、按 `Content-Type` 或嗅探复用 JSON/HTML/XML/CSS/JS 正文分词；别名 `http-message`）。
+  - 右侧 Minimap：SVG 缩略图按高亮 token 着色并带行形状底条；仅 `scrollHeight > clientHeight` 时显示视口滑块，支持点击滑块外区域居中跳转、滑块内按住拖动保持抓取偏移；无溢出时隐藏滑块、顶部对齐、默认光标且不响应拖动；桌面 62px / ≤640px 42px。
+  - 工具栏与显示：撤销/重做、复制全部、粘贴、导入、导出、查找、软换行、不可打印字符（`·`/`→`/`↵`）、显示设置浮层（字体族/字号/行高/Tab 宽度/标尺列）；`Ctrl+滚轮` 与 `Ctrl+Shift+±` 缩放字号并联动行高；标尺列、`fill`/密度/深色主题。
+  - 查找替换：底部浮层面板（查找/选项/替换），大小写敏感、全词、正则、选区内（捕获选区范围，无选区提示并禁用替换）、上下/左右方向键导航（`searchNavigation` 可配）、上一项/下一项、替换当前/全部替换（支持 `$1`/`$&`/`$$`/`$<name>`）、匹配高亮与当前项强调、收起/展开、图钉固定、`searchAutoHide` 悬停展开动效与提示。
+  - 快捷键体系：`CodeEditorShortcuts` 扩展 `moveLineUp`/`moveLineDown`（默认 `Mod+ArrowUp/Down`，移动当前行或选区覆盖多行并映射选区/光标）、`deleteLine`（默认 `Mod+D`，删除当前行或选中行）、`zoomIn`/`zoomOut`（默认 `Mod+Shift+=` / `Mod+Shift+-`），与既有 `undo`/`redo`/`search`/`replace` 统一可配置。
+  - 右键菜单：默认撤销/重做、剪切/复制/粘贴/全选、编码转换（Base64/URL 编解码，含异常提示）、背景高亮（6 色 + 取消高亮）、生成二维码；支持 `contextMenu` 完全替换与 `contextMenuExtra` 追加，`CodeEditorMenuItem` 递归子菜单最多 5 级，自动视口翻转/平移；`icon` 新增 `palette`。
+  - 二维码弹窗：自研 SVG 二维码（纠错等级 M、字节模式、版本 1–40），选中文本最多 256 字符，超限/空/编码失败弹窗提示。
+  - 行号与标记：行号列收窄（最小 26px）；悬停行号复制整行；标记支持 7 种图标（`flag/pin/hash/dot/check/warning/note`）与颜色预设，`bookmarkIcon`/`bookmarkColor` 全局配置及单标记 `icon`/`color` 覆盖；编辑浮层可选择图标/颜色/注释；悬停或聚焦已标记图标显示行标题 + 注释内容 + 「点击编辑标记/点击添加注释」提示。
+  - 选中文本背景高亮：`CodeEditorHighlightRange` 与 `highlights`（`v-model:highlights`），右键“背景高亮”施加 6 种预设色块、覆盖重叠区或取消；跨行/软换行/不可打印字符渲染，浅/深主题使用 `--gce-hl-*` 半透明变量；插入/删除/替换时按公共前后缀自动平移/收缩/移除范围。
+  - 其他：`copy`/`import`/`export`/`error`/`update:highlights` 等事件；`CodeEditorProps`、`CodeEditorLanguage`、`CodeEditorBookmark`、`CodeEditorBookmarkIcon`、`CodeEditorHighlightRange`、`CodeEditorShortcuts`、`CodeEditorMenuItem`、`CodeEditorMenuContext`、`CodeEditorMenuApi` 类型导出；`ui.codeEditor.*` zh-CN / en-US 词条。
+
+### Changed
+
+- `GCodeEditor` 保留全部原有 props/emits/expose 兼容；默认显示工具栏；行号面板由 40px 收窄；组件依赖宿主注入 `vue-i18n`（与表单其他组件一致）。
+- showcase `GCodeEditor` 页面升级为 9 语言示例（含 HTTP 报文）、Minimap/标尺/标记图标颜色/搜索自动隐藏等控制，并新增「自定义右键菜单与标记」示例；`code-editor` 注册表说明同步。
+- 文档同步更新 `doc/参考/表单.md`、`doc/使用教程/人类/L3-进阶与FAQ.md` 与 README 代码编辑器章节。
+
 ## [0.10.8] - 2026-12-23
 
 ### Added

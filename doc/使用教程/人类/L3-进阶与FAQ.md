@@ -108,7 +108,7 @@ const notify = () => toast.success('保存成功')
 
 - `GVirtualList` 必须给 `height`（数字=px 或 CSS 字符串），滚动容器就是根节点；`itemKey` 必填。
 - 暴露 `scrollToIndex`、`scrollToBottom`、`measure`、`isFollowing`，适合日志/大列表跟随。
-- `GCodeEditor` 是 textarea + 行号，**没有语法高亮**；`line-change` 在光标活动行（1 起）变化时触发；`autoResize` 需 `minHeight/maxHeight` 为像素值。
+- `GCodeEditor` 已内建语法高亮（css/js/html/vue3/go/python/json/xml/http 报文）、右侧 Minimap、查找替换、多级右键菜单、二维码、行号复制与带图标/颜色/注释标记（悬停标记显示注释）、选中文本背景高亮（右键多色/取消）、导入导出、字体缩放与显示设置；`line-change` 在光标活动行（1 起）变化时触发；`autoResize` 需 `minHeight/maxHeight` 为像素值；`shortcuts` 可改撤销/重做/查找/替换/移动行/删除行/缩放快捷键；`searchAutoHide` 控制查找面板自动收起；完整 API 见 [表单参考](../../参考/表单.md#gcodeeditor)。
 - `GColumnConfigEditor` 完全受控：`columns`、`visibleColumns`、`requiredColumns` 必填；`toggle` 传原始事件，由父级更新可见列。
 
 ## 7. 按需导入与性能
