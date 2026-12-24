@@ -482,7 +482,8 @@ function openSearch(): void {
 
 const { ann, viewBindings, overlayBindings } = useHttpPanelAnnotations({
   rootRef: panelRootRef, viewRef, resolvedView, isEmpty,
-  content: () => contentText.value,
+  // 换算基准必须与 textarea 实际承载的文本同源：raw 视图是原文，pretty 编辑态是美化文本
+  content: () => displayText.value,
   highlights: () => props.highlights ?? [], bookmarks: () => props.bookmarks ?? [],
   bookmarkable: () => props.bookmarkable ?? true, highlightable: () => props.highlightable ?? true,
   bookmarkIcon: () => props.bookmarkIcon, bookmarkColor: () => props.bookmarkColor,
