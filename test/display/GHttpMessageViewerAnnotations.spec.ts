@@ -340,6 +340,34 @@ describe('GHttpMessageViewer gutter bookmarks', () => {
     expect(map.request).toHaveLength(1)
     expect(map.response).toBeUndefined()
   })
+
+  it('tags bookmarks with the current view, hides them in other views, and supports persist', async () => {
+    const w = mountViewer({ panels: 'request' })
+    await w.find('.g-http-view__gutter').trigger('click')
+    // 备注弹窗内打开「永久标记」开关再保存
+    const persistInput = document.querySelector('[data-testid="gce-bookmark-persist"] input[type="checkbox"]') as HTMLInputElement
+    expect(persistInput).not.toBeNull()
+    expect(persistInput.checked).toBe(false)
+    persistInput.checked = true
+    persistInput.dispatchEvent(new Event('change', { bubbles: true }))
+    await nextTick()
+    await w.get('.gce-bookmark-note__input').setValue('关键行')
+    await w.get('.gce-bookmark-note__btn--primary').trigger('click')
+    await nextTick()
+
+    const emitted = w.emitted('update:bookmarks')!
+    const saved = (emitted[emitted.length - 1][0] as HttpViewerBookmarks).request!
+    expect(saved[0]).toMatchObject({ line: 1, note: '关键行', persist: true, view: 'raw' })
+    expect(w.find('[data-testid="gutter-bookmark"]').exists()).toBe(true)
+
+    // 切到美化视图：raw 视图的书签不显示；切回恢复
+    await w.setProps({ view: 'pretty' })
+    await nextTick()
+    expect(w.find('[data-testid="gutter-bookmark"]').exists()).toBe(false)
+    await w.setProps({ view: 'raw' })
+    await nextTick()
+    expect(w.find('[data-testid="gutter-bookmark"]').exists()).toBe(true)
+  })
 })
 
 describe('GHttpMessageViewer screenshot integration', () => {

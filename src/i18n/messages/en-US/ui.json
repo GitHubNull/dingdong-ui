@@ -636,7 +636,9 @@
         "violet": "Violet",
         "pink": "Pink",
         "red": "Red"
-      }
+      },
+      "bookmarkPersist": "Persist",
+      "bookmarkPersistHint": "Saved into the project file and restored on reopen; off = session only"
     },
     "binaryEditor": {
       "empty": "No binary data",

@@ -50,6 +50,12 @@
         ></button>
       </div>
     </div>
+    <div class="gce-bookmark-note__persist">
+      <label class="gce-bookmark-note__persist-label" :title="t('ui.codeEditor.bookmarkPersistHint')">
+        <GSwitch v-model="draftPersist" size="small" data-testid="gce-bookmark-persist" />
+        <span>{{ t('ui.codeEditor.bookmarkPersist') }}</span>
+      </label>
+    </div>
     <div class="gce-bookmark-note__actions">
       <button type="button" class="gce-bookmark-note__btn gce-bookmark-note__btn--primary" @click="save">
         {{ t('ui.codeEditor.bookmarkSave') }}
@@ -72,6 +78,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import GSwitch from '../../basic/GSwitch.vue'
 import type { CodeEditorBookmarkIcon } from '../../types/form'
 import {
   BOOKMARK_COLORS,
@@ -85,18 +92,23 @@ interface BookmarkNoteSavePayload {
   note: string
   icon?: CodeEditorBookmarkIcon
   color?: string
+  persist?: boolean
 }
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   line: number
   note: string
   hasBookmark: boolean
   icon?: CodeEditorBookmarkIcon
   color?: string
+  /** 永久标记开关初值（会话级记忆由上游注入） */
+  persist?: boolean
   defaultIcon: CodeEditorBookmarkIcon
   defaultColor: string
   position: { left: number; top: number }
-}>()
+}>(), {
+  persist: false
+})
 
 const emit = defineEmits<{
   save: [payload: BookmarkNoteSavePayload]
@@ -108,12 +120,13 @@ const { t } = useI18n()
 const draft = ref(props.note)
 const draftIcon = ref<CodeEditorBookmarkIcon>(props.icon || props.defaultIcon || DEFAULT_BOOKMARK_ICON)
 const draftColor = ref(props.color || props.defaultColor || DEFAULT_BOOKMARK_COLOR)
+const draftPersist = ref(props.persist)
 const previewIcon = computed(() => resolveBookmarkIcon(draftIcon.value))
 const rootRef = ref<HTMLElement>()
 const inputRef = ref<HTMLInputElement>()
 
 function save(): void {
-  const payload: BookmarkNoteSavePayload = { note: draft.value.trim() }
+  const payload: BookmarkNoteSavePayload = { note: draft.value.trim(), persist: draftPersist.value }
   if (draftIcon.value !== props.defaultIcon) payload.icon = draftIcon.value
   if (draftColor.value !== props.defaultColor) payload.color = draftColor.value
   emit('save', payload)
@@ -244,6 +257,17 @@ onBeforeUnmount(() => {
 .gce-bookmark-note__color-btn--active {
   border-color: var(--gce-bg);
   box-shadow: 0 0 0 1px var(--gce-accent);
+}
+
+.gce-bookmark-note__persist {
+  margin-top: 7px;
+}
+
+.gce-bookmark-note__persist-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
 }
 
 .gce-bookmark-note__actions {

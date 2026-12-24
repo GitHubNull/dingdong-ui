@@ -74,7 +74,7 @@ export function useHttpPanelAnnotations(input: HttpPanelAnnotationInput) {
   const viewBindings = computed(() => ({
     // 按视图记忆：仅显示在当前视图创建的标记；无 view 标记的旧数据所有文本视图兼容显示
     highlights: ann.localHighlights.value.filter(m => !m.view || m.view === input.resolvedView.value),
-    bookmarks: ann.localBookmarks.value,
+    bookmarks: ann.localBookmarks.value.filter(b => !b.view || b.view === input.resolvedView.value),
     bookmarkable: effectiveBookmarkable.value,
     bookmarkIcon: input.bookmarkIcon() ?? DEFAULT_BOOKMARK_ICON,
     bookmarkColor: input.bookmarkColor() || DEFAULT_BOOKMARK_COLOR,

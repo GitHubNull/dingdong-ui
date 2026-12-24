@@ -89,6 +89,7 @@
     :has-bookmark="bookmarkEditor.hasBookmark"
     :icon="bookmarkEditor.icon"
     :color="bookmarkEditor.color"
+    :persist="bookmarkEditor.persist"
     :default-icon="bookmarkEditor.defaultIcon"
     :default-color="bookmarkEditor.defaultColor"
     :position="bookmarkEditor.position"

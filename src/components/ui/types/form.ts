@@ -151,6 +151,10 @@ export interface CodeEditorBookmark {
   note?: string
   icon?: CodeEditorBookmarkIcon
   color?: string
+  /** HTTP 查看器标记语义：永久标记（宿主持久化）；代码编辑器不使用 */
+  persist?: boolean
+  /** HTTP 查看器标记语义：创建时所在视图；缺省 = 兼容旧数据，所有文本视图都显示 */
+  view?: 'raw' | 'pretty'
 }
 
 export interface CodeEditorHighlightRange {

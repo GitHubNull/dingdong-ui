@@ -50,12 +50,17 @@ export function useHttpTextAnnotations(ctx: HttpTextAnnotationsOptions) {
     emitHighlights: next => ctx.emitHighlights(next.map(r => ({ ...r })))
   })
 
+  /** 永久标记选择跨色板/备注弹窗开合记忆（会话级），默认一次性 */
+  let persistChoice = false
+
   const bookmarksCtl = useEditorBookmarks({
     propsBookmarks: ctx.propsBookmarks,
     emitBookmarks: ctx.emitBookmarks,
     rootRef: ctx.rootRef,
     getDefaultIcon: ctx.bookmarkIcon,
-    getDefaultColor: ctx.bookmarkColor
+    getDefaultColor: ctx.bookmarkColor,
+    getViewTag: ctx.viewTag,
+    getPersistDefault: () => persistChoice
   })
 
   const hoverCtl = useEditorBookmarkHover({
@@ -68,8 +73,6 @@ export function useHttpTextAnnotations(ctx: HttpTextAnnotationsOptions) {
   const palette = ref<HttpHighlightPaletteState>({ visible: false, left: 0, top: 0, start: 0, end: 0, hasHighlight: false, persist: false })
   const paletteRef = ref<HTMLElement>()
   let pointerPos = { x: 0, y: 0 }
-  /** 永久标记选择跨色板开合记忆（会话级），默认一次性 */
-  let persistChoice = false
 
   function setPalettePersist(value: boolean): void {
     persistChoice = value
@@ -221,6 +224,7 @@ export function useHttpTextAnnotations(ctx: HttpTextAnnotationsOptions) {
   }
 
   function saveBookmark(payload: BookmarkSavePayload): void {
+    persistChoice = payload.persist === true
     bookmarksCtl.saveNote(payload)
   }
 

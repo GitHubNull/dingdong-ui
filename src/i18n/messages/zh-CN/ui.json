@@ -636,7 +636,9 @@
         "violet": "紫色",
         "pink": "粉色",
         "red": "红色"
-      }
+      },
+      "bookmarkPersist": "永久标记",
+      "bookmarkPersistHint": "写入工程文件，重新打开仍在；关闭则仅本次会话有效"
     },
     "binaryEditor": {
       "empty": "暂无二进制数据",
