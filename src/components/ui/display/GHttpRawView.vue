@@ -55,10 +55,6 @@
             />
             <span class="g-http-view__line"><template v-for="seg in segmentsOf(line)" :key="seg.key"><span :class="segmentClasses(seg)" :style="seg.highlightColor ? { backgroundColor: seg.highlightColor } : undefined" :data-hl="seg.highlightColor || undefined">{{ seg.text }}</span></template><span v-if="showWhitespace" class="g-http-view__eol">↵</span></span>
           </div>
-          <div class="g-http-view__filler" data-testid="g-http-view-filler" @click="focusEditor">
-            <span v-if="showLineNumbers" class="g-http-view__filler-gutter" />
-            <span class="g-http-view__filler-body" />
-          </div>
         </div>
         <textarea
           ref="editorRef"
@@ -73,6 +69,11 @@
           @compositionstart="edit.onCompositionStart"
           @compositionend="edit.onCompositionEnd"
         />
+      </div>
+      <!-- 填充区置于叠层之外：避免被 textarea 覆盖导致其空白区命中测试在 WebKit 丢选区 -->
+      <div v-if="editable && effectiveWordWrap" class="g-http-view__filler" data-testid="g-http-view-filler" @click="focusEditor">
+        <span v-if="showLineNumbers" class="g-http-view__filler-gutter" />
+        <span class="g-http-view__filler-body" />
       </div>
       <template v-else>
         <div class="g-http-view__rows">
@@ -204,13 +205,16 @@ const editorStyle = computed(() => {
   }
   if (!effectiveWordWrap.value) {
     style.height = `${lines.value.length * props.lineHeight}px`
-    style.minHeight = '100%'
   }
   return style
 })
 
 function focusEditor(): void {
-  editorRef.value?.focus()
+  const el = editorRef.value
+  if (!el) return
+  el.focus()
+  const end = el.value.length
+  el.setSelectionRange(end, end)
 }
 
 function onEditorKeydown(event: KeyboardEvent): void {

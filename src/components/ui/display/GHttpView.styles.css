@@ -14,6 +14,13 @@
 .g-http-view__plain {
   @apply flex-1 min-h-0 overflow-auto w-full;
   position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 软换行叠层：内容多高就多高，填充区由叠层外兄弟元素承担（textarea 不覆盖空白区） */
+.g-http-view__wrap-stack .g-http-view__rows {
+  min-height: 0;
 }
 
 .g-http-view__rows {
@@ -103,7 +110,6 @@
 .g-http-view__wrap-stack {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  min-height: 100%;
   width: 100%;
 }
 
