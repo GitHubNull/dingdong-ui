@@ -17,6 +17,24 @@ export interface HttpPanelAnnotationInput {
   bookmarkColor: () => string | undefined
   emitHighlights: (next: HttpHighlightRange[]) => void
   emitBookmarks: (next: CodeEditorBookmark[]) => void
+  /** 面板内容原文（可能含 CRLF），用于把 textarea LF 选区偏移换算回内容坐标系 */
+  content: () => string
+}
+
+/** LF 归一化偏移 → 原文（CRLF）偏移：逐字符双指针走查 */
+function lfOffsetToContent(content: string, offset: number): number {
+  let c = 0
+  let l = 0
+  while (c < content.length && l < offset) {
+    if (content.charCodeAt(c) === 13 && content.charCodeAt(c + 1) === 10) {
+      c += 2
+      l += 1
+    } else {
+      c += 1
+      l += 1
+    }
+  }
+  return c
 }
 
 export function useHttpPanelAnnotations(input: HttpPanelAnnotationInput) {
@@ -34,7 +52,11 @@ export function useHttpPanelAnnotations(input: HttpPanelAnnotationInput) {
     propsBookmarks: input.bookmarks,
     emitHighlights: input.emitHighlights,
     emitBookmarks: input.emitBookmarks,
-    getView: () => input.viewRef.value as { resolveSelectionOffsets?: (s: Selection | null) => { start: number; end: number } | null } | null
+    getView: () => input.viewRef.value as { resolveSelectionOffsets?: (s: Selection | null) => { start: number; end: number } | null } | null,
+    convertEditorOffsets: (start, end) => {
+      const content = input.content()
+      return { start: lfOffsetToContent(content, start), end: lfOffsetToContent(content, end) }
+    }
   })
 
   watch(input.resolvedView, v => {

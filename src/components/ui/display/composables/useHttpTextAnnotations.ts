@@ -18,6 +18,8 @@ export interface HttpHighlightPaletteState {
 
 export interface HttpViewAnnotationHandle {
   resolveSelectionOffsets?: (selection: Selection | null) => { start: number; end: number } | null
+  /** 把 textarea 选区偏移（CRLF→LF 归一化坐标系）换算为 content 原始坐标系 */
+  convertEditorOffsets?: (start: number, end: number) => { start: number; end: number }
 }
 
 export interface HttpTextAnnotationsOptions {
@@ -31,6 +33,8 @@ export interface HttpTextAnnotationsOptions {
   emitHighlights: (next: HttpHighlightRange[]) => void
   emitBookmarks: (next: CodeEditorBookmark[]) => void
   getView: () => HttpViewAnnotationHandle | undefined | null
+  /** textarea 选区偏移（LF 归一化坐标系）→ content 原始坐标系（宿主直接提供，避免依赖视图实例引用） */
+  convertEditorOffsets?: (start: number, end: number) => { start: number; end: number }
 }
 
 const PALETTE_WIDTH = 232
@@ -80,7 +84,9 @@ export function useHttpTextAnnotations(ctx: HttpTextAnnotationsOptions) {
     if (!ta || ta.selectionStart === ta.selectionEnd) return null
     const start = ta.selectionStart
     const end = ta.selectionEnd
-    return { start, end, text: ta.value.slice(start, end) }
+    // textarea.value 把 CRLF 归一化为 LF，选区偏移须换算回 content 坐标系再存高亮范围
+    const converted = ctx.convertEditorOffsets?.(start, end) ?? ctx.getView()?.convertEditorOffsets?.(start, end)
+    return { start: converted?.start ?? start, end: converted?.end ?? end, text: ta.value.slice(start, end) }
   }
 
   function selectionFromDom(): { start: number; end: number; text: string; rect?: DOMRect } | null {

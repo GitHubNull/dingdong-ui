@@ -301,6 +301,21 @@ function resolveSelectionOffsets(selection: Selection | null): { start: number; 
   return resolveDomSelectionRange(containerRef.value, selection, n => contentLineStarts.value[n - 1])
 }
 
+/** textarea.value 将 CRLF 归一化为 LF：选区偏移须按「前置换行数」加回每行一个 \\r 换算回 content 坐标 */
+function convertEditorOffsets(start: number, end: number): { start: number; end: number } {
+  const el = editorRef.value
+  const value = el ? el.value : props.content.replace(/\r\n/g, '\n')
+  const shift = (offset: number): number => {
+    let breaks = 0
+    const limit = Math.min(offset, value.length)
+    for (let i = 0; i < limit; i++) {
+      if (value.charCodeAt(i) === 10) breaks++
+    }
+    return offset + breaks
+  }
+  return { start: shift(start), end: shift(end) }
+}
+
 function getCaptureSlice(full: boolean): { lines: HighlightLine[]; lineStarts: number[] } {
   const all = lines.value
   const starts = contentLineStarts.value
@@ -337,7 +352,7 @@ function scrollToLine(lineNumber: number): void {
   }
 }
 
-defineExpose({ scrollToLine, resolveSelectionOffsets, getCaptureSlice, snapSelectionToLineEnd: onEditorMouseup })
+defineExpose({ scrollToLine, resolveSelectionOffsets, getCaptureSlice, snapSelectionToLineEnd: onEditorMouseup, convertEditorOffsets })
 </script>
 
 <style scoped src="./GHttpView.styles.css"></style>

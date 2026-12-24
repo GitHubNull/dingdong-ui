@@ -482,6 +482,7 @@ function openSearch(): void {
 
 const { ann, viewBindings, overlayBindings } = useHttpPanelAnnotations({
   rootRef: panelRootRef, viewRef, resolvedView, isEmpty,
+  content: () => contentText.value,
   highlights: () => props.highlights ?? [], bookmarks: () => props.bookmarks ?? [],
   bookmarkable: () => props.bookmarkable ?? true, highlightable: () => props.highlightable ?? true,
   bookmarkIcon: () => props.bookmarkIcon, bookmarkColor: () => props.bookmarkColor,
