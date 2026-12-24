@@ -63,6 +63,7 @@
   overflow: hidden;
   font-family: inherit;
   font-size: var(--g-http-font-size, 13px);
+  line-height: var(--g-http-line-height, 20px);
   z-index: 2;
 }
 
@@ -73,7 +74,7 @@
 .g-http-view__row {
   display: flex;
   align-items: flex-start;
-  min-height: 20px;
+  min-height: var(--g-http-line-height, 20px);
   line-height: var(--g-http-line-height, 20px);
   white-space: pre;
   min-width: max-content;
@@ -142,6 +143,7 @@
   position: sticky;
   left: 0;
   z-index: 1;
+  align-self: stretch;
 }
 
 .g-http-view__gutter-num {
@@ -188,7 +190,7 @@
 .g-http-view__line {
   @apply flex-1;
   padding-left: 0.5rem;
-  min-height: 20px;
+  min-height: var(--g-http-line-height, 20px);
 }
 
 .g-http-view__eol {
