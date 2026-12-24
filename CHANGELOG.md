@@ -2,6 +2,13 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.14.2] - 2026-12-24
+
+### Fixed
+
+- 报文视图行高统一对齐 `--g-http-line-height`：`.g-http-view__row` / `.g-http-view__line` 的 `min-height` 由硬编码 20px 改为跟随变量，`.g-http-view__editor` 显式设置同名 `line-height`，修复自定义行高（如 13px 字体 × 1.4 = 18px）下渲染行 20px、编辑层 18px 网格错位导致的拖选错行、最后一行难以选中的问题。
+- `.g-http-view__gutter` 增加 `align-self: stretch`，行号槽背景铺满整行高度，消除行号列逐行断开出现的分割条纹。
+
 ## [0.14.1] - 2026-12-24
 
 ### Fixed
