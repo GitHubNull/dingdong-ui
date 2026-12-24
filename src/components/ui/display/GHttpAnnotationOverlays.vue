@@ -157,6 +157,12 @@ function onCustomColor(event: Event): void {
   font-size: 11px;
   color: rgb(var(--c-gray-700, 55 65 81));
   user-select: none;
+  /* 色板本体不拦截指针（避免压住报文文本导致后续拖选被吞），仅控件可点 */
+  pointer-events: none;
+}
+
+.g-http-hl-palette :is(button, input, label) {
+  pointer-events: auto;
 }
 
 .g-http-hl-palette__title {

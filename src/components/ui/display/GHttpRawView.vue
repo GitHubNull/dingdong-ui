@@ -66,6 +66,7 @@
           data-testid="g-http-editor"
           @input="edit.onInput"
           @keydown="onEditorKeydown"
+          @mouseup="onEditorMouseup"
           @compositionstart="edit.onCompositionStart"
           @compositionend="edit.onCompositionEnd"
         />
@@ -109,6 +110,7 @@
           data-testid="g-http-editor"
           @input="edit.onInput"
           @keydown="onEditorKeydown"
+          @mouseup="onEditorMouseup"
           @compositionstart="edit.onCompositionStart"
           @compositionend="edit.onCompositionEnd"
         />
@@ -125,7 +127,7 @@ import GHttpLineGutter from './GHttpLineGutter.vue'
 import { tokenizeHttpMessage } from './httpUtils/httpTokenizer'
 import { splitTokensToLines } from './httpUtils/httpHighlight'
 import { segmentsForLine, type LineMatchRange, type RenderSegment } from './httpUtils/httpSegments'
-import { HTTP_LINE_HEIGHT, HTTP_VIRTUAL_THRESHOLD, gutterDigits, gutterWidthStyle, tokenClass } from './httpUtils/httpViewStyle'
+import { HTTP_LINE_HEIGHT, HTTP_VIRTUAL_THRESHOLD, gutterWidthStyle, tokenClass } from './httpUtils/httpViewStyle'
 import { DEFAULT_BOOKMARK_COLOR, DEFAULT_BOOKMARK_ICON } from '../form/codeEditor/bookmarkPresets'
 import { useHttpEdit } from './composables/useHttpEdit'
 import type { HighlightLine, HttpHighlightRange, HttpMessageKind, SearchMatch } from './httpUtils/httpTypes'
@@ -201,7 +203,8 @@ const gutterStyle = computed(() => gutterWidthStyle(lines.value.length, props.bo
 const editorStyle = computed(() => {
   const style: Record<string, string> = {
     lineHeight: `${props.lineHeight}px`,
-    paddingLeft: props.showLineNumbers ? `calc(${gutterDigits(lines.value.length)}ch + 1.5rem)` : '0.5rem'
+    // 与行号槽同宽 + 行内 0.5rem 缩进，保证透明 textarea 的文本网格与渲染层逐像素对齐
+    paddingLeft: props.showLineNumbers ? 'calc(var(--g-http-gutter-width) + 0.5rem)' : '0.5rem'
   }
   if (!effectiveWordWrap.value) {
     style.height = `${lines.value.length * props.lineHeight}px`
@@ -221,6 +224,40 @@ function onEditorKeydown(event: KeyboardEvent): void {
   const el = editorRef.value
   if (el) edit.captureSnapshot(el)
   edit.onKeydown(event)
+}
+
+/** WebKit 拖选松手点在行尾文本右缘附近/之外时，焦点会停在行尾前若干字符导致行尾选不全；
+ *  松手点在该行文本右缘 18px 内或之外、且焦点停在行内时，把前向选区焦点补到行尾。
+ *  偏移按 textarea.value（CRLF→LF 归一化）重算，与选区同坐标系。 */
+function onEditorMouseup(event: MouseEvent): void {
+  const el = editorRef.value
+  if (!el || el.selectionStart === el.selectionEnd) return
+  if (el.selectionDirection === 'backward') return
+  const rows = plainRef.value?.querySelectorAll<HTMLElement>('.g-http-view__row')
+  if (!rows?.length) return
+  for (const row of rows) {
+    const rect = row.getBoundingClientRect()
+    if (event.clientY < rect.top || event.clientY > rect.bottom) continue
+    const lineEl = row.querySelector<HTMLElement>('.g-http-view__line')
+    const textEndX = (lineEl?.lastElementChild ?? lineEl)?.getBoundingClientRect().right ?? 0
+    const lineNo = Number(row.dataset.line || 0)
+    const lineText = lines.value[lineNo - 1]?.text
+    if (!lineNo || lineText === undefined || !textEndX) return
+    if (event.clientX < textEndX - 18) return
+    const value = el.value
+    let lineStart = 0
+    if (lineNo > 1) {
+      let seen = 0
+      for (let i = 0; i < value.length && seen < lineNo - 1; i++) {
+        if (value.charCodeAt(i) === 10) { seen++; lineStart = i + 1 }
+      }
+    }
+    const lineEnd = lineStart + lineText.length
+    if (el.selectionEnd >= lineStart && el.selectionEnd < lineEnd) {
+      el.setSelectionRange(el.selectionStart, lineEnd, 'forward')
+    }
+    return
+  }
 }
 
 /** 行号 → 行内相对匹配段（搜索引擎在展示行文本上计算，line/column 即展示行空间） */
@@ -300,7 +337,7 @@ function scrollToLine(lineNumber: number): void {
   }
 }
 
-defineExpose({ scrollToLine, resolveSelectionOffsets, getCaptureSlice })
+defineExpose({ scrollToLine, resolveSelectionOffsets, getCaptureSlice, snapSelectionToLineEnd: onEditorMouseup })
 </script>
 
 <style scoped src="./GHttpView.styles.css"></style>

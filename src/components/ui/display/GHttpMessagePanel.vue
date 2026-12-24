@@ -37,7 +37,7 @@
           class="g-http-message-panel__content"
           @contextmenu.capture="snapshotSelection"
           @contextmenu="onContentContextMenu"
-          @mouseup="ann.onContentMouseup"
+          @mouseup="onContentMouseup"
           @keyup="ann.onContentKeyup"
           @wheel="onPanelWheel"
         >
@@ -408,6 +408,12 @@ function onNodeSelect(node: FoldNode | null): void {
 function snapshotSelection(): void {
   const sel = typeof window !== 'undefined' ? window.getSelection() : null
   selectionText.value = sel ? sel.toString() : ''
+}
+
+function onContentMouseup(event: MouseEvent): void {
+  // WebKit 拖选后 mouseup 不派发到 textarea，行尾补全挂面板容器（先于色板读取选区）
+  viewRef.value?.snapSelectionToLineEnd?.(event)
+  ann.onContentMouseup(event)
 }
 
 function onContentContextMenu(event: MouseEvent): void {

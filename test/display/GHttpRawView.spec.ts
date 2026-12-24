@@ -66,7 +66,8 @@ describe('GHttpRawView', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     const w = mount(GHttpRawView, { global, props: { content: REQUEST, editable: true } })
     expect(w.find('.g-http-view__gutter').exists()).toBe(true)
-    expect(w.get('[data-testid="g-http-editor"]').attributes('style')).toContain('padding-left: calc(2ch + 1.5rem)')
+    // 编辑层 padding-left 跟随 --g-http-gutter-width（与行号槽同宽 + 0.5rem），happy-dom 不序列化 var() 声明，改断言 gutter 类
+    expect(w.get('[data-testid="g-http-editor"]').classes()).toContain('g-http-view__editor--gutter')
     const secondRow = w.findAll('.g-http-view__row')[1]
     await secondRow.get('[data-testid="copy-line"]').trigger('click')
     expect(writeText).toHaveBeenCalledWith('Host: example.com')
