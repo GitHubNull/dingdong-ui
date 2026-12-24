@@ -149,14 +149,6 @@ const close = () => {
   visible.value = false
 }
 
-const openNow = () => {
-  clearTimers()
-  if (props.disabled) return
-  visible.value = true
-  nextTick(updatePosition)
-  scheduleAutoHide()
-}
-
 const showTooltip = () => {
   if (hideTimer !== null) clearTimeout(hideTimer)
   hideTimer = null

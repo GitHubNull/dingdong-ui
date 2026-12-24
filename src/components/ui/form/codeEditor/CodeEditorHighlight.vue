@@ -1,6 +1,6 @@
 <template>
   <pre class="gce-hl" aria-hidden="true"><div class="gce-hl__content" :style="contentStyle"><div
-    v-for="(line, lineIndex) in lines"
+    v-for="(_, lineIndex) in lines"
     :key="lineIndex"
     class="gce-hl__line"
     :class="{ 'gce-hl__line--wrap': softWrap }"

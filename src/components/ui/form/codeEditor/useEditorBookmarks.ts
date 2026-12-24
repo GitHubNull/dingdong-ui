@@ -1,6 +1,6 @@
 import { ref, watch, type Ref } from 'vue'
 import type { CodeEditorBookmark, CodeEditorBookmarkIcon } from '../../types/form'
-import { DEFAULT_BOOKMARK_COLOR, DEFAULT_BOOKMARK_ICON, normalizeBookmarkIcon } from './bookmarkPresets'
+import { DEFAULT_BOOKMARK_COLOR, normalizeBookmarkIcon } from './bookmarkPresets'
 
 export interface EditorBookmarkEditorState {
   line: number

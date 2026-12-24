@@ -128,7 +128,7 @@ import { HTTP_LINE_HEIGHT, HTTP_VIRTUAL_THRESHOLD, gutterDigits, gutterWidthStyl
 import { DEFAULT_BOOKMARK_COLOR, DEFAULT_BOOKMARK_ICON } from '../form/codeEditor/bookmarkPresets'
 import { useHttpEdit } from './composables/useHttpEdit'
 import type { HighlightLine, HttpHighlightRange, HttpMessageKind, SearchMatch } from './httpUtils/httpTypes'
-import { computeLineStarts, lineHighlightSegments, resolveDomSelectionRange } from './httpUtils/httpTextHighlight'
+import { lineHighlightSegments, resolveDomSelectionRange } from './httpUtils/httpTextHighlight'
 
 interface Props {
   content: string

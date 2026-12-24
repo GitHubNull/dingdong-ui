@@ -102,7 +102,7 @@ function fireDbl(e: Event, g: ScreenshotGuide) {
       @dblclick="fireDbl($event, g)"
     ></div>
   </template>
-  <template v-for="(line, idx) in snapLines" :key="`${line.axis}-${idx}-${line.pos}`">
+  <template v-for="(line, _idx) in snapLines" :key="`${line.axis}-${_idx}-${line.pos}`">
     <div
       class="g-screenshot-annotator__snap-line"
       :class="line.axis === 'x' ? 'g-screenshot-annotator__snap-line--v' : 'g-screenshot-annotator__snap-line--h'"

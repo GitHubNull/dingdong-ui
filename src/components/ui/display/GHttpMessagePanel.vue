@@ -158,7 +158,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DdDownload, DdSend } from '../icon/ddCompatIcons'
 import GEmpty from './GEmpty.vue'
@@ -187,8 +187,8 @@ import { DEFAULT_BOOKMARK_COLOR, DEFAULT_BOOKMARK_ICON } from '../form/codeEdito
 import type { CodeEditorBookmark } from '../types/form'
 import type { HttpMessagePanelProps } from './httpUtils/httpViewerProps'
 import type {
-  FoldNode, HttpContextMenuMode, HttpExtraView, HttpFontSettings, HttpMessageMeta, HttpMessagePayload,
-  HttpRenderServices, HttpViewMode, HttpMessageKind, HttpHighlightRange, SearchOptions
+  FoldNode, HttpFontSettings, HttpMessagePayload,
+  HttpViewMode, HttpMessageKind, HttpHighlightRange, SearchOptions
 } from './httpUtils/httpTypes'
 import type { HttpReplaceRequest, TextRange } from './httpUtils/httpReplace'
 
