@@ -158,6 +158,13 @@
   z-index: 1;
 }
 
+/* WebKitGTK/Skia：透明背景上的文本退化为灰度抗锯齿（观感加粗），
+   不透明背景才走子像素抗锯齿（常规）。默认行显式铺不透明白底，
+   与斑马行/选中行/悬停行（本就不透明）统一渲染路径。 */
+.g-table__row {
+  background: rgb(var(--c-white, 255 255 255));
+}
+
 .g-table__row--striped {
   @apply bg-gray-50;
 }

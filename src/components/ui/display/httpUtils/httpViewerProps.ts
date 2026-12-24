@@ -34,6 +34,8 @@ export interface HttpMessagePanelProps {
   searchDefaults?: Partial<SearchOptions>
   active?: boolean
   editable?: boolean
+  /** 美化视图始终以只读树形渲染（折叠/低价值头/时间本地化），编辑走原始视图 */
+  prettyReadonly?: boolean
   maxUndoSteps?: number
   chrome?: 'tabs' | 'split' | 'single'
   meta?: HttpMessageMeta
@@ -72,6 +74,8 @@ export interface HttpMessageViewerProps {
   editable?: boolean
   editableRequest?: boolean
   editableResponse?: boolean
+  /** 美化视图始终以只读树形渲染（折叠/低价值头/时间本地化），编辑走原始视图 */
+  prettyReadonly?: boolean
   showLineNumbers?: boolean
   wordWrap?: boolean
   showWhitespace?: boolean

@@ -42,17 +42,6 @@
           :class="{ 'g-binary-editor__addr-col--bookmarked': row.hasBookmark }"
         >
           <span class="g-binary-editor__addr-text">{{ row.address }}</span>
-          <button
-            type="button"
-            class="g-binary-editor__copy-line"
-            :class="{ 'g-binary-editor__copy-line--done': copiedLineOffset === row.offset }"
-            :title="t('ui.binaryEditor.grid.copyLine')"
-            data-testid="binary-copy-line"
-            @click.stop="copyLine(row.offset, row.bytes)"
-          >
-            <DdCheck v-if="copiedLineOffset === row.offset" size="12" />
-            <DdCopy v-else size="12" />
-          </button>
         </div>
 
         <div class="g-binary-editor__hex-col" :title="!readonly ? t('ui.binaryEditor.grid.editHint') : undefined">
@@ -104,6 +93,8 @@
             @pointerdown.left="onCellPointerDown($event, row.offset + col, 'ascii')"
           >{{ byteToPrintableAscii(byte) }}</span>
         </div>
+
+        <GHttpRowCopyButton :text="formatBytesAsHex(row.bytes)" />
       </div>
 
       <div v-if="bottomSpacerHeight > 0" class="g-binary-editor__spacer" :style="{ height: `${bottomSpacerHeight}px` }"></div>
@@ -114,7 +105,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { DdCheck, DdCopy } from '../../icon/ddCompatIcons'
+import GHttpRowCopyButton from '../GHttpRowCopyButton.vue'
 import { computeHexVisibleRange, hexLineScrollTop } from '../hexUtils/hexViewport'
 import { byteToPrintableAscii, DEFAULT_ROW_HEIGHT, formatBinaryAddress } from './binaryGridLayout'
 import { HIGHLIGHT_CLASS_MAP } from './binaryHighlight'
@@ -158,14 +149,12 @@ const rowHeight = DEFAULT_ROW_HEIGHT
 const scrollElement = ref<HTMLElement | null>(null)
 const scrollTop = ref(0)
 const viewportHeight = ref(360)
-const copiedLineOffset = ref<number | null>(null)
 const inlineEdit = ref<{ offset: number; text: string } | null>(null)
 const inlineInputRef = ref<HTMLInputElement[] | HTMLInputElement | null>(null)
 
 let dragging = false
 let observer: ResizeObserver | null = null
 let scrollFrame = 0
-let copyTimer: ReturnType<typeof setTimeout> | undefined
 
 const totalSize = computed(() => {
   void props.version
@@ -371,19 +360,6 @@ function cancelInlineEdit() {
   scrollElement.value?.focus({ preventScroll: true })
 }
 
-async function copyLine(offset: number, bytes: Uint8Array) {
-  try {
-    await navigator.clipboard?.writeText(formatBytesAsHex(bytes))
-  } catch {
-    // 忽略无权限环境
-  }
-  copiedLineOffset.value = offset
-  clearTimeout(copyTimer)
-  copyTimer = setTimeout(() => {
-    copiedLineOffset.value = null
-  }, 1200)
-}
-
 function readViewport() {
   scrollFrame = 0
   const el = scrollElement.value
@@ -446,7 +422,6 @@ onBeforeUnmount(() => {
   scrollElement.value?.removeEventListener('scroll', onScroll)
   observer?.disconnect()
   if (scrollFrame) cancelAnimationFrame(scrollFrame)
-  clearTimeout(copyTimer)
 })
 
 defineExpose({ scrollElement, scrollToOffset, ensureOffsetVisible, focusGrid })

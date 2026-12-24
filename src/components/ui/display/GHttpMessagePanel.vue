@@ -86,7 +86,7 @@
               :active-match="activeMatch"
               :style="viewStyle"
               :line-height="viewLineHeight"
-              :editable="editable"
+              :editable="prettyReadonly ? false : editable"
               :max-undo-steps="maxUndoSteps"
               :header-view-options="headerViewOptions"
               v-bind="viewBindings"
@@ -201,6 +201,7 @@ const props = withDefaults(defineProps<HttpMessagePanelProps>(), {
   searchDefaults: undefined,
   active: true,
   editable: false,
+  prettyReadonly: false,
   maxUndoSteps: 5,
   chrome: 'single',
   meta: undefined,

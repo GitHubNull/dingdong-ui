@@ -157,35 +157,10 @@
   transition: opacity 0.1s;
 }
 
-.g-http-view__copy {
-  @apply inline-flex items-center justify-center rounded text-gray-400 hover:text-primary-600 hover:bg-gray-200 transition-opacity;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 18px;
-  height: 18px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.g-http-view__row:hover .g-http-view__gutter-num {
-  opacity: 0;
-}
-
-.g-http-view__row:hover .g-http-view__copy,
-.g-http-view__copy:focus-visible,
-.g-http-view__copy--done {
+/* 复制按钮本体样式自包含在 GHttpRowCopyButton（行尾 sticky 右缘） */
+.g-http-view__row:hover .g-http-view__copy {
   opacity: 1;
   pointer-events: auto;
-}
-
-.g-http-view__copy:focus-visible {
-  @apply outline-none ring-1 ring-primary-400;
-}
-
-.g-http-view__copy--done {
-  @apply text-emerald-600;
 }
 
 /* 编辑态：行号槽提升到透明编辑层之上，悬停复制按钮可点击（不遮挡行内编辑区） */
@@ -316,7 +291,6 @@
 /* 行号标记（bookmarkable）：行号、左侧书签图标与右侧悬停复制按钮互不遮挡 */
 .g-http-view__gutter--bookmarkable {
   cursor: pointer;
-  padding-right: 1.5rem;
 }
 
 .g-http-view__gutter--bookmarkable:hover {
@@ -325,9 +299,11 @@
 
 .g-http-view__gutter-flag {
   position: absolute;
-  top: 50%;
+  /* 折行时行号槽拉伸到整行高：旗标始终对齐首行行号，而非整行几何中心 */
+  top: calc(var(--g-http-line-height, 20px) / 2);
   left: 2px;
-  transform: translateY(-50%);
+  /* 数字无下伸部：墨迹带光学中心比线盒几何中心高 ~1px，对齐避免图标显矮 */
+  transform: translateY(calc(-50% - 1px));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -338,12 +314,9 @@
   opacity: 1;
 }
 
-.g-http-view__gutter--bookmarkable .g-http-view__copy {
-  left: auto;
-  right: 1px;
+.g-http-view__gutter--bookmarkable ~ .g-http-view__copy {
   width: 16px;
   height: 18px;
-  transform: translateY(-50%);
 }
 
 /* 选区高亮段背景：inline background-color 生效，搜索匹配保留描边可见 */

@@ -379,6 +379,7 @@ function panelProps(kind: HttpMessageKind) {
     showWhitespace: props.showWhitespace,
     searchDefaults: props.searchDefaults,
     editable: editableOf(kind),
+    prettyReadonly: props.prettyReadonly,
     maxUndoSteps: props.maxUndoSteps,
     wheelZoom: props.wheelZoom,
     extraViews: props.extraViewsByKind?.[kind] ?? props.extraViews,
