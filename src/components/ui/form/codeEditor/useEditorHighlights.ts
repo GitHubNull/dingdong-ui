@@ -19,12 +19,19 @@ export function useEditorHighlights(ctx: EditorHighlightsContext) {
     ctx.emitHighlights(next.map(range => ({ ...range })))
   }
 
-  function addSelectionHighlight(start: number, end: number, color: string): void {
+  function addSelectionHighlight(
+    start: number,
+    end: number,
+    color: string,
+    extra?: { persist?: boolean; view?: 'raw' | 'pretty' }
+  ): void {
     if (end <= start) return
+    const view = extra?.view
     const remaining = localHighlights.value
-      .filter(range => range.end <= start || range.start >= end)
+      // 不同视图的坐标系不同源，叠盖替换只在同视图（或无视图旧数据）内进行
+      .filter(range => (view && range.view && range.view !== view) || range.end <= start || range.start >= end)
       .map(range => ({ ...range }))
-    remaining.push({ start, end, color })
+    remaining.push({ start, end, color, ...(extra?.persist ? { persist: true } : {}), ...(view ? { view } : {}) })
     remaining.sort((a, b) => a.start - b.start)
     commit(remaining)
   }

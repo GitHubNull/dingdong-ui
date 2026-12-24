@@ -17,11 +17,11 @@ export interface HttpPanelAnnotationInput {
   bookmarkColor: () => string | undefined
   emitHighlights: (next: HttpHighlightRange[]) => void
   emitBookmarks: (next: CodeEditorBookmark[]) => void
-  /** 面板内容原文（可能含 CRLF），用于把 textarea LF 选区偏移换算回内容坐标系 */
+  /** 面板当前视图的展示文本（raw=原文，pretty=美化文本；可能含 CRLF），用于把 textarea LF 选区偏移换算回该视图坐标系 */
   content: () => string
 }
 
-/** LF 归一化偏移 → 原文（CRLF）偏移：逐字符双指针走查 */
+/** LF 归一化偏移 → 展示文本（CRLF）偏移：逐字符双指针走查 */
 function lfOffsetToContent(content: string, offset: number): number {
   let c = 0
   let l = 0
@@ -56,7 +56,8 @@ export function useHttpPanelAnnotations(input: HttpPanelAnnotationInput) {
     convertEditorOffsets: (start, end) => {
       const content = input.content()
       return { start: lfOffsetToContent(content, start), end: lfOffsetToContent(content, end) }
-    }
+    },
+    viewTag: () => (input.resolvedView.value === 'pretty' ? 'pretty' : 'raw')
   })
 
   watch(input.resolvedView, v => {
@@ -71,7 +72,8 @@ export function useHttpPanelAnnotations(input: HttpPanelAnnotationInput) {
   }
 
   const viewBindings = computed(() => ({
-    highlights: ann.localHighlights.value,
+    // 按视图记忆：仅显示在当前视图创建的标记；无 view 标记的旧数据所有文本视图兼容显示
+    highlights: ann.localHighlights.value.filter(m => !m.view || m.view === input.resolvedView.value),
     bookmarks: ann.localBookmarks.value,
     bookmarkable: effectiveBookmarkable.value,
     bookmarkIcon: input.bookmarkIcon() ?? DEFAULT_BOOKMARK_ICON,
@@ -89,6 +91,8 @@ export function useHttpPanelAnnotations(input: HttpPanelAnnotationInput) {
     onApplyColor: ann.applyColor,
     onClearCurrent: ann.removeInCurrentRange,
     onClearAll: ann.clearAllHighlights,
+    // 监听 update:persist 必须用带冒号键：Vue 只认编译器形式的 onUpdate:persist，onUpdatePersist 会被当非 emits 侦听丢弃
+    'onUpdate:persist': ann.setPalettePersist,
     onSaveBookmark: ann.saveBookmark,
     onRemoveBookmark: ann.removeBookmark,
     onCloseBookmark: ann.closeBookmark

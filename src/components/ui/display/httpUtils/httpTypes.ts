@@ -180,6 +180,10 @@ export interface HttpHighlightRange {
   end: number
   /** 背景色（CSS 颜色，支持 rgb(var(--c-*, ...))，缺省回退默认色） */
   color?: string
+  /** 永久标记：宿主应写入工程持久化；缺省/false = 一次性（仅会话内存） */
+  persist?: boolean
+  /** 创建时所在视图（raw/pretty，面板自动标注）；缺省 = 兼容旧数据，所有文本视图都显示 */
+  view?: 'raw' | 'pretty'
 }
 
 export interface HttpHighlightPreset {

@@ -51,6 +51,15 @@
       />
     </div>
     <div class="g-http-hl-palette__row g-http-hl-palette__row--actions">
+      <label class="g-http-hl-palette__persist" :title="t('ui.httpViewer.highlight.persistHint')">
+        <GSwitch
+          :model-value="palette.persist"
+          size="small"
+          data-testid="http-hl-persist"
+          @update:model-value="emit('update:persist', $event)"
+        />
+        <span>{{ t('ui.httpViewer.highlight.persist') }}</span>
+      </label>
       <label class="g-http-hl-palette__custom" :title="t('ui.httpViewer.highlight.custom')">
         <input
           type="color"
@@ -101,6 +110,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import GSwitch from '../basic/GSwitch.vue'
 import CodeEditorBookmarkNote from '../form/codeEditor/CodeEditorBookmarkNote.vue'
 import CodeEditorBookmarkTooltip from '../form/codeEditor/CodeEditorBookmarkTooltip.vue'
 import type { EditorBookmarkEditorState, BookmarkSavePayload } from '../form/codeEditor/useEditorBookmarks'
@@ -128,6 +138,7 @@ const emit = defineEmits<{
   'apply-color': [color: string]
   'clear-current': []
   'clear-all': []
+  'update:persist': [value: boolean]
   'save-bookmark': [payload: BookmarkSavePayload]
   'remove-bookmark': []
   'close-bookmark': []
@@ -226,6 +237,14 @@ function onCustomColor(event: Event): void {
   align-items: center;
   gap: 4px;
   cursor: pointer;
+}
+
+.g-http-hl-palette__persist {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 .g-http-hl-palette__color-input {

@@ -381,7 +381,9 @@
           "cyan": "荧光青",
           "pink": "荧光粉",
           "orange": "荧光橙"
-        }
+        },
+        "persist": "永久标记",
+        "persistHint": "写入工程文件，重新打开仍在；关闭则仅本次会话有效"
       },
       "bookmark": {
         "gutterHint": "点击标记行并添加注释"

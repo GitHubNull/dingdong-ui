@@ -158,6 +158,10 @@ export interface CodeEditorHighlightRange {
   end: number
   /** 背景高亮颜色（CSS 颜色，可省略回退默认高亮色） */
   color?: string
+  /** HTTP 查看器标记语义：永久标记（宿主持久化）；代码编辑器不使用 */
+  persist?: boolean
+  /** HTTP 查看器标记语义：创建时所在视图；代码编辑器不使用 */
+  view?: 'raw' | 'pretty'
 }
 
 export interface CodeEditorShortcuts {

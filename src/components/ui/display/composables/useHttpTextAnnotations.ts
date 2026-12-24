@@ -14,11 +14,13 @@ export interface HttpHighlightPaletteState {
   start: number
   end: number
   hasHighlight: boolean
+  /** 永久标记开关（写入工程持久化）；关闭 = 一次性（仅会话内存） */
+  persist: boolean
 }
 
 export interface HttpViewAnnotationHandle {
   resolveSelectionOffsets?: (selection: Selection | null) => { start: number; end: number } | null
-  /** 把 textarea 选区偏移（CRLF→LF 归一化坐标系）换算为 content 原始坐标系 */
+  /** 把 textarea 选区偏移（CRLF→LF 归一化坐标系）换算回当前视图展示文本坐标系 */
   convertEditorOffsets?: (start: number, end: number) => { start: number; end: number }
 }
 
@@ -33,8 +35,10 @@ export interface HttpTextAnnotationsOptions {
   emitHighlights: (next: HttpHighlightRange[]) => void
   emitBookmarks: (next: CodeEditorBookmark[]) => void
   getView: () => HttpViewAnnotationHandle | undefined | null
-  /** textarea 选区偏移（LF 归一化坐标系）→ content 原始坐标系（宿主直接提供，避免依赖视图实例引用） */
+  /** textarea 选区偏移（LF 归一化坐标系）→ 当前视图展示文本坐标系（宿主直接提供，避免依赖视图实例引用） */
   convertEditorOffsets?: (start: number, end: number) => { start: number; end: number }
+  /** 新建标记时标注的所在视图（raw/pretty），用于按视图记忆恢复 */
+  viewTag?: () => 'raw' | 'pretty' | undefined
 }
 
 const PALETTE_WIDTH = 232
@@ -61,9 +65,16 @@ export function useHttpTextAnnotations(ctx: HttpTextAnnotationsOptions) {
     rootRef: ctx.rootRef
   })
 
-  const palette = ref<HttpHighlightPaletteState>({ visible: false, left: 0, top: 0, start: 0, end: 0, hasHighlight: false })
+  const palette = ref<HttpHighlightPaletteState>({ visible: false, left: 0, top: 0, start: 0, end: 0, hasHighlight: false, persist: false })
   const paletteRef = ref<HTMLElement>()
   let pointerPos = { x: 0, y: 0 }
+  /** 永久标记选择跨色板开合记忆（会话级），默认一次性 */
+  let persistChoice = false
+
+  function setPalettePersist(value: boolean): void {
+    persistChoice = value
+    if (palette.value.visible) palette.value = { ...palette.value, persist: value }
+  }
 
   function closePalette(): void {
     if (palette.value.visible) palette.value = { ...palette.value, visible: false }
@@ -84,7 +95,7 @@ export function useHttpTextAnnotations(ctx: HttpTextAnnotationsOptions) {
     if (!ta || ta.selectionStart === ta.selectionEnd) return null
     const start = ta.selectionStart
     const end = ta.selectionEnd
-    // textarea.value 把 CRLF 归一化为 LF，选区偏移须换算回 content 坐标系再存高亮范围
+    // textarea.value 把 CRLF 归一化为 LF，选区偏移须换算回当前视图展示文本坐标系再存高亮范围
     const converted = ctx.convertEditorOffsets?.(start, end) ?? ctx.getView()?.convertEditorOffsets?.(start, end)
     return { start: converted?.start ?? start, end: converted?.end ?? end, text: ta.value.slice(start, end) }
   }
@@ -126,7 +137,8 @@ export function useHttpTextAnnotations(ctx: HttpTextAnnotationsOptions) {
       ...pos,
       start: found.start,
       end: found.end,
-      hasHighlight: highlightsCtl.hasHighlightAt(found.start, found.end)
+      hasHighlight: highlightsCtl.hasHighlightAt(found.start, found.end),
+      persist: persistChoice
     }
   }
 
@@ -168,7 +180,10 @@ export function useHttpTextAnnotations(ctx: HttpTextAnnotationsOptions) {
 
   function applyColor(color: string): void {
     if (!palette.value.visible) return
-    highlightsCtl.addSelectionHighlight(palette.value.start, palette.value.end, color)
+    highlightsCtl.addSelectionHighlight(palette.value.start, palette.value.end, color, {
+      persist: palette.value.persist,
+      view: ctx.viewTag?.()
+    })
     clearNativeSelection()
     closePalette()
   }
@@ -226,6 +241,7 @@ export function useHttpTextAnnotations(ctx: HttpTextAnnotationsOptions) {
     applyColor,
     removeInCurrentRange,
     clearAllHighlights,
+    setPalettePersist,
     onGutterBookmarkClick,
     onGutterBookmarkHover,
     hideBookmarkHover: hoverCtl.hide,

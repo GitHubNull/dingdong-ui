@@ -381,7 +381,9 @@
           "cyan": "Cyan",
           "pink": "Pink",
           "orange": "Orange"
-        }
+        },
+        "persist": "Persist",
+        "persistHint": "Saved into the project file and restored on reopen; off = session only"
       },
       "bookmark": {
         "gutterHint": "Click to bookmark line and add a note"
