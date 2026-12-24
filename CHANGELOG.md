@@ -2,6 +2,23 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.16.0] - 2026-12-25
+
+### Added
+
+- `GHttpMessageViewer` / `GHttpMessagePanel` 新增 `prettyReadonly` prop：可编辑场景下美化视图始终以只读树形渲染（折叠条/低价值头/时间本地化全部可用），编辑操作走原始视图；此前 `editable=true` 时美化视图整体退化为原始编辑器。
+- 新增共享组件 `GHttpRowCopyButton`：逐行复制按钮自带定位样式（`position: sticky; right: 2px; margin-left: auto`），短行贴行尾、长行钉横向滚动视口右缘，支持 `testid` prop 与 `g-http-view__copy--done` 完成态类名。
+
+### Changed
+
+- 逐行复制按钮从行号槽迁移到报文行尾右缘：`GHttpRawView` / `GHttpPrettyView` / `GHttpHexView` / `BinaryGrid` 四视图统一在行模板尾部插入 `GHttpRowCopyButton`，不再遮挡行号与书签图标；`GHttpLineGutter` 移除内置复制按钮及 `copyable` prop / `copied` 事件（该组件为查看器内部件）。hex 视图单元格为绝对定位排布，按钮改用行容器 `position: relative` + 按钮 absolute 右缘定位。
+- `GTable` 默认行显式铺设不透明白底，与斑马行/选中行/悬停行统一渲染路径（规避 WebKitGTK 透明背景文本灰度抗锯齿观感加粗）。
+
+### Fixed
+
+- 行号书签图标与数字光学对齐：图标尺寸 11→10px，纵向偏移 `translateY(calc(-50% - 1px))` 补偿数字无下伸部的光学中心。
+- 软换行折行时书签旗标不再落到行号下方：`.g-http-view__gutter-flag` 定位由 `top: 50%` 改为 `top: calc(var(--g-http-line-height) / 2)`，始终对齐首行行号（折行拉伸行高场景实测中心差 1px）。
+
 ## [0.15.0] - 2026-12-24
 
 ### Added
