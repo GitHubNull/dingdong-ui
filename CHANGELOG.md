@@ -2,6 +2,12 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.14.1] - 2026-12-24
+
+### Fixed
+
+- 清理 6 处未使用声明（`GHttpMessagePanel` 未用导入与类型、`GHttpRawView` / `useEditorBookmarks` 未用导入、`GTooltip` 未用函数、`CodeEditorHighlight` / `ScreenshotStageOverlays` 模板未用循环变量），修复宿主应用以 `noUnusedLocals` / `noUnusedParameters` 严格度类型检查本包源码时报 TS6133/TS6196 的问题；库自身行为无变化。
+
 ## [0.14.0] - 2026-12-24
 
 ### Added
