@@ -157,11 +157,11 @@
   transition: opacity 0.1s;
 }
 
-/* 复制按钮：钉在行号槽中央，行悬停时覆盖行号显示 */
+/* 复制按钮：钉在行号槽首行中央（折行拉伸时与行号保持同高），行悬停时覆盖行号显示 */
 .g-http-view__copy {
   @apply inline-flex items-center justify-center rounded text-gray-400 hover:text-primary-600 hover:bg-gray-200 transition-opacity;
   position: absolute;
-  top: 50%;
+  top: calc(var(--g-http-line-height, 20px) / 2);
   left: 50%;
   transform: translate(-50%, -50%);
   width: 18px;

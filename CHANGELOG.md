@@ -2,6 +2,12 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.16.2] - 2026-12-25
+
+### Fixed
+
+- 软换行折行时逐行复制按钮垂直位置回归首行：`.g-http-view__copy` 纵向锚点由 `top: 50%`（按拉伸后的行号槽居中，长行折行时掉到折行块中部）改为 `calc(var(--g-http-line-height) / 2)`，与书签旗标同款首行锚定，始终与行号同高。
+
 ## [0.16.1] - 2026-12-25
 
 ### Changed
