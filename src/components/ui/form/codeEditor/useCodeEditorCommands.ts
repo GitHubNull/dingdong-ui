@@ -118,6 +118,7 @@ export function useCodeEditorCommands(ctx: CodeEditorCommandsContext) {
       const spaces = ' '.repeat(ctx.getTabSize())
       ctx.applyEdit(ctx.value.value.slice(0, info.start) + spaces + ctx.value.value.slice(info.end), info.start + spaces.length, info.start + spaces.length, 'edit')
     },
+    getSelectionInfo: () => { const info = ctx.getSelectionInfo(); return { start: info.start, end: info.end } },
     isDisabled: ctx.isDisabled,
     isReadonly: ctx.isReadonly,
     shortcutSpecs: ctx.shortcutSpecs

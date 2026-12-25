@@ -39,7 +39,7 @@
         ref="textareaRef"
         class="g-code-editor__textarea"
         :class="{ 'g-code-editor__textarea--wrap': softWrap, 'gce-pane__textarea--locked': locked }"
-        :value="viewText"
+        :value="taViewText"
         :placeholder="placeholder"
         :disabled="disabled"
         :readonly="readonly"
@@ -78,6 +78,7 @@ import type { SearchMatch } from './search'
 import CodeEditorGutter from './CodeEditorGutter.vue'
 import CodeEditorHighlight from './CodeEditorHighlight.vue'
 import CodeEditorMinimap from './CodeEditorMinimap.vue'
+import { toTaText } from './eolCoords'
 import { useEditorLayout } from './useEditorLayout'
 
 const props = defineProps<{
@@ -131,6 +132,9 @@ const emit = defineEmits<{
 const textareaRef = ref<HTMLTextAreaElement>()
 const mainRef = ref<HTMLElement>()
 const lockedAnchor = { top: 0, left: 0 }
+// textarea 实际持有的恒为 LF 归一化文本（浏览器自动归一）：绑定值先归一，
+// 避免 Vue 重渲染时因 el.value !== CRLF vnode 值而反复重写 value、摧毁选区
+const taViewText = computed(() => toTaText(props.viewText))
 
 const layout = useEditorLayout({
   textareaRef,
@@ -212,7 +216,7 @@ defineExpose({
   refreshView: () => {
     const el = textareaRef.value
     if (!el) return
-    el.value = props.viewText
+    el.value = taViewText.value
     scheduleLayout()
   }
 })

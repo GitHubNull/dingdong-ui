@@ -18,6 +18,8 @@ export interface EditorKeyboardContext {
   toUpperCase?: () => void
   toLowerCase?: () => void
   insertTab?: () => void
+  /** 源坐标系选区读取；缺省时 Tab 兜底退回 textarea 原生坐标（CRLF 文本下会错位） */
+  getSelectionInfo?: () => { start: number; end: number }
   isDisabled: () => boolean
   isReadonly: () => boolean
   shortcutSpecs: Ref<Required<CodeEditorShortcuts>>
@@ -94,8 +96,9 @@ export function useEditorKeyboard(ctx: EditorKeyboardContext) {
       event.preventDefault()
       if (ctx.insertTab) { ctx.insertTab(); return }
       const target = event.target as HTMLTextAreaElement
-      const start = target.selectionStart
-      const end = target.selectionEnd
+      const info = ctx.getSelectionInfo?.()
+      const start = info ? info.start : target.selectionStart
+      const end = info ? info.end : target.selectionEnd
       const spaces = ' '.repeat(ctx.getTabSize())
       const nextValue = ctx.value().substring(0, start) + spaces + ctx.value().substring(end)
       ctx.applyEdit(nextValue, start + spaces.length, start + spaces.length, 'edit')

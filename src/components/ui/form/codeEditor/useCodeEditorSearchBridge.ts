@@ -3,6 +3,7 @@ import type { CodeEditorTab } from '../../types/form'
 import { useEditorSearch } from './useEditorSearch'
 import { useCodeEditorFolding } from './useCodeEditorFolding'
 import { useCodeEditorGlobalSearch } from './useCodeEditorGlobalSearch'
+import { crPositions, toTaText, viewToTaOffset } from './eolCoords'
 import type { SearchMatch } from './search'
 
 export interface SearchBridgePane {
@@ -32,9 +33,12 @@ export function useCodeEditorSearchBridge(ctx: CodeEditorSearchBridgeContext) {
       const el = ctx.textareaRef.value
       if (!el) return
       const model = ctx.folding.foldModel.value
-      if (el.value !== model.viewText) el.value = model.viewText
-      const vs = model.toViewOffset(start)
-      const ve = model.toViewOffset(end)
+      // textarea 处于 LF 坐标系：写值与选区偏移都按 \r\n 归一化换算
+      const crs = crPositions(model.viewText)
+      const taText = toTaText(model.viewText)
+      if (el.value !== taText) el.value = taText
+      const vs = viewToTaOffset(crs, model.toViewOffset(start))
+      const ve = viewToTaOffset(crs, model.toViewOffset(end))
       el.setSelectionRange(vs, ve)
       if (shouldScroll) ctx.activePane.value?.scrollRangeIntoView(vs)
       ctx.updateActiveLine()

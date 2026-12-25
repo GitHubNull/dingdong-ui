@@ -2,6 +2,7 @@ import { computed, watch, type Ref } from 'vue'
 import type { CodeEditorBookmark, CodeEditorBookmarkIcon } from '../../types/form'
 import { DEFAULT_BOOKMARK_COLOR, DEFAULT_BOOKMARK_ICON } from '../../form/codeEditor/bookmarkPresets'
 import type { HttpHighlightRange, HttpViewMode } from '../httpUtils/httpTypes'
+import { lfOffsetToContent } from '../httpUtils/eolOffsets'
 import { useHttpTextAnnotations } from './useHttpTextAnnotations'
 
 export interface HttpPanelAnnotationInput {
@@ -19,22 +20,6 @@ export interface HttpPanelAnnotationInput {
   emitBookmarks: (next: CodeEditorBookmark[]) => void
   /** 面板当前视图的展示文本（raw=原文，pretty=美化文本；可能含 CRLF），用于把 textarea LF 选区偏移换算回该视图坐标系 */
   content: () => string
-}
-
-/** LF 归一化偏移 → 展示文本（CRLF）偏移：逐字符双指针走查 */
-function lfOffsetToContent(content: string, offset: number): number {
-  let c = 0
-  let l = 0
-  while (c < content.length && l < offset) {
-    if (content.charCodeAt(c) === 13 && content.charCodeAt(c + 1) === 10) {
-      c += 2
-      l += 1
-    } else {
-      c += 1
-      l += 1
-    }
-  }
-  return c
 }
 
 export function useHttpPanelAnnotations(input: HttpPanelAnnotationInput) {

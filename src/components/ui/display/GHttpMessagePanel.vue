@@ -178,6 +178,7 @@ import { buildJsonPretty, buildMarkupPretty } from './httpUtils/httpFoldTree'
 import { stepFontSize } from './httpUtils/httpFontSizes'
 import { HTTP_LINE_HEIGHT } from './httpUtils/httpViewStyle'
 import { parseHttpMessageParts } from './httpUtils/httpMessageParts'
+import { lfOffsetToContent } from './httpUtils/eolOffsets'
 import { createHttpViewerState, provideHttpViewerState } from './composables/useHttpViewerState'
 import { useHttpPanelSearch } from './composables/useHttpPanelSearch'
 import { useHttpPanelExtras } from './composables/useHttpPanelExtras'
@@ -439,8 +440,9 @@ function resolveSelectionRange(): TextRange | null {
   if (resolvedView.value === 'raw' && root) {
     const ta = root.querySelector<HTMLTextAreaElement>('[data-testid="g-http-editor"]')
     if (ta && ta.selectionStart !== ta.selectionEnd) {
-      const start = Math.max(0, Math.min(text.length, ta.selectionStart))
-      const end = Math.max(start, Math.min(text.length, ta.selectionEnd))
+      // textarea 选区是 LF 归一化坐标，须换算回 contentText（可能含 CRLF）坐标系
+      const start = Math.max(0, Math.min(text.length, lfOffsetToContent(text, ta.selectionStart)))
+      const end = Math.max(start, Math.min(text.length, lfOffsetToContent(text, ta.selectionEnd)))
       return { start, end }
     }
   }

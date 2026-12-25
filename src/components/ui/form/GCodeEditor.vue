@@ -145,6 +145,7 @@ import CodeEditorTabBar from './codeEditor/CodeEditorTabBar.vue'
 import CodeEditorToolbar from './codeEditor/CodeEditorToolbar.vue'
 import { DEFAULT_BOOKMARK_COLOR, DEFAULT_BOOKMARK_ICON, normalizeBookmarkIcon } from './codeEditor/bookmarkPresets'
 import { applyFoldedViewEdit, type FoldModel } from './codeEditor/foldModel'
+import { applyTaViewEdit, crPositions, taToViewOffset, toTaText, viewToTaOffset } from './codeEditor/eolCoords'
 import { formatShortcut, resolveShortcuts } from './codeEditor/shortcuts'
 import { useCodeEditorCommands } from './codeEditor/useCodeEditorCommands'
 import { useCodeEditorFolding } from './codeEditor/useCodeEditorFolding'
@@ -240,6 +241,16 @@ const canEdit = (): boolean => !props.disabled && !props.readonly
 const focusTextarea = (): void => activePane.value?.focus()
 
 const foldBox: { model?: () => FoldModel; lineOf?: (offset: number) => number } = {}
+// textarea.value 把 CRLF 归一化为 LF：TA(LF) 坐标 ↔ 视图坐标须经 EOL 换算，否则选区/高亮逐行偏移
+const eolCache = { text: '', crs: [] as number[] }
+function currentViewText(): string { return foldBox.model ? foldBox.model().viewText : value.value }
+function eolCrs(): number[] {
+  const text = currentViewText()
+  if (eolCache.text !== text) { eolCache.text = text; eolCache.crs = crPositions(text) }
+  return eolCache.crs
+}
+function taToView(taOffset: number): number { return taToViewOffset(eolCrs(), taOffset) }
+function viewToTa(viewOffset: number): number { return viewToTaOffset(eolCrs(), viewOffset) }
 const doc = useEditorDocument({
   textareaRef,
   initialValue: props.modelValue ?? '',
@@ -247,11 +258,17 @@ const doc = useEditorDocument({
   emitValue: nextValue => emit('update:modelValue', nextValue),
   emitLineChange: line => emit('line-change', line),
   scheduleLayout: scheduleAllLayouts,
-  getViewText: source => foldBox.model ? foldBox.model().viewText : source,
-  fromViewOffset: offset => foldBox.model ? foldBox.model().fromViewOffset(offset) : offset,
-  toViewOffset: offset => foldBox.model ? foldBox.model().toViewOffset(offset) : offset,
+  getViewText: source => toTaText(foldBox.model ? foldBox.model().viewText : source),
+  fromViewOffset: offset => {
+    const viewOffset = taToView(offset)
+    return foldBox.model ? foldBox.model().fromViewOffset(viewOffset) : viewOffset
+  },
+  toViewOffset: offset => viewToTa(foldBox.model ? foldBox.model().toViewOffset(offset) : offset),
   sourceToLine: offset => foldBox.lineOf ? foldBox.lineOf(offset) : 1,
-  applyFoldedInput: (nextView, s, e) => applyFoldedViewEdit(foldBox.model!(), nextView, s, e)
+  applyFoldedInput: (nextTaText, s, e) => {
+    const mapped = applyTaViewEdit(currentViewText(), nextTaText, s, e)
+    return applyFoldedViewEdit(foldBox.model!(), mapped.nextView, mapped.viewSelStart, mapped.viewSelEnd)
+  }
 })
 const { value, activeLine, lineCount, canUndo, canRedo, getSelectionInfo, updateActiveLine, applyEdit, undo, redo, syncExternal } = doc
 
