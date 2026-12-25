@@ -2,6 +2,15 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.16.3] - 2026-12-25
+
+### Fixed
+
+- `GCodeEditor` CRLF 双坐标系错位：浏览器会把 `textarea.value` 的 `\r\n` 归一化为 `\n`，选区偏移（LF 坐标）与内部文本（含 CRLF）每前置一行差 1 字符，导致 CRLF 报文里「背景高亮」落点整体前移（选中 `X-Demo-Plugin: demo` 高亮到上一行尾部），复制/剪切/编码转换/大小写/二维码/选区内搜索范围等同源偏移功能同样错位。新增 `codeEditor/eolCoords.ts` 双向换算，统一接入选区读取、选区回写、搜索跳转、活动行与 Tab 兜底链路。
+- `GCodeEditor` 在 CRLF 文档中输入时整篇行尾被静默改写为 LF：`applyFoldedViewEdit` 此前直接 diff textarea 的 LF 文本与视图 CRLF 文本，公共前缀在首个 `\r` 处断裂。改由 `applyTaViewEdit` 在 TA(LF) 空间 diff、边界换算回视图坐标后拼接，既有 `\r\n` 全部保留。
+- `GCodeEditor` CRLF 文档下 Vue 重渲染反复重写 `textarea.value` 摧毁选区：`CodeEditorPane` 的 `:value` 绑定改为预归一化的 LF 文本（与浏览器归一后内容一致），`patchDOMProp` 不再因值不等触发回写；搜索跳转/替换的 `setSelectionRange` 不再被随后的渲染冲掉。
+- `GHttpMessagePanel` 查找替换在 raw 视图直接用 textarea LF 选区偏移切片含 CRLF 的 `contentText`，替换落点随前置行数偏移：经共享 `httpUtils/eolOffsets.ts`（`lfOffsetToContent` / `contentOffsetToLf`，自 `useHttpPanelAnnotations` 收口）换算回内容坐标系。
+
 ## [0.16.2] - 2026-12-25
 
 ### Fixed
