@@ -2,6 +2,12 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### Changed
+
+- 逐行复制按钮移回行号槽（撤回 0.16.0 的行尾右缘化）：`GHttpLineGutter` 恢复内置复制按钮（`copyable` prop / `copied` 事件），`GHttpRawView` / `GHttpPrettyView` 恢复经行号槽复制；`GHttpHexView` / `BinaryGrid` 恢复偏移/地址列内悬停复制按钮（行悬停时行号淡出、按钮淡入覆盖原位）。`GHttpRowCopyButton` 组件删除。
+
 ## [0.16.0] - 2026-12-25
 
 ### Added

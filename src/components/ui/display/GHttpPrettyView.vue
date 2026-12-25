@@ -136,7 +136,6 @@
             <span v-if="foldNodeOf(item) && isCollapsed(foldNodeOf(item)!)" class="g-http-view__fold-ellipsis">…</span>
             <span v-if="showWhitespace" class="g-http-view__eol">↵</span>
           </span>
-          <GHttpRowCopyButton :text="item.text" />
         </div>
       </template>
     </GVirtualScroller>
@@ -170,7 +169,6 @@
             <span v-if="foldNodeOf(line) && isCollapsed(foldNodeOf(line)!)" class="g-http-view__fold-ellipsis">…</span>
             <span v-if="showWhitespace" class="g-http-view__eol">↵</span>
           </span>
-          <GHttpRowCopyButton :text="line.text" />
         </div>
         <!-- 数据不足时填充剩余空间，行号槽延伸到底部 -->
         <div class="g-http-view__filler" data-testid="g-http-view-filler">
@@ -188,7 +186,6 @@ import type { CodeEditorBookmark, CodeEditorBookmarkIcon } from '../types/form'
 import { useI18n } from 'vue-i18n'
 import GVirtualScroller from './GVirtualScroller.vue'
 import GHttpLineGutter from './GHttpLineGutter.vue'
-import GHttpRowCopyButton from './GHttpRowCopyButton.vue'
 import GHttpRawView from './GHttpRawView.vue'
 import { splitHeadBody } from './httpUtils/httpTokenizer'
 import { splitTokensToLines } from './httpUtils/httpHighlight'

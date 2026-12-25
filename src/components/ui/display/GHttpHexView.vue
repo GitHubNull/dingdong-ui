@@ -33,6 +33,18 @@
         <div v-for="row in renderedLines" :key="row.line.offset" class="g-http-hex-view__row g-http-hex-view__data-row">
           <div v-if="showLineNumbers" class="g-http-hex-view__offset">
             <span class="g-http-hex-view__offset-text">{{ row.line.address }}</span>
+            <button
+              type="button"
+              class="g-http-hex-view__copy"
+              :class="{ 'g-http-hex-view__copy--done': copiedOffset === row.line.offset }"
+              :title="t('ui.httpViewer.copyLine')"
+              :aria-label="t('ui.httpViewer.copyLine')"
+              data-testid="hex-copy-line"
+              @click.stop="copyHexLine(row.line)"
+            >
+              <DdCheck v-if="copiedOffset === row.line.offset" size="12" />
+              <DdCopy v-else size="12" />
+            </button>
           </div>
           <div
             class="g-http-hex-view__cell g-http-hex-view__cell--hex"
@@ -76,7 +88,6 @@
             <span v-if="currentByteStyle(row.line, 'ascii')" class="g-http-hex-view__current" :style="currentByteStyle(row.line, 'ascii')"></span>
             <span class="g-http-hex-view__cell-text" v-html="row.asciiHtml"></span>
           </div>
-          <GHttpRowCopyButton testid="hex-copy-line" :text="`${row.line.address}  ${row.line.hex}  ${row.line.ascii}`.trimEnd()" />
         </div>
         <div v-if="bottomSpacerHeight > 0" class="g-http-hex-view__spacer" :style="{ height: `${bottomSpacerHeight}px` }"></div>
       </div>
@@ -86,17 +97,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import HexMinimap from './HexMinimap.vue'
-import GHttpRowCopyButton from './GHttpRowCopyButton.vue'
+import { DdCheck, DdCopy } from '../icon/ddCompatIcons'
+import { copyHttpText } from './httpUtils/httpClipboard'
 import {
   DEFAULT_HEX_FONT_FAMILY,
   DEFAULT_HEX_FONT_SIZE,
   DEFAULT_HEX_LINE_HEIGHT,
   type HexFontSettings
 } from './hexUtils/hexDefaults'
-import { buildHexModelFromBytes, HEX_BYTES_PER_LINE, HEX_TEXT_WIDTH } from './hexUtils/useHexDump'
+import { buildHexModelFromBytes, HEX_BYTES_PER_LINE, HEX_TEXT_WIDTH, type HexLine } from './hexUtils/useHexDump'
 import { hexByteCustomSearch, highlightHexRegion } from './hexUtils/hexSearch'
 import { ASCII_HEADER, measureHexColumns, type CellMetric } from './hexUtils/hexMetrics'
 import { useHexByteEditor } from './hexUtils/useHexByteEditor'
@@ -162,6 +174,20 @@ const gridStyle = computed(() => ({
   '--hex-columns': `${props.showLineNumbers ? `${hexModel.value.addressWidth}ch ` : ''}${HEX_TEXT_WIDTH}ch ${HEX_BYTES_PER_LINE}ch`
 }))
 
+const copiedOffset = ref<number | null>(null)
+let copyTimer: ReturnType<typeof setTimeout> | undefined
+
+function copyHexLine(line: HexLine): void {
+  const text = `${line.address}  ${line.hex}  ${line.ascii}`.trimEnd()
+  void copyHttpText(text).then(ok => {
+    if (!ok) return
+    copiedOffset.value = line.offset
+    clearTimeout(copyTimer)
+    copyTimer = setTimeout(() => { copiedOffset.value = null }, 1200)
+  })
+}
+
+onBeforeUnmount(() => { clearTimeout(copyTimer) })
 
 const columnMetrics = ref<CellMetric[]>([])
 const asciiMetrics = ref<CellMetric[]>([])

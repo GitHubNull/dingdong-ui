@@ -77,6 +77,42 @@
   display: block;
 }
 
+.g-binary-editor__grid-row:hover .g-binary-editor__addr-text {
+  opacity: 0;
+}
+
+.g-binary-editor__copy-line {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: rgb(var(--c-slate-500, 100 116 139));
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+}
+
+.g-binary-editor__grid-row:hover .g-binary-editor__copy-line,
+.g-binary-editor__copy-line:focus-visible,
+.g-binary-editor__copy-line--done {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.g-binary-editor__copy-line:hover {
+  background: rgb(var(--c-slate-200, 226 232 240));
+  color: rgb(var(--c-slate-800, 30 41 59));
+}
+
+.g-binary-editor__copy-line--done {
   color: rgb(var(--c-emerald-600, 5 150 105));
 }
 
@@ -225,10 +261,4 @@
   text-transform: uppercase;
   outline: none;
   z-index: 4;
-}
-
-/* 行尾复制按钮（GHttpRowCopyButton）：行悬停显示 */
-.g-binary-editor__grid-row:hover .g-http-view__copy {
-  opacity: 1;
-  pointer-events: auto;
 }

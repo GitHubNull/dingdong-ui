@@ -33,7 +33,6 @@
             @bookmark-leave="emit('bookmark-leave')"
           />
           <span class="g-http-view__line"><template v-for="seg in segmentsOf(item)" :key="seg.key"><span :class="segmentClasses(seg)" :style="seg.highlightColor ? { backgroundColor: seg.highlightColor } : undefined" :data-hl="seg.highlightColor || undefined">{{ seg.text }}</span></template><span v-if="showWhitespace" class="g-http-view__eol">↵</span></span>
-          <GHttpRowCopyButton :text="item.text" />
         </div>
       </template>
     </GVirtualScroller>
@@ -55,7 +54,6 @@
               @bookmark-leave="emit('bookmark-leave')"
             />
             <span class="g-http-view__line"><template v-for="seg in segmentsOf(line)" :key="seg.key"><span :class="segmentClasses(seg)" :style="seg.highlightColor ? { backgroundColor: seg.highlightColor } : undefined" :data-hl="seg.highlightColor || undefined">{{ seg.text }}</span></template><span v-if="showWhitespace" class="g-http-view__eol">↵</span></span>
-            <GHttpRowCopyButton :text="line.text" />
           </div>
         </div>
         <textarea
@@ -94,7 +92,6 @@
               @bookmark-leave="emit('bookmark-leave')"
             />
             <span class="g-http-view__line"><template v-for="seg in segmentsOf(line)" :key="seg.key"><span :class="segmentClasses(seg)" :style="seg.highlightColor ? { backgroundColor: seg.highlightColor } : undefined" :data-hl="seg.highlightColor || undefined">{{ seg.text }}</span></template><span v-if="showWhitespace" class="g-http-view__eol">↵</span></span>
-            <GHttpRowCopyButton :text="line.text" />
           </div>
           <!-- 数据不足时填充剩余空间，行号槽延伸到底部 -->
           <div class="g-http-view__filler" data-testid="g-http-view-filler" @click="focusEditor">
@@ -127,7 +124,6 @@ import { computed, ref } from 'vue'
 import type { CodeEditorBookmark, CodeEditorBookmarkIcon } from '../types/form'
 import GVirtualScroller from './GVirtualScroller.vue'
 import GHttpLineGutter from './GHttpLineGutter.vue'
-import GHttpRowCopyButton from './GHttpRowCopyButton.vue'
 import { tokenizeHttpMessage } from './httpUtils/httpTokenizer'
 import { splitTokensToLines } from './httpUtils/httpHighlight'
 import { segmentsForLine, type LineMatchRange, type RenderSegment } from './httpUtils/httpSegments'

@@ -85,7 +85,7 @@ describe('GHttpHexView 渲染', () => {
     expect(copied).toContain('48 69')
     expect(copied).toContain('Hi')
     await vi.waitFor(() => {
-      expect(button.classes()).toContain('g-http-view__copy--done')
+      expect(button.classes()).toContain('g-http-hex-view__copy--done')
     })
   })
 
