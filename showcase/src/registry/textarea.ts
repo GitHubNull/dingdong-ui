@@ -20,6 +20,13 @@ const entry: ShowcaseEntry = {
         '`resize` 控制缩放手柄（none / vertical / horizontal / both）；`readonly`、`disabled` 与 `error` 覆盖常见表单状态。',
       component: () => import('../demos/basic/TextareaStates.vue'),
       code: () => import('../demos/basic/TextareaStates.vue?raw')
+    },
+    {
+      title: '行号与不可打印字符',
+      description:
+        '`showLineNumbers` 显示行号（软换行锚定逻辑首行）；`showInvisible` 将空格·、Tab→、行尾↵、不换行空格° 显形；`tabSize` 控制 Tab 记号对齐。两者可叠加，复制内容不受记号影响。',
+      component: () => import('../demos/basic/TextareaMirror.vue'),
+      code: () => import('../demos/basic/TextareaMirror.vue?raw')
     }
   ]
 }

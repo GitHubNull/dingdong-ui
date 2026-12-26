@@ -20,6 +20,9 @@ export { default as GDropdownItem } from './GDropdownItem.vue'
 // 环形（饼状）右键菜单
 export { default as GRadialMenu } from './GRadialMenu.vue'
 
+// 模式拨盘（相机转盘式圆形菜单）
+export { default as GModeDial } from './GModeDial.vue'
+
 // 反馈提示组件
 export { default as GAlert } from './GAlert.vue'
 export { default as GMessage } from './GMessage.vue'
@@ -42,6 +45,7 @@ export type {
   RadialMenuIcon,
   RadialMenuItem,
   RadialMenuPoint,
+  ModeDialItem,
   SpeedDialDirection,
   SpeedDialType,
   SpeedDialItem,

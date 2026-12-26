@@ -49,10 +49,10 @@
 
 | 分包 | 入口 | 组件 |
 | --- | --- | --- |
-| 基础 | `components/basic/index.ts` | `GButton`、`GInput`、`GNumberInput`、`GTextarea`、`GSelect`、`GCheckbox`、`GRadio`、`GSwitch` |
+| 基础 | `components/basic/index.ts` | `GButton`、`GInput`、`GNumberInput`、`GNumberPad`、`GTextarea`、`GSelect`、`GCheckbox`、`GRadio`、`GSwitch` |
 | 表单 | `components/form/index.ts` | `GForm`、`GFormItem`、`GFieldset`、`GValidation`、`GNumberInput`（再导出）、`GSearchInput`、`GCodeEditor`、`GColumnConfigEditor`、`GInputTags` |
 | 展示 | `components/display/index.ts` | `GCard`、`GPanel`、`GAccordion`、`GToolbar`、`GStatusBar`、`GTable`、`GBadge`、`GProgress`、`GAvatar`、`GEmpty`、`GSkeleton`、`GPanelHeader`、`GVirtualList`、`GVirtualScroller`、`GTimeline`、`GOrderList`、`GDataView`、`GColumn`、`GColumnGroup`、`GRow`、`GDataTable`、`GTree`、`GTreeTable`、`GPickList`、`GOrganizationChart`、`GHttpMessageViewer`（见 [展示-报文](展示-报文.md)）、`GScreenshotAnnotator`（见 [展示-标注](展示-标注.md)）、`GBinaryEditor`（见 [展示-二进制](展示-二进制.md)） |
-| 反馈 | `components/feedback/index.ts` | `GModal`、`GTooltip`、`GDropdown`、`GDropdownItem`、`GRadialMenu`、`GAlert`、`GMessage`、`GLoading`、`GSpinner`、`GConfirm`、`GSpeedDial` |
+| 反馈 | `components/feedback/index.ts` | `GModal`、`GTooltip`、`GDropdown`、`GDropdownItem`、`GRadialMenu`、`GModeDial`、`GAlert`、`GMessage`、`GLoading`、`GSpinner`、`GConfirm`、`GSpeedDial` |
 | 导航 | `components/navigation/index.ts` | `GTabs`、`GTabPanel`、`GBreadcrumb`、`GPagination`、`GPaginator`、`GDrawer` |
 | 布局 | `components/layout/index.ts` | `GSplitter`、`GStack`、`GGrid`、`GPageLayout`、`GViewStack`、`GViewStackItem`、`GSpacer` |
 | 图标 | `components/icon/index.ts` | `DdIcon` 与图标注册常量（不在根 barrel） |

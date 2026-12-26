@@ -15,6 +15,7 @@ export { default as GButtonGroup } from './GButtonGroup.vue'
 // 输入控件
 export { default as GInput } from './GInput.vue'
 export { default as GNumberInput } from './GNumberInput.vue'
+export { default as GNumberPad } from './GNumberPad.vue'
 export { default as GTextarea } from './GTextarea.vue'
 export { default as GSelect } from './GSelect.vue'
 
@@ -30,6 +31,8 @@ export type {
   SelectOption, 
   SelectProps 
 } from '../types'
+
+export type { NumberPadNumerals } from './numberPadNumerals'
 
 // 这个包专注于：
 // ✅ 基础表单控件

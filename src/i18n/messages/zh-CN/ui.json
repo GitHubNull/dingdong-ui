@@ -75,6 +75,17 @@
       "close": "关闭菜单",
       "empty": "暂无可用操作"
     },
+    "modeDial": {
+      "dial": "模式拨盘",
+      "center": "确认选择"
+    },
+    "numberPad": {
+      "keypad": "数字键盘",
+      "digit": "数字",
+      "backspace": "退格",
+      "clear": "清空",
+      "decimalPoint": "小数点"
+    },
     "colorPicker": {
       "clear": "清除颜色",
       "selectTitle": "选择颜色标记",

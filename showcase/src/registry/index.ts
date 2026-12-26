@@ -2,6 +2,7 @@ import type { ShowcaseEntry } from './types'
 import button from './button'
 import input from './input'
 import numberinput from './numberinput'
+import numberPad from './number-pad'
 import textarea from './textarea'
 import select from './select'
 import checkbox from './checkbox'
@@ -49,6 +50,7 @@ import modal from './modal'
 import tooltip from './tooltip'
 import dropdown from './dropdown'
 import radialMenu from './radial-menu'
+import modeDial from './mode-dial'
 import alert from './alert'
 import message from './message'
 import loading from './loading'
@@ -71,6 +73,7 @@ const entries: ShowcaseEntry[] = [
   button,
   input,
   numberinput,
+  numberPad,
   textarea,
   select,
   checkbox,
@@ -118,6 +121,7 @@ const entries: ShowcaseEntry[] = [
   tooltip,
   dropdown,
   radialMenu,
+  modeDial,
   alert,
   message,
   loading,

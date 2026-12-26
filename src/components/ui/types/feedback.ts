@@ -183,6 +183,15 @@ export interface RadialMenuPoint {
   y: number
 }
 
+/** 模式拨盘（GModeDial）项 */
+export interface ModeDialItem {
+  key: string
+  label: string
+  /** 图标名（fas fa-x / 短名 / dd-x）或组件 */
+  icon?: RadialMenuIcon
+  disabled?: boolean
+}
+
 /** PrimeVue 风格 SpeedDial（GSpeedDial）类型 */
 export type SpeedDialDirection =
   | 'up'

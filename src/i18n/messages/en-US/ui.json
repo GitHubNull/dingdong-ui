@@ -75,6 +75,17 @@
       "close": "Close menu",
       "empty": "No actions available"
     },
+    "modeDial": {
+      "dial": "Mode dial",
+      "center": "Confirm selection"
+    },
+    "numberPad": {
+      "keypad": "Numeric keypad",
+      "digit": "Digit",
+      "backspace": "Backspace",
+      "clear": "Clear",
+      "decimalPoint": "Decimal point"
+    },
     "colorPicker": {
       "clear": "Clear color",
       "selectTitle": "Select color mark",
