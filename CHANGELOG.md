@@ -2,6 +2,14 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.18.0] - 2026-12-27
+
+### Added
+
+- `GTextarea` 行号与不可打印字符显形：新增 `showLineNumbers`（行号 gutter，软换行时锚定每个逻辑行首行高度，滚动同步）、`showInvisible`（空格 `·`、Tab `→` 按 `tabSize` 对齐制表位、行尾 `↵`、不换行空格 `°`）、`tabSize`（默认 4）；两个开关任一开启即进入透明 textarea + 镜像层渲染模式，CRLF 按 textarea 语义归一为 LF，复制内容不受显形记号污染。
+- 新增 `GModeDial`（feedback）：相机 PASM 式拟物模式转盘。`items` 沿圆周均布为扇区，第 1 项在正上方顺时针排布；默认模式扇区即按钮直接点击选中，←/→ 移动焦点；`rotatable` 开启整盘旋转（拖拽盘面为物理旋转语义，滚轮/方向键为选择语义），目标项对准盘外顶部固定指示标后吸附选中，禁用扇区自动跳过，中心钮点击确认；外部修改 `modelValue` 时盘体自动对齐。与 GRadialMenu（右键弹出多环径向菜单）定位不同。
+- 新增 `GNumberPad`（basic）：0-9 多位数字键盘，计算器布局，实体键盘 0-9/Backspace/Delete/Escape 可用；`numerals` 逐位切换键帽与显示屏字形（阿拉伯 / 中文简体 / 中文大写 / 古罗马，罗马无零按学界惯例显示 N），v-model 恒为阿拉伯数字串；`decimal` 开启小数点输入（仅阿拉伯字形，布局变为 0-·-退格、C 红底白字独占整行，最多一个小数点，空值补 `0.`，`maxlength` 按含点原始长度计数）。
+
 ## [0.17.0] - 2026-12-27
 
 ### Added
