@@ -2,6 +2,21 @@
 
 本文件记录 dingdong-ui 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.17.0] - 2026-12-27
+
+### Added
+
+- `GSwitch` 竖排布局：`orientation="vertical"` 滑轨整体竖直、圆点上下滑动，density 几何同步转为纵向。
+- `GSwitch` 双侧状态展示：`activeText` / `inactiveText` 在开关左（开）右（关）两侧显示状态文案；`activeIcon` / `inactiveIcon` 可将某一侧换成图标（同侧图标优先）；点击任一侧直接切到对应状态（点击当前侧不触发，禁用/加载不响应），当前侧高亮。
+- `GSwitch` 滑块定制：`thumbShape="square"` 方形底盘；`checkedThumbColor` / `uncheckedThumbColor` 底盘分状态配色；`activeColor` / `inactiveColor` 两侧文字/图标恒定色（内联生效，不再随当前态灰化）。
+- `GSwitch` 图标滑块模式：`checkedThumbIcon` / `uncheckedThumbIcon` 让整个滑块为图标（无底盘/阴影），随状态切换并沿轨道滑动（竖排为上下），优先于圆点内嵌图标 `checkedIcon` / `uncheckedIcon`；此模式下 thumb 颜色染图标，未配置时图标色随轨道背景亮度自适应（hex/rgb 可解析时浅轨道深图标、深轨道白图标），显式 thumb 色优先。
+
+### Fixed
+
+- `GSwitch` 竖排轨道沿用横向行向 flex 布局导致圆点静止位被交叉轴居中（关态悬在轨道中部而非贴顶、开态向下溢出）：竖排时轨道改列向排列，圆点关态贴顶、开态贴底，位移口径与横向一致。
+- `GSwitch` 图标滑块关态默认灰图标在深色自定义轨道（如 `uncheckedColor="#475569"`）上对比度不足不可见：默认图标色改为随轨道背景亮度自适应。
+- `GSwitch` 侧标签点击经 `<label>` 激活行为重复触发切换：侧标签移出内层 label，默认插槽移至最末（横向最右/竖向最下）并保留点击翻转。
+
 ## [0.16.3] - 2026-12-25
 
 ### Fixed
